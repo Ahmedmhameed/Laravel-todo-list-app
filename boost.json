@@ -1,0 +1,22 @@
+{
+    "agents": [
+        "antigravity",
+        "zed",
+        "amp",
+        "codex",
+        "copilot",
+        "kiro"
+    ],
+    "cloud": true,
+    "guidelines": true,
+    "mcp": true,
+    "nightwatch": false,
+    "sail": false,
+    "skills": [
+        "ai-sdk-development",
+        "fortify-development",
+        "laravel-best-practices",
+        "pest-testing",
+        "deploying-laravel-cloud"
+    ]
+}
