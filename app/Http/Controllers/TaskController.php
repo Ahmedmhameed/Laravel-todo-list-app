@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Task;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -14,9 +15,11 @@ class TaskController extends Controller
     public function index()
     {
         //
+        $categories = Category::query()->all();
         $tasks = Task::query()->where('user_id', auth()->id())->get();
         return view('task.index', [
             'tasks' => $tasks,
+            "categories" => $categories
         ]);
     }
 
@@ -25,9 +28,11 @@ class TaskController extends Controller
      */
     public function create()
     {
-        //
+
+        $categories = Category::query()->all();
         return view('task.create', [
             'task' => new Task(),
+            "categories" => $categories
         ]);
     }
 
