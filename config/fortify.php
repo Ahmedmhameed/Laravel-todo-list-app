@@ -73,7 +73,22 @@ return [
     |
     */
 
-    'home' => '/home',
+    'home' => '/dashboard',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Redirects
+    |--------------------------------------------------------------------------
+    |
+    | Here you may override the paths Fortify redirects to after specific
+    | authentication operations. By default Fortify redirects to "home"
+    | or "/" depending on the operation.
+    |
+    */
+
+    'redirects' => [
+        'logout' => '/login',
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -164,7 +179,7 @@ return [
     'features' => [
         Features::registration(),
         Features::resetPasswords(),
-        // Features::emailVerification(),
+        Features::emailVerification(),
         Features::updateProfileInformation(),
         Features::updatePasswords(),
         Features::twoFactorAuthentication([

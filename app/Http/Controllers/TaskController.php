@@ -1,135 +1,343 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
+use App\Enums\TaskPriority;
+use App\Enums\TaskStatus;
+use App\Http\Requests\StoreTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Category;
+use App\Models\Project;
 use App\Models\Task;
-use Carbon\Carbon;
+use App\Models\User;
+use App\Services\TaskService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\View\View;
 
 class TaskController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * @var list<string>
      */
-    public function index()
+    private const VALID_VIEWS = ['list', 'board', 'table'];
+
+    public function __construct(
+        private readonly TaskService $tasks
+    ) {}
+
+    /**
+     * Render the Task management dashboard.
+     *
+     * Supports two scopes:
+     *  - global: every task the user can access (owned, assigned, or in a
+     *    project they belong to), including independent tasks (project_id null)
+     *  - project-scoped: filtered to a single project resolved from a
+     *    `project_id`, `project_slug`, or `{project}` route parameter
+     *
+     * The `view` parameter toggles the data layout (list | board | table).
+     */
+    public function index(Request $request): View
     {
-        //
-        $categories = Category::query()->all();
-        $tasks = Task::query()->where('user_id', auth()->id())->get();
-        return view('task.index', [
-            'tasks' => $tasks,
-            "categories" => $categories
+        $user = $request->user();
+
+        $project = $this->resolveProjectScope($request);
+        $view = $this->resolveView($request);
+
+        // Defensive base query: only tasks the user is allowed to see.
+        $query = $this->tasks->queryForUser($user);
+
+        // Scope to a single project when one was requested.
+        if ($project instanceof Project) {
+            $query->where('project_id', $project->id);
+        }
+
+        // Eager load relationships once to prevent N+1 in every layout.
+        // `project.members` powers the per-task edit/delete permission check.
+        $query->with(['project.members', 'assignee', 'assignees']);
+
+        $this->applyFilters($query, $request);
+        $this->applySorting($query, $request);
+
+        $listLayout = $this->buildListLayout($query);
+        $boardLayout = $this->buildBoardLayout($query);
+        $tableLayout = $this->buildTableLayout($query, $request);
+
+        return view('dashboard.tasks', [
+            'view' => $view,
+            'project' => $project,
+            'listTasks' => $listLayout,
+            'boardTasks' => $boardLayout,
+            'tableTasks' => $tableLayout,
+            'filters' => $this->currentFilters($request, $project),
+            'statuses' => TaskStatus::cases(),
+            'priorities' => TaskPriority::cases(),
+            'projects' => $this->assignableProjects($user),
+            'categories' => Category::query()->orderBy('name')->get(),
+            'users' => $this->assignableUsers($user),
         ]);
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Projects the current user may attach tasks to (owns or belongs to).
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, Project>
      */
-    public function create()
+    private function assignableProjects(User $user): \Illuminate\Database\Eloquent\Collection
     {
+        return Project::query()
+            ->where(fn (Builder $q) => $q
+                ->where('created_by', $user->id)
+                ->orWhereHas('members', fn (Builder $q) => $q->where('users.id', $user->id)))
+            ->orderBy('name')
+            ->get();
+    }
 
-        $categories = Category::query()->all();
-        return view('task.create', [
-            'task' => new Task(),
-            "categories" => $categories
+    /**
+     * Users the current user may assign to tasks (teammates sharing a team).
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, User>
+     */
+    private function assignableUsers(User $user): \Illuminate\Database\Eloquent\Collection
+    {
+        return User::query()
+            ->whereHas('teams', function (Builder $q) use ($user) {
+                $q->where(function (Builder $q) use ($user) {
+                    $q->where('owner_id', $user->id)
+                        ->orWhereHas('members', fn (Builder $q) => $q->where('users.id', $user->id));
+                });
+            })
+            ->orderBy('name')
+            ->get();
+    }
+
+    public function create(Request $request): View
+    {
+        $user = $request->user();
+
+        return view('dashboard.tasks', [
+            'view' => 'list',
+            'tasks' => $this->tasks->listForUser($user),
+            'projects' => $this->assignableProjects($user),
+            'categories' => Category::query()->orderBy('name')->get(),
+            'users' => $this->assignableUsers($user),
+            'statuses' => TaskStatus::cases(),
+            'priorities' => TaskPriority::cases(),
+        ]);
+    }
+
+    public function store(StoreTaskRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+        $assigneeIds = $data['assignee_ids'] ?? [];
+        unset($data['assignee_ids']);
+
+        $task = $this->tasks->create($request->user(), $data);
+
+        foreach ($assigneeIds as $userId) {
+            $this->tasks->assignUser($task, User::findOrFail($userId), $request->user());
+        }
+
+        return redirect()->route('tasks.index')
+            ->with('status', 'Task created.');
+    }
+
+    public function show(Request $request, int $task): View
+    {
+        $task = $this->tasks->findForUser($request->user(), $task);
+
+        return view('dashboard.tasks', [
+            'view' => 'list',
+            'task' => $task,
+            'projects' => $this->assignableProjects($request->user()),
+            'categories' => Category::query()->orderBy('name')->get(),
+            'users' => $this->assignableUsers($request->user()),
+            'statuses' => TaskStatus::cases(),
+            'priorities' => TaskPriority::cases(),
+        ]);
+    }
+
+    public function edit(Request $request, int $task): View
+    {
+        $user = $request->user();
+        $task = $this->tasks->findForUser($user, $task);
+
+        return view('dashboard.tasks', [
+            'view' => 'list',
+            'project' => $task->project,
+            'projects' => $this->assignableProjects($user),
+            'categories' => Category::query()->orderBy('name')->get(),
+            'users' => $this->assignableUsers($user),
+            'statuses' => TaskStatus::cases(),
+            'priorities' => TaskPriority::cases(),
+        ]);
+    }
+
+    public function update(UpdateTaskRequest $request, int $task): RedirectResponse
+    {
+        $task = $this->tasks->findForUser($request->user(), $task);
+
+        $data = $request->validated();
+        $assigneeIds = $data['assignee_ids'] ?? null;
+        unset($data['assignee_ids']);
+
+        $this->tasks->update($task, $data);
+
+        if (! is_null($assigneeIds)) {
+            $task->assignees()->sync($assigneeIds);
+        }
+
+        return redirect()->route('tasks.index')
+            ->with('status', 'Task updated.');
+    }
+
+    public function destroy(Request $request, int $task): RedirectResponse
+    {
+        $task = $this->tasks->findForUser($request->user(), $task);
+
+        $this->tasks->delete($task);
+
+        return redirect()->route('tasks.index')
+            ->with('status', 'Task deleted.');
+    }
+
+    /**
+     * Resolve an optional project scope from a request parameter or route key.
+     * A supplied identifier that matches no project is treated as invalid.
+     */
+    private function resolveProjectScope(Request $request): ?Project
+    {
+        if (($routeProject = $request->route('project')) instanceof Project) {
+            return $routeProject;
+        }
+
+        if ($request->filled('project_id')) {
+            return Project::findOrFail((int) $request->input('project_id'));
+        }
+
+        if ($request->filled('project_slug')) {
+            return Project::where('slug', $request->string('project_slug')->toString())
+                ->firstOrFail();
+        }
+
+        return null;
+    }
+
+    /**
+     * Normalize the requested view, falling back to the default "list" layout.
+     */
+    private function resolveView(Request $request): string
+    {
+        $view = $request->input('view', 'list');
+
+        return in_array($view, self::VALID_VIEWS, true) ? $view : 'list';
+    }
+
+    /**
+     * Apply search, status, and priority filters using index-friendly columns.
+     */
+    private function applyFilters(Builder $query, Request $request): void
+    {
+        if ($search = (string) $request->string('q')->trim()) {
+            $query->where(function (Builder $q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->whereIn('status', (array) $request->input('status'));
+        }
+
+        if ($request->filled('priority')) {
+            $query->whereIn('priority', (array) $request->input('priority'));
+        }
+    }
+
+    /**
+     * Sort by due date. `due_desc` reverses; anything else defaults to
+     * ascending with nulls pushed to the end.
+     */
+    private function applySorting(Builder $query, Request $request): void
+    {
+        $direction = $request->input('sort') === 'due_desc' ? 'desc' : 'asc';
+
+        // Ensure nulls always appear last regardless of sort direction.
+        // Uses a portable SQL expression that works on MySQL, PostgreSQL, SQLite.
+        $query->orderByRaw('CASE WHEN due_date IS NULL THEN 1 ELSE 0 END, due_date '.$direction);
+    }
+
+    /**
+     * List view: bucket tasks into timeline groups based on their due date.
+     */
+    private function buildListLayout(Builder $query): Collection
+    {
+        $tasks = $query->get();
+        $startOfToday = now()->startOfDay();
+        $endOfToday = $startOfToday->copy()->endOfDay();
+
+        return collect([
+            'overdue' => $tasks
+                ->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->lessThan($startOfToday))
+                ->sortBy('due_date'),
+            'today' => $tasks
+                ->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->isSameDay($startOfToday))
+                ->sortBy('due_date'),
+            'upcoming' => $tasks
+                ->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->greaterThan($endOfToday))
+                ->sortBy('due_date'),
+            'unscheduled' => $tasks
+                ->filter(fn (Task $task): bool => $task->due_date === null)
+                ->sortBy('created_at'),
         ]);
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Board view: group tasks strictly by their status enum value. Every
+     * status column is always present (even when empty) for a stable Kanban.
      */
-    public function store(Request $request)
+    private function buildBoardLayout(Builder $query): Collection
     {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
-            'due_date' => 'required|date',
-            'due_time' => 'required|date_format:H:i',
-            'priority' => 'required|in:low,high,midium',
-            'category_id' => 'required|exists:categories,id',
-            'status' => 'required|in:pending,in-progress,completed',
-        ]);
+        $tasks = $query->withCount('comments')->get();
 
-        $dueDateTime = Carbon::parse(
-            $request->due_date . ' ' . $request->due_time
-        );
-        $request->merge(["due_date" => $dueDateTime, "user_id" => auth()->id()]);
-
-        Task::create($request->except("due_time"));
-        // PRG: POST Redirect GET
-        return redirect()->route('task.index');
+        return collect(TaskStatus::cases())
+            ->mapWithKeys(fn (TaskStatus $status): array => [
+                $status->value => $tasks
+                    ->filter(fn (Task $task): bool => $task->status === $status)
+                    ->sortBy('due_date'),
+            ]);
     }
 
     /**
-     * Display the specified resource.
+     * Table view: a flat, paginated collection with preserved query string.
      */
-    public function show(string $id)
+    private function buildTableLayout(Builder $query, Request $request): LengthAwarePaginator
     {
-        //
-        $task = Task::findOrFail($id);
-        $this->authorize('view', $task);
+        $perPage = (int) $request->input('per_page', 15);
 
-        return view('task.show', [
-            'category' => $task,
-        ]);
+        return $query->paginate($perPage)->withQueryString();
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Snapshot of the active filters so the toolbar can re-render its state.
+     *
+     * @return array<string, mixed>
      */
-    public function edit(string $id)
+    private function currentFilters(Request $request, ?Project $project): array
     {
-        //
-        $task = Task::findOrFail($id);
-        $this->authorize('update', $task);
-
-        return view('task.edit', [
-            'category' => $task,
-        ]);
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
-            'due_date' => 'required|date',
-            'due_time' => 'required|date_format:H:i',
-            'priority' => 'required|in:low,high,midium',
-            'category_id' => 'required|exists:categories,id',
-            'status' => 'required|in:pending,in-progress,completed',
-        ]);
-
-        $task = Task::findOrFail($id);
-
-        $dueDateTime = Carbon::parse(
-            $request->due_date . ' ' . $request->due_time
-        );
-        $request->merge(["due_date" => $dueDateTime]);
-
-        $task->update($request->except([
-            '_method',
-            '_token',
-            'due_time',
-        ]));
-
-        // PRG: POST Redirect GET
-        return redirect()->route('task.index');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
-        Task::destroy($id);
-
-        // PRG: POST Redirect GET
-        return redirect()->route('task.index');
+        return [
+            'q' => $request->input('q'),
+            'status' => $request->input('status'),
+            'priority' => $request->input('priority'),
+            'sort' => $request->input('sort'),
+            'view' => $request->input('view', 'list'),
+            'project_id' => $project?->id,
+            'project_slug' => $project?->slug,
+        ];
     }
 }

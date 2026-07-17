@@ -1,15 +1,41 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('auth.login');
 });
 
 Route::group([
     'as' => 'dashboard.',
+    'prefix' => 'dashboard',
+    'middleware' => ['auth'],
 ], function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('index');
+    Route::get('/tasks', [TaskController::class, 'index'])->name('tasks');
+    Route::get('/projects', [ProjectController::class, 'index'])->name('projects');
+    Route::view('/projects/{project}', 'dashboard.project-workspace')->name('project-workspace');
+    Route::view('/project-workspace', 'dashboard.project-workspace')->name('project-workspace.alias');
+    Route::get('/teams', [TeamController::class, 'index'])->name('teams');
+    Route::view('/teams/{team}', 'dashboard.team-workspace')->name('team-workspace');
+    Route::view('/team-workspace', 'dashboard.team-workspace')->name('team-workspace.alias');
+    Route::view('/calendar', 'dashboard.calendar')->name('calendar');
+    Route::view('/reports', 'dashboard.reports')->name('reports');
+    Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
+    Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::view('/activity', 'dashboard.activity')->name('activity');
+    Route::view('/archive', 'dashboard.archive')->name('archive');
+    Route::view('/search', 'dashboard.search')->name('search');
+    Route::view('/notifications', 'dashboard.notifications')->name('notifications');
+});
 
-    Route::resource('task', TaskController::class);
+Route::group(['middleware' => ['auth']], function () {
+    Route::resource('tasks', TaskController::class);
+    Route::resource('projects', ProjectController::class);
+    Route::resource('teams', TeamController::class);
 });
