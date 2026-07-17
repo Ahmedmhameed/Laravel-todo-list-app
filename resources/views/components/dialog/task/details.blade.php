@@ -1,0 +1,138 @@
+{{--
+Task Details Dialog
+===================
+- Read-only detail view with meta information grid
+- Uses shared dialog-header, dialog-footer, and ui-button components
+- Sticky header, scrollable body
+--}}
+
+<div x-show="detailsOpen" x-cloak style="display: none;"
+    class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+    @click.self="detailsOpen = false" @keydown.escape.window="detailsOpen = false">
+
+    <div class="relative w-full max-w-xl max-h-[90vh] bg-background border border-outline/10 rounded-xl shadow-2xl flex flex-col overflow-hidden"
+        x-show="detailsOpen" x-transition:enter="transition-all duration-200 ease-out"
+        x-transition:enter-start="opacity-0 scale-[0.98]" x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transition-all duration-150 ease-in" x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-[0.98]">
+
+        <!-- Header with actions -->
+        <div class="flex items-start justify-between px-6 py-5 border-b border-outline/10 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <span class="material-symbols-outlined text-primary shrink-0"
+                    style="font-variation-settings: 'FILL' 1;">task_alt</span>
+                <div class="min-w-0">
+                    <h2 class="text-xl font-semibold text-on-surface truncate" x-text="detailsTask.title"></h2>
+                    <p class="text-sm text-on-surface-variant flex items-center gap-1.5 mt-0.5">
+                        <span class="w-2 h-2 rounded-full bg-tertiary shrink-0"></span>
+                        <span x-text="detailsTask.status ? detailsTask.status.replace('_', ' ') : ''"></span>
+                        <span class="text-outline/50">•</span>
+                        <span x-text="detailsTask.project_name ?? 'Independent'"></span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <template x-if="detailsTask.canManage">
+                    <div class="flex items-center gap-1">
+                        <button type="button" @click="openEdit()"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-surface-variant transition-colors text-sm text-on-surface-variant hover:text-on-surface">
+                            <span class="material-symbols-outlined text-lg">edit</span>
+                            Edit
+                        </button>
+                        <button type="button" @click="openDelete()"
+                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-error/10 hover:text-error transition-colors text-sm text-on-surface-variant">
+                            <span class="material-symbols-outlined text-lg">delete</span>
+                            Delete
+                        </button>
+                    </div>
+                </template>
+                <button type="button" @click="detailsOpen = false"
+                    class="p-2 rounded-lg hover:bg-surface-variant transition-colors text-on-surface-variant hover:text-on-surface -mr-1">
+                    <span class="material-symbols-outlined text-xl">close</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar space-y-6">
+
+            <!-- Description -->
+            <section class="space-y-2">
+                <h3 class="text-xs font-semibold text-outline uppercase tracking-widest">Description</h3>
+                <p class="text-sm text-on-surface leading-relaxed"
+                    x-text="detailsTask.description || 'No description provided.'"></p>
+            </section>
+
+            <!-- Meta Grid -->
+            <section class="grid grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-outline uppercase tracking-widest">Status</label>
+                    <div
+                        class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
+                        <span class="material-symbols-outlined text-lg text-primary">flag</span>
+                        <span class="text-sm capitalize"
+                            x-text="detailsTask.status ? detailsTask.status.replace('_', ' ') : '—'"></span>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-outline uppercase tracking-widest">Priority</label>
+                    <div
+                        class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
+                        <span class="material-symbols-outlined text-lg text-error">priority_high</span>
+                        <span class="text-sm capitalize" x-text="detailsTask.priority ?? '—'"></span>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-outline uppercase tracking-widest">Project</label>
+                    <div
+                        class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
+                        <span class="material-symbols-outlined text-lg text-secondary">folder</span>
+                        <span class="text-sm" x-text="detailsTask.project_name ?? 'Independent'"></span>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-outline uppercase tracking-widest">Assignee</label>
+                    <div
+                        class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
+                        <template x-if="detailsTask.assignee_name">
+                            <span class="text-sm" x-text="detailsTask.assignee_name"></span>
+                        </template>
+                        <template x-if="!detailsTask.assignee_name">
+                            <span class="text-sm text-on-surface-variant">Unassigned</span>
+                        </template>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-outline uppercase tracking-widest">Start Date</label>
+                    <div
+                        class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
+                        <span class="material-symbols-outlined text-lg text-on-surface-variant">calendar_today</span>
+                        <span class="text-sm" x-text="detailsTask.start_date || '—'"></span>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-outline uppercase tracking-widest">Due Date</label>
+                    <div
+                        class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
+                        <span class="material-symbols-outlined text-lg text-on-surface-variant">event</span>
+                        <span class="text-sm" x-text="detailsTask.due_date || '—'"></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Progress -->
+            <section class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-semibold text-outline uppercase tracking-widest">Progress</h3>
+                    <span class="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded"
+                        x-text="(detailsTask.progress ?? 0) + '%'"></span>
+                </div>
+                <div class="w-full bg-surface-variant rounded-full h-1.5 overflow-hidden">
+                    <div class="bg-primary h-full rounded-full transition-all duration-500"
+                        :style="`width: ${detailsTask.progress ?? 0}%`"></div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+</div>
