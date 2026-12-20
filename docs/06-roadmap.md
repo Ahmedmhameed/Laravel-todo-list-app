@@ -5,7 +5,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 **Effort:** S = under 0.5 day, M = 0.5 to 1.5 days, L = 2 to 4 days. Totals are rough solo estimates.
 **Feature IDs** refer to [02-features.md](02-features.md). Open questions (Q#) are in [08](08-open-questions.md).
 
-## Phase 1: Security and foundations (about 5 to 7 days)
+## Phase 1: Security and foundations (about 5 to 7 days). **Complete** (P1-01 to P1-10, 2026-12-20)
 
 | ID | Item | Depends on | Effort | Features |
 |---|---|---|---|---|

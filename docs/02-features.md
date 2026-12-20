@@ -2,7 +2,7 @@
 
 Status labels are defined in [README.md](README.md). "Target" is the behaviour v1 should reach.
 
-**Tally:** Done 3 · Partial 19 · UI mockup only 8 · Missing 3 · Dead code 4 (37 items)
+**Tally (after Phase 1):** Done 5 · Partial 18 · UI mockup only 8 · Missing 2 · Dead code 3 (36 items; F36 was removed in P1-10)
 
 ## A. Account and security
 
@@ -10,7 +10,7 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 |---|---|---|---|---|
 | F01 | Registration, login, logout | **Done** | Fortify with custom views (`FortifyServiceProvider`), `CreateNewUser`, login rate limit 5/min. Tested in `AuthenticationFlowsTest` | Keep |
 | F02 | Password reset | **Done** | Request link, reset page and reset action all tested | Keep |
-| F03 | Email verification | **Partial** | Notice, resend and signed link are tested. `User` implements `MustVerifyEmail`, but no route uses the `verified` middleware, so unverified users reach the dashboard | Require `verified` on app routes |
+| F03 | Email verification | **Done** | Notice, resend and signed link are tested. Since P1-07 every app route uses `verified`, so unverified users are redirected to the notice (tested) | Keep |
 | F04 | Password confirmation | **Partial** | Screen renders (tested). Nothing in the app asks for it yet | Require it before sensitive actions (2FA, delete account) |
 | F05 | Two-factor authentication | **Partial** | Fortify 2FA enabled with `confirm` and `confirmPassword`. Columns exist, challenge view exists and renders (tested). **No UI to enable it, show the QR code or recovery codes** | Settings section: enable, confirm, recovery codes, disable |
 | F06 | Passkeys | **Partial** | `Features::passkeys` on, `passkeys` table, routes under `/passkeys/*` and `/user/passkeys*`, 10/min limiter. No UI, no tests | Settings section to add, name and delete passkeys. Login button |
@@ -35,7 +35,7 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 
 | ID | Feature | Status | Current state in code | Target |
 |---|---|---|---|---|
-| F18 | Projects CRUD | **Partial** | Resource routes, `ProjectService` (unique slug, creator added as `owner` member), search and team/status filters. Only **create** is tested. Any visible user can update or delete. Any user can create in any team (F31). Status enum in DB: planning, active, on_hold, completed | Policies, tested update/delete, status and date fields in UI |
+| F18 | Projects CRUD | **Partial** | Resource routes, `ProjectService` (unique slug, creator added as `owner` member), search and team/status filters. Create, update and delete permissions are tested (P1). Creating needs the team's `createProject` right. Status enum in DB: planning, active, on_hold, completed | Policies, tested update/delete, status and date fields in UI |
 | F19 | Teams CRUD | **Partial** | Same shape as projects. Creator becomes `owner` member. Only create is tested. Any member can update or delete the team. Hard delete cascades to projects | Owner-only delete, tested, confirm cascade |
 | F20 | Members and roles | **Partial** | `team_members` / `project_members` have `owner, admin, member, viewer`. `addMember`, `removeMember`, `updateMemberRole` exist in services but **no route or controller calls them**. The remove-member dialog posts to `DELETE teams/{id}/members/{id}`, which does not exist. Roles are never checked | Member list, role change, remove, leave (see 04) |
 | F21 | Invitations | **Partial** | `Invitation` model, `TeamService::invite()` (random token, no expiry set), invite dialog (form has no action). No route, no email, no accept flow. Role enum differs from members (`reviewer` vs `viewer`) | Email invite, expiring hashed token, accept page |
@@ -58,7 +58,7 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 
 | ID | Feature | Status | Current state in code | Target |
 |---|---|---|---|---|
-| F31 | Authorization (policies) | **Missing** | `app/Policies` is empty. Every Form Request `authorize()` only checks login. `Task::canBeManagedBy()` is used only to hide buttons. Scoping is by visibility, not by permission | Policies for Task, Project, Team, enforced in controllers (see 04) |
+| F31 | Authorization (policies) | **Done** | `TeamPolicy`, `ProjectPolicy`, `TaskPolicy` (P1-03) enforced on every existing route through controllers and Form Requests, with route binding through the visibility scope (404 for non-members, 403 for missing rights). Foreign ids are ownership-checked (P1-05). Matrices tested per role. Abilities for member management, invitations, archive and leave exist but their routes arrive in Phase 2 | Keep, extend with Phase 2 routes |
 | F32 | REST API | **Missing** | Sanctum installed and its CSRF route registered, but `routes/api.php` does not exist | Out of v1 unless decided otherwise |
 | F33 | Real-time | **Missing** | Reverb installed. `BROADCAST_CONNECTION=log`. No events or channels | Out of v1 |
 
@@ -68,5 +68,5 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 |---|---|---|---|---|
 | F34 | Saved filters | **Dead code** | `saved_filters` table has only `id` and timestamps. Model is empty. Factory and seeder exist | Implement with the filter work (F10) or drop |
 | F35 | Notification settings | **Dead code** | Same skeleton as F34. Overlaps `user_settings` toggles | Merge into `user_settings` or drop |
-| F36 | Legacy `tasks.assignee_id` | **Dead code** (removed in P1-10, kept here for history) | Column and `Task::assignee()` remain. Requests never write it. The controller still eager-loads it | Migrate to `task_assignments`, then drop |
+| F36 | Legacy `tasks.assignee_id` | **Removed** (P1-10) | Column and `Task::assignee()` remain. Requests never write it. The controller still eager-loads it | Migrate to `task_assignments`, then drop |
 | F37 | Orphan views and routes | **Dead code** | `views/dashboard/team.blade.php`, `views/tasks/index.blade.php` are referenced nowhere. Alias routes `project-workspace.alias`, `team-workspace.alias` | Delete |

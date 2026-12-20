@@ -44,7 +44,9 @@ Blade views ── components: ui/*, dialog/*, task/*, project/*, team/*, naviga
 4. `TaskService::update` sets or clears `completed_at`, then saves.
 5. Assignees are `sync`ed. Redirect to `tasks.index` with a flash message.
 
-## Authorization: now
+## Authorization: before Phase 1 (historical)
+
+The list below is the state at commit `36506e7`. Phase 1 (P1-03 to P1-07) fixed it, see "Authorization: now (after Phase 1)" at the end of this section.
 
 | Mechanism | Where | Effect |
 |---|---|---|
@@ -62,7 +64,20 @@ Blade views ── components: ui/*, dialog/*, task/*, project/*, team/*, naviga
 - `resolveProjectScope()` calls `Project::findOrFail` with no access check on `project_id` / `project_slug`. It reveals which projects exist and, through the filter, nothing else. The task query itself is still scoped.
 - `DashboardController` counts only owned tasks.
 
-## Authorization: target
+## Authorization: now (after Phase 1)
+
+| Mechanism | Where |
+|---|---|
+| `auth` + `verified` middleware | all app routes |
+| Route model binding through `queryForUser()` | `Task`, `Project`, `Team` `resolveRouteBinding`. Records the user cannot see answer 404 |
+| Policies | `TeamPolicy`, `ProjectPolicy`, `TaskPolicy`, called by controllers and Form Requests. Missing rights answer 403 |
+| Effective role | `Team::roleFor()`, `Project::roleFor()` (project role overrides team role, team role is the default) |
+| Foreign ids | `ValidatesTaskRelations` and the project requests check `team_id`, `project_id`, `parent_task_id`, `assignee_ids` |
+| Assignees | May change status and progress only. Other fields are dropped server-side |
+
+Remaining: routes for member management, invitations, archive and leave (their policy abilities exist and are tested).
+
+## Authorization: target (original plan)
 
 1. One Policy per aggregate (`TeamPolicy`, `ProjectPolicy`, `TaskPolicy`) driven by role, see [04](04-roles-and-permissions.md).
 2. Controllers call `$this->authorize()`. Form Requests check ownership of foreign ids (`Rule::exists` with a scope, or `authorize()`).

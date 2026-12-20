@@ -27,11 +27,11 @@ Verified against the code at commit `36506e7` (routes, controllers, services, mo
 | **Missing** | Not implemented. A dependency may be installed, but there is no feature code |
 | **Dead code** | Exists in the repo but nothing uses it, or it is broken and unreachable |
 
-## Status at a glance (37 items)
+## Status at a glance (36 items, after Phase 1)
 
 | Done | Partial | UI mockup only | Missing | Dead code |
 |---|---|---|---|---|
-| 3 | 19 | 8 | 3 | 4 |
+| 5 | 18 | 8 | 2 | 3 |
 
 Per-feature detail is in [02-features.md](02-features.md).
 
