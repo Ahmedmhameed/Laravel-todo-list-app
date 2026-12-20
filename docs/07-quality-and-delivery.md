@@ -36,16 +36,23 @@ Tests use in-memory SQLite (`phpunit.xml`), so PostgreSQL-specific behaviour (en
 
 | Setting | `.env.example` | Working `.env` | Required for production |
 |---|---|---|---|
-| `DB_CONNECTION` | `sqlite` | `pgsql` | One decided driver (Q4) |
+| `DB_CONNECTION` | `pgsql` (aligned in P1-02) | `pgsql` | `pgsql` (Q4) |
 | `APP_DEBUG` | `true` | `true` | `false` |
 | `APP_ENV` | `local` | `local` | `production` |
-| `APP_NAME` | `Laravel` | not checked | `Apex Task` |
+| `APP_NAME` | `Apex Task` | not checked | `Apex Task` |
 | `MAIL_MAILER` | `log` | `log` | Real SMTP or provider (verification, reset, invitations need it) |
 | `BROADCAST_CONNECTION` | `log` | `log` | Unchanged unless real-time is added |
 | `QUEUE_CONNECTION` | `database` | not checked | `database` or Redis, with a worker running |
 | `SESSION_DRIVER`, `CACHE_STORE` | `database` | not checked | Keep, tables exist |
 
-**DB mismatch:** a new clone gets SQLite from `.env.example` and tests run on in-memory SQLite, but the working setup uses PostgreSQL. Bugs can appear only on one side. `database/database.sqlite` exists locally (gitignored). Choose one default, document the other, and run CI on the production driver.
+**Database (decided Q4, 2026-12-20):** PostgreSQL is the default for dev, CI and prod, and `.env.example` now says so. SQLite stays allowed for the default `php artisan test` run (in-memory, see `phpunit.xml`) only while the suite also passes on PostgreSQL. Run it against a throwaway database, never the dev one:
+
+```bash
+createdb todo_list_test
+DB_CONNECTION=pgsql DB_DATABASE=todo_list_test php artisan test --compact
+```
+
+`RefreshDatabase` wipes the target database, so always override `DB_DATABASE` as shown.
 
 Never commit `.env`. It is gitignored and was not committed.
 
