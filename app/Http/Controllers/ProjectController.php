@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\UnconfirmedDeletionException;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Project;
 use App\Models\Team;
 use App\Services\ProjectService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProjectController extends Controller
@@ -93,13 +96,41 @@ class ProjectController extends Controller
             ->with('status', 'Project updated.');
     }
 
+    /**
+     * Hard delete of an archived project. The request must carry the exact counts of tasks and
+     * subtasks, trashed ones included (see deletionImpact). Wrong or missing counts change nothing.
+     */
     public function destroy(Request $request, Project $project): RedirectResponse
     {
         $this->authorize('delete', $project);
 
-        $this->projects->delete($project);
+        $confirmation = $request->validate([
+            'confirm_tasks' => ['required', 'integer', 'min:0'],
+            'confirm_subtasks' => ['required', 'integer', 'min:0'],
+        ]);
+
+        try {
+            $this->projects->delete($project, [
+                'tasks' => $confirmation['confirm_tasks'],
+                'subtasks' => $confirmation['confirm_subtasks'],
+            ]);
+        } catch (UnconfirmedDeletionException $exception) {
+            throw ValidationException::withMessages(['confirm_tasks' => $exception->getMessage()]);
+        }
 
         return redirect()->route('projects.index')
             ->with('status', 'Project deleted.');
+    }
+
+    /**
+     * The numbers and the text for the delete confirmation. Reads only.
+     */
+    public function deletionImpact(Request $request, Project $project): JsonResponse
+    {
+        $this->authorize('delete', $project);
+
+        $impact = $this->projects->deletionImpact($project);
+
+        return response()->json([...$impact->toArray(), 'message' => $impact->message('project', $project->name)]);
     }
 }

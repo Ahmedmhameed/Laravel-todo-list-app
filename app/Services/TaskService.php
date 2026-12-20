@@ -187,6 +187,61 @@ class TaskService
     }
 
     /**
+     * Every task a hard delete of these projects removes: the tasks of the projects, trashed
+     * ones included, plus all their descendants even if a legacy subtask sits outside.
+     *
+     * @param  array<int, int>  $projectIds
+     * @return Collection<int, object{id: int, parent_task_id: int|null, deleted_at: string|null}>
+     */
+    public function tasksRemovedWithProjects(array $projectIds): Collection
+    {
+        $rows = DB::table('tasks')->whereIn('project_id', $projectIds)->get(['id', 'parent_task_id', 'deleted_at'])->keyBy('id');
+        $frontier = $rows->keys()->all();
+
+        while ($frontier !== []) {
+            $children = collect($frontier)->chunk(500)->flatMap(
+                fn (Collection $ids) => DB::table('tasks')->whereIn('parent_task_id', $ids->all())->get(['id', 'parent_task_id', 'deleted_at'])
+            )->reject(fn (object $row): bool => $rows->has($row->id));
+
+            $frontier = $children->pluck('id')->all();
+
+            foreach ($children as $child) {
+                $rows->put($child->id, $child);
+            }
+        }
+
+        return $rows->values();
+    }
+
+    /**
+     * @param  array<int, int>  $projectIds
+     */
+    public function deletionImpactForProjects(array $projectIds): DeletionImpact
+    {
+        $rows = $this->tasksRemovedWithProjects($projectIds);
+
+        return new DeletionImpact(
+            tasks: $rows->whereNull('parent_task_id')->count(),
+            subtasks: $rows->whereNotNull('parent_task_id')->count(),
+            trashed: $rows->whereNotNull('deleted_at')->count(),
+        );
+    }
+
+    /**
+     * Permanently delete those tasks (trashed ones too) before their projects go. Assignments,
+     * comments, checklists and the like follow through their own cascading keys.
+     *
+     * @param  array<int, int>  $projectIds
+     */
+    public function purgeTasksOfProjects(array $projectIds): void
+    {
+        $this->tasksRemovedWithProjects($projectIds)
+            ->pluck('id')
+            ->chunk(500)
+            ->each(fn (Collection $ids) => DB::table('tasks')->whereIn('id', $ids->all())->delete());
+    }
+
+    /**
      * Who would lose their assignment if the task, with its subtasks, moved to the
      * target project (null means an independent task). An assignee keeps their
      * assignment only if they can be assigned in the target: project members, team

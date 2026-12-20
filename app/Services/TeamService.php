@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\MemberRole;
 use App\Exceptions\LastOwnerException;
 use App\Exceptions\OwnershipTransferException;
+use App\Exceptions\UnconfirmedDeletionException;
 use App\Models\Invitation;
 use App\Models\ProjectMember;
 use App\Models\Task;
@@ -12,6 +13,7 @@ use App\Models\TaskAssignment;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\TaskAssignmentsCancelled;
+use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -123,9 +125,48 @@ class TeamService
         $team->forceFill(['archived_at' => null])->save();
     }
 
-    public function delete(Team $team): void
+    /**
+     * What a hard delete of the team removes across all its projects, trashed tasks and
+     * subtasks included.
+     */
+    public function deletionImpact(Team $team): DeletionImpact
     {
-        $team->delete();
+        return app(TaskService::class)->deletionImpactForProjects($team->projects()->pluck('id')->all());
+    }
+
+    /**
+     * Hard delete (Q24). Owner only, archive first, and the exact task and subtask counts
+     * (trashed ones included) must be confirmed. Without them, or with wrong ones, nothing
+     * is deleted. All tasks of the team's projects are deleted first, then the team with its
+     * projects, memberships and invitations. With an actor, `TeamPolicy::delete` applies.
+     *
+     * @param  array<string, mixed>  $confirmation  `tasks` and `subtasks`, as shown by deletionImpact()
+     *
+     * @throws AuthorizationException
+     * @throws UnconfirmedDeletionException
+     * @throws DomainException when the team is not archived
+     */
+    public function delete(Team $team, array $confirmation, ?User $actor = null): void
+    {
+        $this->authorizeActor($actor, 'delete', [$team]);
+
+        if (! $team->isArchived()) {
+            throw new DomainException('Archive the team before deleting it.');
+        }
+
+        DB::transaction(function () use ($team, $confirmation): void {
+            Team::query()->whereKey($team->id)->lockForUpdate()->first();
+
+            $impact = $this->deletionImpact($team);
+
+            if (! $impact->matches($confirmation)) {
+                throw new UnconfirmedDeletionException($impact, 'team', $team->name);
+            }
+
+            app(TaskService::class)->purgeTasksOfProjects($team->projects()->pluck('id')->all());
+
+            $team->delete();
+        });
     }
 
     /**

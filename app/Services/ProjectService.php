@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Exceptions\UnconfirmedDeletionException;
 use App\Models\Project;
 use App\Models\Team;
 use App\Models\User;
+use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
@@ -131,9 +134,47 @@ class ProjectService
         }
     }
 
-    public function delete(Project $project): void
+    /**
+     * What a hard delete of the project removes, trashed tasks and subtasks included.
+     */
+    public function deletionImpact(Project $project): DeletionImpact
     {
-        $project->delete();
+        return app(TaskService::class)->deletionImpactForProjects([$project->id]);
+    }
+
+    /**
+     * Hard delete (Q24). Archive first, then confirm the exact counts of tasks and subtasks
+     * (trashed ones included). Without the counts, or with wrong ones, nothing is deleted.
+     * The project's tasks are deleted first because the database refuses to orphan them.
+     * With an actor, `ProjectPolicy::delete` applies.
+     *
+     * @param  array<string, mixed>  $confirmation  `tasks` and `subtasks`, as shown by deletionImpact()
+     *
+     * @throws AuthorizationException
+     * @throws UnconfirmedDeletionException
+     * @throws DomainException when the project is not archived
+     */
+    public function delete(Project $project, array $confirmation, ?User $actor = null): void
+    {
+        $this->authorizeActor($actor, 'delete', $project);
+
+        if (! $project->isArchivedItself()) {
+            throw new DomainException('Archive the project before deleting it.');
+        }
+
+        DB::transaction(function () use ($project, $confirmation): void {
+            Project::query()->whereKey($project->id)->lockForUpdate()->first();
+
+            $impact = $this->deletionImpact($project);
+
+            if (! $impact->matches($confirmation)) {
+                throw new UnconfirmedDeletionException($impact, 'project', $project->name);
+            }
+
+            app(TaskService::class)->purgeTasksOfProjects([$project->id]);
+
+            $project->delete();
+        });
     }
 
     public function addMember(Project $project, User $user, string $role = 'member'): void

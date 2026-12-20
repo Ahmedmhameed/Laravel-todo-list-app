@@ -37,6 +37,8 @@ Route::group([
 Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::get('tasks/{task}/move-preview', [TaskController::class, 'movePreview'])->name('tasks.move-preview');
     Route::resource('tasks', TaskController::class);
+    Route::get('projects/{project}/deletion-impact', [ProjectController::class, 'deletionImpact'])->name('projects.deletion-impact');
     Route::resource('projects', ProjectController::class);
+    Route::get('teams/{team}/deletion-impact', [TeamController::class, 'deletionImpact'])->name('teams.deletion-impact');
     Route::resource('teams', TeamController::class);
 });

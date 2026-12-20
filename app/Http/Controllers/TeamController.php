@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\UnconfirmedDeletionException;
 use App\Http\Requests\StoreTeamRequest;
 use App\Http\Requests\UpdateTeamRequest;
 use App\Models\Team;
 use App\Services\TeamService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class TeamController extends Controller
@@ -69,13 +72,41 @@ class TeamController extends Controller
             ->with('status', 'Team updated.');
     }
 
+    /**
+     * Hard delete of an archived team. The request must carry the exact counts of tasks and
+     * subtasks, trashed ones included (see deletionImpact). Wrong or missing counts change nothing.
+     */
     public function destroy(Request $request, Team $team): RedirectResponse
     {
         $this->authorize('delete', $team);
 
-        $this->teams->delete($team);
+        $confirmation = $request->validate([
+            'confirm_tasks' => ['required', 'integer', 'min:0'],
+            'confirm_subtasks' => ['required', 'integer', 'min:0'],
+        ]);
+
+        try {
+            $this->teams->delete($team, [
+                'tasks' => $confirmation['confirm_tasks'],
+                'subtasks' => $confirmation['confirm_subtasks'],
+            ]);
+        } catch (UnconfirmedDeletionException $exception) {
+            throw ValidationException::withMessages(['confirm_tasks' => $exception->getMessage()]);
+        }
 
         return redirect()->route('teams.index')
             ->with('status', 'Team deleted.');
+    }
+
+    /**
+     * The numbers and the text for the delete confirmation. Reads only.
+     */
+    public function deletionImpact(Request $request, Team $team): JsonResponse
+    {
+        $this->authorize('delete', $team);
+
+        $impact = $this->teams->deletionImpact($team);
+
+        return response()->json([...$impact->toArray(), 'message' => $impact->message('team', $team->name)]);
     }
 }

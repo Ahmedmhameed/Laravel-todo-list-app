@@ -166,7 +166,7 @@ describe('projects', function () {
         [$project, $user] = projectWithMember($role);
         $project->forceFill(['archived_at' => now()])->save();
 
-        $this->actingAs($user)->delete(route('projects.destroy', $project))->assertRedirect(route('projects.index'));
+        $this->actingAs($user)->delete(route('projects.destroy', $project), ['confirm_tasks' => 0, 'confirm_subtasks' => 0])->assertRedirect(route('projects.index'));
 
         expect(Project::find($project->id))->toBeNull();
     })->with(['owner', 'admin']);
@@ -204,7 +204,7 @@ describe('teams', function () {
         [$team, $owner] = teamWithMember('owner');
         $team->forceFill(['archived_at' => now()])->save();
 
-        $this->actingAs($owner)->delete(route('teams.destroy', $team))->assertRedirect(route('teams.index'));
+        $this->actingAs($owner)->delete(route('teams.destroy', $team), ['confirm_tasks' => 0, 'confirm_subtasks' => 0])->assertRedirect(route('teams.index'));
 
         expect(Team::find($team->id))->toBeNull();
     });
