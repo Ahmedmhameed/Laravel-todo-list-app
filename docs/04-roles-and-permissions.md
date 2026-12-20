@@ -1,6 +1,6 @@
 # 04. Roles and Permissions
 
-**Status: proposal.** Nothing here is enforced today (see [03](03-architecture.md)). Rows marked **?** depend on answers in [08-open-questions.md](08-open-questions.md).
+**Status: decided 2026-12-20** (all recommendations in [08-open-questions.md](08-open-questions.md) accepted). Enforced by `TeamPolicy`, `ProjectPolicy` and `TaskPolicy` once Phase 1 is complete (see [06](06-roadmap.md)). Until then see [03](03-architecture.md) for current behaviour.
 
 ## Current behaviour (verified)
 
@@ -22,7 +22,7 @@
 | Creator | Task | `tasks.user_id` |
 | Non-member | none | no row |
 
-Team role grants a default on every project in the team. A project role can raise or narrow it. This inheritance rule is an open question (Q3).
+Team role is the default on every project in the team. A project role **overrides** it, whether it raises or narrows it (Q3).
 
 ## Team permissions
 
@@ -31,7 +31,7 @@ Team role grants a default on every project in the team. A project role can rais
 | View team and members | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Edit name, description, color | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Delete team | ✓ | ✗ | ✗ | ✗ | ✗ |
-| Invite members | ✓ | ✓ | ? | ✗ | ✗ |
+| Invite members | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Change roles | ✓ | ✓ (not owners) | ✗ | ✗ | ✗ |
 | Remove a member | ✓ | ✓ (not owners) | ✗ | ✗ | ✗ |
 | Leave team | ✗ (transfer first) | ✓ | ✓ | ✓ | n/a |
@@ -47,21 +47,21 @@ Team role grants a default on every project in the team. A project role can rais
 | Archive / restore | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Delete project | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Manage project members | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Create tasks | ✓ | ✓ | ✓ | ✗ | ✗ |
+| Create tasks (creator must hold at least Member) | ✓ | ✓ | ✓ | ✗ | ✗ |
 
 ## Task permissions
 
 | Action | Project owner/admin | Project member | Viewer | Assignee | Creator | Non-member |
 |---|---|---|---|---|---|---|
 | View | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
-| Edit all fields | ✓ | ✓ | ✗ | ? | ✓ | ✗ |
+| Edit all fields | ✓ | ✓ | ✗ | ✗ | ✓ (independent tasks; on project tasks the role decides) | ✗ |
 | Change status / progress only | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
 | Assign / unassign | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ |
-| Delete | ✓ | ? | ✗ | ✗ | ✓ | ✗ |
-| Comment | ✓ | ✓ | ? | ✓ | ✓ | ✗ |
+| Delete | ✓ (any task) | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
+| Comment | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Watch | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
 
-**Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees can change status only (Q1).
+**Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees change status and progress only, comment and watch (Q1).
 
 ## Rules every policy must keep
 
