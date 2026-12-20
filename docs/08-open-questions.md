@@ -40,13 +40,13 @@ Decisions for the project owner. On 2026-12-20 the owner accepted **every recomm
 | Topic | Reading applied in code |
 |---|---|
 | Q3 / Q17 "project member" | Effective membership: a `project_members` role if present, otherwise the team role. A team member is therefore a member of every project in the team unless a project role overrides it |
-| Q8 | Phase 1 added the `archive` and `delete` abilities (owner and admin archive, only the owner hard deletes). **Superseded by Q24**: archive-first deletion with a counted confirmation, and tasks are never silently turned into independent tasks (today the `tasks.project_id` foreign key does exactly that, so P1-15 changes it) |
+| Q8 | Phase 1 added the `archive` and `delete` abilities (owner and admin archive, only the owner hard deletes). **Superseded by Q24**: archive-first deletion with a counted confirmation, and tasks are never silently turned into independent tasks (P1-15 changed the `tasks.project_id` foreign key to RESTRICT). Project hard delete is now also open to admins (G8) |
 | Q5 | Phase 1 adds the `leave` and `transferOwnership` abilities. The routes ship with P2-03 |
 | Task creator who is a project viewer | Project role governs project tasks, so the creator cannot edit after being demoted to viewer. Creator rights apply in full only to independent tasks |
 
-## Follow-up readings for Q18 to Q29 (G1 to G7)
+## Follow-up readings for Q18 to Q29 (G1 to G8)
 
-These fall out of Q18 to Q29 but the decisions do not state them. The owner accepted G1 to G5 exactly as written on 2026-12-20. G6 and G7 were added and decided the same day.
+These fall out of Q18 to Q29 but the decisions do not state them. The owner accepted G1 to G5 exactly as written on 2026-12-20. G6 to G8 were added and decided the same day.
 
 | # | Gap | Decision | Affects | Status |
 |---|---|---|---|---|
@@ -57,3 +57,4 @@ These fall out of Q18 to Q29 but the decisions do not state them. The owner acce
 | G5 | Q18: removal from a team while the person owns tasks they created in its projects | Tasks stay and keep their creator. Only memberships and assignments are cancelled | P1-11 | **Decided 2026-12-20** |
 | G6 | Q21: a task moves to no project (becomes independent) | The actor needs no target right. Assignees who share a team with the actor keep their assignment. The others lose it, with the same pre-save warning as Q21 | P1-12 | **Decided 2026-12-20** |
 | G7 | Q22: ownership transfers while the team has other owners | The old owner becomes an admin. The other owners keep their roles, and `teams.owner_id` moves to the new owner. The team keeps at least one owner | P1-13 | **Decided 2026-12-20** |
+| G8 | Q24: when may a team or project be hard deleted? | Only while archived (archive first), never while active. Team: owner only. Project: owner and admin. Both need the counted confirmation. Q8 had the project delete as owner-only. This replaces it | P1-15 | **Decided 2026-12-20** |

@@ -25,9 +25,9 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 | `passkeys` | user_id, credential_id, credential, name | Used by Passkeys package, no app UI |
 | `notifications` | standard Laravel | Unused |
 | `categories` / `Category` | name (unique), description | Used (read only) |
-| `teams` / `Team` | name, slug (unique), owner_id, color, `is_personal` | Used. `is_personal` is never set or read |
+| `teams` / `Team` | name, slug (unique), owner_id, color, `is_personal`, `archived_at` (P1-15, set by `TeamService::archive`, not mass assignable) | Used. `is_personal` is never set or read |
 | `team_members` / `TeamMember` | team_id, user_id, role enum(owner, admin, member, viewer), joined_at | Written on create. Role never read. Model is not used for access, the pivot relation is |
-| `projects` / `Project` | team_id, slug (unique), status enum(planning, active, on_hold, completed), dates, created_by, `archived_at` | Used. `archived_at`, `completed_at`, `icon` never set |
+| `projects` / `Project` | team_id, slug (unique), status enum(planning, active, on_hold, completed), dates, created_by, `archived_at` | Used. `archived_at` is set by `ProjectService::archive`, no longer mass assignable (P1-15). `completed_at`, `icon` never set |
 | `project_members` / `ProjectMember` | project_id, user_id, role enum(same four) | Used for visibility. Role never read |
 | `tasks` / `Task` | user_id, project_id?, category_id?, parent_task_id?, title, status enum, priority enum, dates, `progress_percentage`, `estimated_hours`, `completed_at`, soft deletes, `deleted_with_task_id` (marks a subtask soft-deleted by its parent, P1-12) | Used |
 | `task_assignments` / `TaskAssignment` | task_id, user_id, assigned_by, assigned_at | Used through `Task::assignees()` |
@@ -74,13 +74,13 @@ D1 to D5 were fixed in Phase 1 (P1-09, migrations dated 2026-12-20). D6 and D7 r
 
 ## Cascade behaviour
 
-**Today** (verified in the migrations at `05e9809`). The **Target** column is not implemented yet: it describes the state after P1-14 and P1-15 (Q20, Q23, Q24).
+**Today** (verified in the migrations at `05e9809`, except the Team and Project rows, which P1-15 changed). The **Target** column for User and Task is not implemented yet: it describes P1-14 (Q23) and P1-12 (done).
 
 | Parent deleted | Today | Target (P1-14, P1-15) |
 |---|---|---|
 | User | Own tasks, teams, memberships, comments, assignments, settings, passkeys are removed (cascade) | Blocked while the user is the only owner of a team with other members. Tasks they created inside team projects are reassigned to the team owner. Their independent tasks are listed in the confirmation, then deleted. Their assignments are removed (Q23) |
-| Team | Projects, members, labels, events, invitations, activity logs removed. **Tasks keep existing with `project_id = NULL`** (`nullOnDelete`), so a team delete turns its tasks into visible-to-creator independent tasks | Archive is the default and archived teams are read-only. A hard delete needs a confirmation that shows the number of tasks and subtasks. Tasks are never silently turned into independent tasks (Q24, Q27) |
-| Project | Tasks keep existing with `project_id = NULL`. Members and events removed | Same as Team: archive first, counted confirmation, no silent orphaning |
+| Team | **Implemented (P1-15).** Only an archived team can be deleted, by its owner, after confirming the exact task and subtask counts (trashed included). `TeamService::delete` removes all tasks of its projects first, then the team with projects, members, labels, events, invitations and activity logs (cascade) | Same |
+| Project | **Implemented (P1-15).** `tasks.project_id` is `RESTRICT`, so the database refuses a delete while a task, trashed or not, still points at the project. `ProjectService::delete` deletes the tasks first (after the counted confirmation, archived project only), then the project. Members and events cascade | Same |
 | Task | Soft deleted. Comments, checklists, assignments stay until force delete | Soft-deleting a parent soft-deletes its subtasks. Restoring the parent restores them together (Q20) |
 
-The silent orphaning of tasks in the Team and Project rows is the behaviour Q24 forbids.
+Silent orphaning of tasks is gone: after a team or project delete no task is left with a NULL project (Q24). A legacy subtask that sits outside the project is counted and deleted with its parent.

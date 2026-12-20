@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 304 passed, 798 assertions (about 10 s on SQLite, about 28 s on PostgreSQL). Counted after P1-13. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12.
+`php artisan test` → 398 passed, 1117 assertions (about 12 s on SQLite, about 33 s on PostgreSQL). Counted after P1-15. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -20,6 +20,9 @@
 | `LegacyAssigneeRemovalTest` | 7 | `assignee_id` removal and data move |
 | `MemberRemovalCascadeTest` | 12 | Q18: memberships and assignments cancelled on leave or removal, creators notified (P1-11) |
 | `LastOwnerGuardTest` | 15 | The last owner cannot be removed, leave or be demoted at service level (P1-11 fix) |
+| `ArchiveReadOnlyTest` | 34 | Read-only archive in every policy and over HTTP (P1-15) |
+| `ArchiveServiceTest` | 14 | `archive` and `restore` in the team and project services (P1-15) |
+| `HardDeleteTest` | 40 | Foreign key refusal, impact counts, counted confirmation, team and project hard delete (P1-15) |
 | `TeamOwnershipTest` | 28 | Ownership transfer, owner_id sync, service-level admin rules (P1-13) |
 | `SubtaskAndMoveRulesTest` | 26 | Q19 subtask project rule, Q20 cascade and restore, Q21 move rule, preview and assignment cancellation, assignee sync on update (P1-12) |
 | `ExampleTest` (Feature, Unit) | 1 + 1 | Skeleton placeholders |
@@ -50,10 +53,10 @@ One line per decision. Write each test before the code (Pest, run on SQLite and 
 | Q21 | Moving a task needs `createTask` on the target (viewer and non-member are rejected). `GET tasks/{task}/move-preview?project_id=` returns the warning data (affected task ids, assignees who lose access with their task ids) and saves nothing. After saving, only those lose their assignment, and the redirect carries them in the `removed_assignees` flash. Subtasks, including nested and soft-deleted ones, move with the parent (G2). Moving to "no project" needs no target right, and assignees who are not the actor's teammates lose their assignment | P1-12 |
 | Q22 | Admin cannot add, demote, remove or invite an admin, nor set the owner role. Admin can still manage members and viewers (member and viewer only). Owner can do all of it except set the owner role. Nobody invites an owner. The service applies the same rules when it is given the acting user (`AuthorizationException`). Transferring ownership: the successor must already be a member (`OwnershipTransferException` otherwise, nothing changes), the old owner becomes an admin, other owners stay, `teams.owner_id` always equals an owner-role member, and the team keeps at least one owner through chains of transfers, removals and demotions. Covered in `TeamPolicyTest`, `MemberManagementPolicyTest` and `TeamOwnershipTest` | P1-13 |
 | Q23 | Deleting an account is blocked for the sole owner of a team that has other members and succeeds after transfer. Created tasks in team projects move to the team owner and survive. Independent tasks are listed in the confirmation and then deleted. Assignments are removed. Run on SQLite and PostgreSQL (foreign-key cascades differ) | P1-14 |
-| Q24 | Archiving is the default action. Hard delete rejects a request without the confirmation of the exact task and subtask counts. After a hard delete no task is left with a NULL project, and deleting never converts tasks into independent tasks. Archive and hard delete follow the Q22 and policy roles | P1-15 |
+| Q24 | Hard delete is only possible on an archived team or project. It rejects a request without the exact task and subtask counts (missing, wrong, or stale after a task was added) and deletes nothing. The counts include trashed tasks and subtasks and a legacy subtask outside the project, and the confirmation text says so. The database refuses to delete a project or team that still has tasks, and after a delete no task has a NULL project. Owner only for teams, owner and admin for projects (G8). `projects.deletion-impact` and `teams.deletion-impact` return the counts and text | P1-15 |
 | Q25 | Changing the email sets `email_verified_at` to null, sends one verification notification, and the `verified` middleware redirects the user until they verify. Covers `SettingsController::update` and the Fortify profile action. An unchanged email keeps verification | P1-16 |
 | Q26 | View tests assert that a forbidden action renders as a disabled control with the reason text (not removed from the markup) for each role, and that a non-member still gets 404 | P1-17 |
-| Q27 | Every write ability (update, delete, create task, comment, assign, move, member changes) returns false for every role on an archived team or project. View stays allowed. Owner and admin can restore, others cannot. Restoring re-enables writes | P1-15 |
+| Q27 | Every write ability (update, archive, invite, member changes, leave, transfer, create project or task, update, progress, assign, delete, comment, watch) returns false for every role on an archived team or project, and for tasks of a project in an archived team. View stays allowed. Owner and admin restore, others cannot. A project in an archived team cannot be restored alone. Restoring re-enables writes. Independent tasks are unaffected | P1-15 |
 | Q28 | Resend replaces the token hash, resets `expires_at` to seven days, and the old token no longer works. An admin can revoke a pending invitation, a member cannot, and an accepted invitation cannot be revoked. Admins cannot resend an admin invitation | P2-04 |
 | Q29 | A team member with no project row, and one whose project role is viewer, can still view every project in the team. No policy or request lets a project role remove that access. Non-members of the team get 404 | extends P1-08 |
 

@@ -23,7 +23,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P1-12 | **Done.** Subtask project rule and soft-delete cascade for subtasks, restore together. Move-to-project rule and assignee warning data, including moves to no project (Q19, Q20, Q21, G6) | P1-05, P1-09 | M | F11, F08 |
 | P1-13 | **Done.** Owner-only admin management and ownership transfer: admin handling in `TeamPolicy`, transfer makes the old owner an admin and leaves other owners as they are (Q22, G7) | P1-03 | M | F20, F31 |
 | P1-14 | Account deletion rules: block sole owners with other members, reassign team-project tasks to the team owner, list and delete independent tasks, remove assignments. Needs FK changes on `tasks.user_id` and `teams.owner_id` (Q23) | P1-11, P1-13, P1-15 | L | F07 |
-| P1-15 | Archive-first delete for teams and projects with counted confirmation (tasks and subtasks), read-only archive guard in the policies, `teams.archived_at`, and `tasks.project_id` no longer set to NULL on delete (Q24, Q27) | P1-03, P1-12 | L | F18, F19, F30 |
+| P1-15 | **Done.** Archive-first delete for teams and projects with counted confirmation (tasks and subtasks), read-only archive guard in the policies, `teams.archived_at`, and `tasks.project_id` no longer set to NULL on delete (Q24, Q27) | P1-03, P1-12 | L | F18, F19, F30 |
 | P1-16 | Email change re-verification in both `SettingsController` and the Fortify profile action (Q25) | P1-07 | S | F03, F07 |
 | P1-17 | Disabled controls with reasons in the UI, driven by the policies. Non-members still 404 (Q26) | P1-03, P1-13, P1-15 | M | F09, F22, F23 |
 

@@ -21,7 +21,7 @@ Verified at commit `05e9809` (after P1-10).
 |---|---|---|
 | Q22: only the owner manages admins | An admin can remove or re-role another admin (only owners are protected) | P1-13 |
 | Q18: leave or removal cancels project memberships and assignments | No leave or remove routes exist. `TeamService::removeMember` only detaches the team row | P1-11, P2-03 |
-| Q24 and Q27: archive first, read-only archive, no silent orphaning | Hard delete only. Deleting a project or team sets its tasks' `project_id` to NULL. No `teams.archived_at` | P1-15 |
+| Q24 and Q27: archive first, read-only archive, no silent orphaning | **Implemented in P1-15.** The policies and services enforce it. Still missing: the archive and restore routes and screens (P2-16) | P2-16 |
 | Q25: email change resets verification | Not reset | P1-16 |
 | Q26: disabled controls with reasons | Buttons are hidden when the user cannot manage a task | P1-17 |
 
@@ -45,8 +45,9 @@ Team role is the default on every project in the team. A project role **override
 |---|---|---|---|---|---|
 | View team and members | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Edit name, description, color | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Archive / restore team (Q24, Q27, P1-15) | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Hard delete team (counted confirmation, Q24, P1-15) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Archive team (Q24, Q27) | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Restore an archived team | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Hard delete team: only while archived, with the counted confirmation (Q24, G8) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Invite members as member or viewer | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Invite as admin (Q22) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Resend or revoke a pending invitation (Q28) | ✓ | ✓ (member and viewer invitations) | ✗ | ✗ | ✗ |
@@ -64,8 +65,9 @@ Team role is the default on every project in the team. A project role **override
 |---|---|---|---|---|---|
 | View project, tasks, activity | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Edit project details, status | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Archive / restore (Q24, Q27, P1-15) | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Hard delete project (counted confirmation, Q24, P1-15) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Archive project (Q24, Q27) | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Restore an archived project (not while its team is archived) | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Hard delete project: only while archived, with the counted confirmation (Q24, G8) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Change anything while the project is archived, including its tasks (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ |
 | Manage project members (never removes team members' viewer floor, Q29) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Create tasks (creator must hold at least Member) | ✓ | ✓ | ✓ | ✗ | ✗ |
@@ -105,8 +107,8 @@ Team role is the default on every project in the team. A project role **override
 | **Moving a task** needs the actor to be a member of the target project. The UI warns, before saving, which assignees will lose their assignment (data: `tasks.move-preview`). Moving to no project needs no target right. Assignees who share a team with the actor keep their assignment, the others lose it with the same warning (G6) | Q21, G6 | P1-12 (done) |
 | **Admin management:** only the owner adds, removes or changes admins. Admins manage plain members only | Q22 | P1-13 (done) |
 | **Account deletion:** blocked while the user is the only owner of a team with other members. Their tasks inside team projects go to the team owner. Their independent tasks are listed in the confirmation, then deleted. Their assignments are removed | Q23 | P1-14 |
-| **Deleting teams and projects:** archive first. Hard delete shows the number of tasks and subtasks. Tasks are never silently turned into independent tasks | Q24 | P1-15 |
+| **Deleting teams and projects:** archive first. Hard delete is allowed only on an archived team or project and needs the exact numbers of tasks and subtasks, trashed ones included (`confirm_tasks`, `confirm_subtasks`). Tasks are never silently turned into independent tasks: `tasks.project_id` restricts deletes and the services delete the tasks first | Q24, G8 | P1-15 (done) |
 | **Email change** resets verification and sends a new verification email | Q25 | P1-16 |
 | **UI:** controls the user cannot use are shown disabled with the reason, never hidden. Non-members still get 404 | Q26 | P1-17 |
-| **Archived** teams and projects (and their tasks) are read-only for everyone. Owners and admins restore them | Q27 | P1-15 |
+| **Archived** teams and projects (and their tasks) are read-only for everyone. Owners and admins restore them. Every write ability is false for every role, reads stay allowed. A project in an archived team is frozen until the team is restored, and restoring the team keeps projects archived on their own archived | Q27 | P1-15 (done) |
 | **Team floor:** a team member always has at least viewer access to every project in the team | Q29 | holds today (`Project::roleFor`) |
