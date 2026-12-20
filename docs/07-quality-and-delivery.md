@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 217 passed, 531 assertions (about 9 s on SQLite, about 22 s on PostgreSQL). Counted at commit `05e9809`.
+`php artisan test` → 244 passed, 599 assertions (about 9 s on SQLite, about 25 s on PostgreSQL). Counted at commit `21dc067` (P1-11 and its last-owner fix). The count was 229 at `8237f9c`, before the 15 guard tests.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -18,6 +18,8 @@
 | `MassAssignmentTest` | 5 | Forged `user_id`, `owner_id`, `created_by`, `completed_at` |
 | `SchemaFixesTest` | 22 | D1 to D5 (pivot, nullable scopes, role cast, hashed tokens, legacy upgrade, full seed) |
 | `LegacyAssigneeRemovalTest` | 7 | `assignee_id` removal and data move |
+| `MemberRemovalCascadeTest` | 12 | Q18: memberships and assignments cancelled on leave or removal, creators notified (P1-11) |
+| `LastOwnerGuardTest` | 15 | The last owner cannot be removed, leave or be demoted at service level (P1-11 fix) |
 | `ExampleTest` (Feature, Unit) | 1 + 1 | Skeleton placeholders |
 
 | Area | Now | Target |
@@ -40,7 +42,7 @@ One line per decision. Write each test before the code (Pest, run on SQLite and 
 
 | Q | Test (Feature unless noted) | Item |
 |---|---|---|
-| Q18 | Removing or leaving a member deletes their `project_members` rows for that team's projects only, cancels their assignments there only (assignments in other teams stay), notifies each task creator once, and leaves every task in place | P1-11 |
+| Q18 | Removing or leaving a member deletes their `project_members` rows for that team's projects only, cancels their assignments there only (assignments in other teams and on independent tasks stay), and leaves every task in place. Soft-deleted tasks have their assignments cancelled but are not notified about. Each creator of an affected live task is notified once, with all their affected tasks. The leaving person is never notified about their own tasks. No notification is sent when nothing was cancelled. The last owner cannot be removed or leave (`LastOwnerException`, nothing changes). Implemented in `TeamService::removeMember()` and `leave()`, **not reachable from the UI until P2-03 adds the routes** | P1-11 |
 | Q19 | Creating or updating a subtask with a parent in another project, or an independent parent with a project, fails validation. An independent parent accepts only independent subtasks | P1-12 |
 | Q20 | Soft-deleting a parent soft-deletes all its subtasks (nested levels too). Restoring the parent restores them together. A subtask deleted before the parent is not restored by it | P1-12 |
 | Q21 | Moving a task needs `createTask` on the target (viewer and non-member are rejected). The pre-save check lists exactly the assignees who are not members of the target. After saving, only those lose their assignment. Subtasks move with the parent (G2) | P1-12 |
