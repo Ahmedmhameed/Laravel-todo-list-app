@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Invitation;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -20,13 +21,12 @@ class InvitationFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
 
             'role' => fake()->randomElement([
-                'member',
                 'admin',
-                'reviewer',
-                'owner',
+                'member',
+                'viewer',
             ]),
 
-            'token' => Str::random(64),
+            'token' => Invitation::hashToken(Str::random(40)),
 
             'expires_at' => now()->addDays(7),
 

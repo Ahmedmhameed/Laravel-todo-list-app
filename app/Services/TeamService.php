@@ -119,15 +119,27 @@ class TeamService
         $team->members()->updateExistingPivot($user->id, ['role' => $role]);
     }
 
+    /**
+     * Issue an invitation that expires after seven days. Only the token hash is
+     * stored: the plain token is available once, on the returned model's
+     * `plainToken`, so it can be emailed.
+     */
     public function invite(Team $team, string $email, ?User $invitedBy = null, string $role = 'member'): Invitation
     {
-        return Invitation::create([
+        $plainToken = Str::random(40);
+
+        $invitation = Invitation::create([
             'team_id' => $team->id,
             'email' => $email,
             'role' => $role,
             'invited_by' => $invitedBy?->id ?? $team->owner_id,
-            'token' => Str::random(40),
+            'token' => Invitation::hashToken($plainToken),
+            'expires_at' => now()->addDays(7),
         ]);
+
+        $invitation->plainToken = $plainToken;
+
+        return $invitation;
     }
 
     public function uniqueSlug(?string $name, ?int $ignoreId = null): string

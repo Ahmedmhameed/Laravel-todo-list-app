@@ -2,8 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Models\Label;
+use App\Models\Task;
 use App\Models\TaskLabel;
-use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -19,9 +20,8 @@ class TaskLabelFactory extends Factory
     public function definition(): array
     {
         return [
-            'team_id' => Team::factory(),
-            'name' => fake()->unique()->word(),
-            'color' => fake()->hexColor(),
+            'task_id' => Task::factory(),
+            'label_id' => Label::factory(),
         ];
     }
 }

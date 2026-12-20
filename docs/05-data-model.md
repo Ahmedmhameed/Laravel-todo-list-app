@@ -34,24 +34,26 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 | `task_comments` / `TaskComment` | task_id, user_id, parent_id, comment, edited_at | Data only |
 | `checklists` / `Checklist` | task_id, title, completed, order | Data only |
 | `labels` / `Label` | team_id, name, color | Data only |
-| `task_labels` / `TaskLabel` | team_id, name, color | **Broken**, see below |
+| `task_labels` / `TaskLabel` | task_id, label_id (unique pair) | Pivot, fixed in P1-09 (D1). No UI yet |
 | `task_watchers` / `TaskWatcher` | task_id, user_id | Data only. No relation on `Task` or `User` |
-| `events` / `Event` | team_id, project_id, created_by, title, start, end, all_day | Data only. Both FKs are required |
-| `activity_logs` / `ActivityLog` | user_id, team_id, project_id, task_id?, action, properties json | Data only. Never written by app code. `team_id` and `project_id` are required |
-| `invitations` / `Invitation` | team_id, email, role enum(member, admin, reviewer, owner), token, expires_at, accepted_at, invited_by | Written only by an uncalled service method |
+| `events` / `Event` | team_id, project_id, created_by, title, start, end, all_day | Data only. `team_id` and `project_id` are nullable since P1-09 (D3) |
+| `activity_logs` / `ActivityLog` | user_id, team_id, project_id, task_id?, action, properties json | Data only. Never written by app code. `team_id` and `project_id` are nullable since P1-09 (D2) |
+| `invitations` / `Invitation` | team_id, email, role (string cast to `MemberRole`), token (SHA-256 hash, unique), expires_at, accepted_at, invited_by | Written only by an uncalled service method |
 | `user_settings` / `UserSetting` | timezone, language, theme (default `light`), email/push toggles | Used by Settings. Timezone and language are ignored |
 | `saved_filters` / `SavedFilter` | `id`, timestamps only | Dead (skeleton) |
 | `notification_settings` / `NotificationSetting` | `id`, timestamps only | Dead (skeleton) |
 
 ## Known schema defects
 
+D1 to D5 were fixed in Phase 1 (P1-09, migrations dated 2026-12-20). D6 and D7 remain open. The table keeps the original description for history.
+
 | # | Defect | Effect | Fix |
 |---|---|---|---|
-| D1 | `task_labels` migration copies `labels` (team_id, name, color) instead of a pivot (task_id, label_id) | `Task::labels()` and `Label::tasks()` select non-existent columns. `TaskLabelSeeder` seeds the wrong table shape | New migration: replace with `task_id`, `label_id`, unique pair. Fix model, factory, seeder |
-| D2 | `activity_logs.team_id` and `project_id` are NOT NULL | Independent tasks (no project) cannot be logged | Make both nullable |
-| D3 | `events.project_id` is NOT NULL | Team-level events impossible | Make nullable |
-| D4 | Invitation roles (`reviewer`) differ from member roles (`viewer`) | Accepting an invite cannot map cleanly | Use one role enum for all three tables |
-| D5 | Invitation `token` is plain, not unique, no default expiry | Guessable lifetime, collisions | Hash token, unique index, set `expires_at` |
+| D1 (fixed) | `task_labels` migration copies `labels` (team_id, name, color) instead of a pivot (task_id, label_id) | `Task::labels()` and `Label::tasks()` select non-existent columns. `TaskLabelSeeder` seeds the wrong table shape | New migration: replace with `task_id`, `label_id`, unique pair. Fix model, factory, seeder |
+| D2 (fixed) | `activity_logs.team_id` and `project_id` are NOT NULL | Independent tasks (no project) cannot be logged | Make both nullable |
+| D3 (fixed) | `events.project_id` is NOT NULL | Team-level events impossible | Make nullable |
+| D4 (fixed) | Invitation roles (`reviewer`) differ from member roles (`viewer`) | Accepting an invite cannot map cleanly | Use one role enum for all three tables |
+| D5 (fixed) | Invitation `token` is plain, not unique, no default expiry | Guessable lifetime, collisions | Hash token, unique index, set `expires_at` |
 | D6 | Roles are DB `enum` columns | Changing allowed values needs a migration per driver (PostgreSQL uses a check constraint) | Decide the DB (Q4) before adding roles. Consider a PHP enum on a string column |
 | D7 | Many FKs have no indexes beyond the foreign key itself. No index on `tasks.status`, `tasks.due_date` | Slower filters at scale | Add composite indexes after Phase 2 |
 
