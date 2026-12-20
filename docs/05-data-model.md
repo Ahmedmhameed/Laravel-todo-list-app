@@ -74,11 +74,13 @@ D1 to D5 were fixed in Phase 1 (P1-09, migrations dated 2026-12-20). D6 and D7 r
 
 ## Cascade behaviour
 
-| Parent deleted | Children |
-|---|---|
-| User | Own tasks, teams, memberships, comments, assignments, settings, passkeys are removed (cascade) |
-| Team | Projects, members, labels, events, invitations, activity logs removed. **Tasks keep existing with `project_id = NULL`** (`nullOnDelete`), so a team delete turns its tasks into visible-to-creator independent tasks |
-| Project | Tasks keep existing with `project_id = NULL`. Members and events removed |
-| Task | Soft deleted. Comments, checklists, assignments stay until force delete |
+**Today** (verified in the migrations at `05e9809`). The **Target** column is not implemented yet: it describes the state after P1-14 and P1-15 (Q20, Q23, Q24).
 
-The Team/Project behaviour is surprising for users and needs a decision (Q8).
+| Parent deleted | Today | Target (P1-14, P1-15) |
+|---|---|---|
+| User | Own tasks, teams, memberships, comments, assignments, settings, passkeys are removed (cascade) | Blocked while the user is the only owner of a team with other members. Tasks they created inside team projects are reassigned to the team owner. Their independent tasks are listed in the confirmation, then deleted. Their assignments are removed (Q23) |
+| Team | Projects, members, labels, events, invitations, activity logs removed. **Tasks keep existing with `project_id = NULL`** (`nullOnDelete`), so a team delete turns its tasks into visible-to-creator independent tasks | Archive is the default and archived teams are read-only. A hard delete needs a confirmation that shows the number of tasks and subtasks. Tasks are never silently turned into independent tasks (Q24, Q27) |
+| Project | Tasks keep existing with `project_id = NULL`. Members and events removed | Same as Team: archive first, counted confirmation, no silent orphaning |
+| Task | Soft deleted. Comments, checklists, assignments stay until force delete | Soft-deleting a parent soft-deletes its subtasks. Restoring the parent restores them together (Q20) |
+
+The silent orphaning of tasks in the Team and Project rows is the behaviour Q24 forbids.

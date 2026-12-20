@@ -4,11 +4,26 @@
 
 ## Current behaviour (verified)
 
+Verified at commit `05e9809` (after P1-10).
+
 | Actor | Can do today |
 |---|---|
-| Any logged-in user | Create a team. Create a project in **any** team. Create tasks and attach them to any existing project or parent task |
-| Anyone who can *see* a record (owner, assignee, team or project member, any role) | View, update and delete it, by direct request. Only the UI hides buttons |
-| Non-member | Gets 404 when loading a record by id (visibility scope works) |
+| Guest or unverified user | Redirected to login or to the verification notice on every app route |
+| Any verified user | Create a team (becomes owner). Create independent tasks. Create a project only in a team where they are Member or above. Create a project task only where they hold at least Member. Attach only parents and assignees they are allowed to use (validation error otherwise) |
+| Non-member of a record | 404 when loading a task, project or team by id, or by `project_id` / `project_slug` |
+| Member who can see a record but lacks the right | 403 (the policies in this document are enforced on every existing route) |
+| Assignee without edit rights | Can change status and progress only. Other fields in the request are dropped |
+| Team member without a project row | Has the team role on every project in the team, and sees its tasks |
+
+**Where the code still differs from the decisions in this document**
+
+| Decision | Code today | Fixed by |
+|---|---|---|
+| Q22: only the owner manages admins | An admin can remove or re-role another admin (only owners are protected) | P1-13 |
+| Q18: leave or removal cancels project memberships and assignments | No leave or remove routes exist. `TeamService::removeMember` only detaches the team row | P1-11, P2-03 |
+| Q24 and Q27: archive first, read-only archive, no silent orphaning | Hard delete only. Deleting a project or team sets its tasks' `project_id` to NULL. No `teams.archived_at` | P1-15 |
+| Q25: email change resets verification | Not reset | P1-16 |
+| Q26: disabled controls with reasons | Buttons are hidden when the user cannot manage a task | P1-17 |
 
 ## Role definitions
 

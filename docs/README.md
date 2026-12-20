@@ -2,7 +2,7 @@
 
 Apex Task is a Laravel to-do and task manager for individuals and groups (teams). These docs describe what the code does **today** and what it should do **next**.
 
-Verified against the code at commit `36506e7` (routes, controllers, services, models, migrations, views, tests). `php artisan test` passes (19 tests). Where an earlier report and the code disagree, the code wins and the difference is noted in the relevant file.
+Verified against the code at commit `05e9809` (P1-10, the last code change before this refresh): routes, controllers, services, models, migrations, views, tests. `php artisan test` passes (217 tests, 531 assertions) on SQLite and PostgreSQL. Where an earlier report and the code disagree, the code wins and the difference is noted in the relevant file.
 
 ## Index
 

@@ -2,25 +2,37 @@
 
 ## Test coverage
 
-`php artisan test` → 19 passed, 60 assertions (about 7.5 s).
+`php artisan test` → 217 passed, 531 assertions (about 9 s on SQLite, about 22 s on PostgreSQL). Counted at commit `05e9809`.
 
 | File | Tests | Covers |
 |---|---|---|
-| `Feature/AuthenticationFlowsTest` | 15 | Login, register, logout, reset, verification, confirm password, 2FA screen |
-| `Feature/TaskManagerTest` | 2 | Task create/update/complete/delete, team + project creation |
-| `Feature/ExampleTest`, `Unit/ExampleTest` | 2 | Skeleton placeholders |
+| `AuthenticationFlowsTest` | 15 | Login, register, logout, reset, verification, confirm password, 2FA screen |
+| `TaskManagerTest` | 2 | Task create/update/complete/delete, team + project creation |
+| `TeamPolicyTest`, `ProjectPolicyTest`, `TaskPolicyTest` | 24 + 22 + 22 | Every ability per role, effective role, project-over-team override |
+| `MemberManagementPolicyTest` | 21 | Actor role × target role for remove and re-role |
+| `PolicyCoverageTest` | 3 | Fails if a policy ability has no listed test |
+| `AuthorizationEnforcementTest` | 26 | 404 for outsiders, 403 for missing rights, per route |
+| `ForeignIdValidationTest` | 20 | IDOR checks for `team_id`, `project_id`, `parent_task_id`, `assignee_ids` |
+| `ProjectScopeTest` | 5 | `project_id` / `project_slug` scoping |
+| `EmailVerificationGateTest` | 21 | `verified` middleware on app routes |
+| `MassAssignmentTest` | 5 | Forged `user_id`, `owner_id`, `created_by`, `completed_at` |
+| `SchemaFixesTest` | 22 | D1 to D5 (pivot, nullable scopes, role cast, hashed tokens, legacy upgrade, full seed) |
+| `LegacyAssigneeRemovalTest` | 7 | `assignee_id` removal and data move |
+| `ExampleTest` (Feature, Unit) | 1 + 1 | Skeleton placeholders |
 
 | Area | Now | Target |
 |---|---|---|
 | Auth | Covered | Add 2FA enable/disable and passkey flows |
-| Tasks | Lifecycle only | Filters, three layouts, assignees, subtasks, permissions |
-| Teams / Projects | Create only | Update, delete, members, invitations |
-| Authorization | **None** | Every policy ability × every role, IDOR cases |
+| Tasks | Lifecycle, permissions, foreign ids | Filters, three layouts, subtasks, comments |
+| Teams / Projects | Create, update, delete permissions | Members, invitations, archive |
+| Authorization | Every ability × role, IDOR, mass assignment | Q18 to Q29 rules (list below) |
 | Dashboard / Settings | **None** | Stats scope, settings validation |
-| Services | None directly | Unit tests for slug uniqueness, `completed_at` rules |
-| Overall | 2 feature tests on app code | About 70% line coverage and 100% of policies |
+| Services | Indirect only | Unit tests for slug uniqueness, `completed_at` rules |
+| Overall | Policies and request validation covered | About 70% line coverage and 100% of policies |
 
-Tests use in-memory SQLite (`phpunit.xml`), so PostgreSQL-specific behaviour (enum constraints, `LIKE` case sensitivity) is not exercised.
+The default run uses in-memory SQLite (`phpunit.xml`). Run the suite on PostgreSQL too (see the Database paragraph below). SQLite migration caveat is described further down.
+
+**CI state:** none. `.github` holds only a skills folder and there is no `phpstan.neon`, so Pint, PHPStan and the PostgreSQL run are manual (P4-01, P4-02).
 
 ## Test list for the scenario rules (Q18 to Q29)
 
