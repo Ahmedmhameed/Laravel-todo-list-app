@@ -14,7 +14,7 @@ Route::get('/', function () {
 Route::group([
     'as' => 'dashboard.',
     'prefix' => 'dashboard',
-    'middleware' => ['auth'],
+    'middleware' => ['auth', 'verified'],
 ], function () {
     Route::get('/', [DashboardController::class, 'index'])->name('index');
     Route::get('/tasks', [TaskController::class, 'index'])->name('tasks');
@@ -34,7 +34,7 @@ Route::group([
     Route::view('/notifications', 'dashboard.notifications')->name('notifications');
 });
 
-Route::group(['middleware' => ['auth']], function () {
+Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::resource('tasks', TaskController::class);
     Route::resource('projects', ProjectController::class);
     Route::resource('teams', TeamController::class);
