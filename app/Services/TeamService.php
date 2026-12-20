@@ -3,10 +3,16 @@
 namespace App\Services;
 
 use App\Models\Invitation;
+use App\Models\ProjectMember;
+use App\Models\Task;
+use App\Models\TaskAssignment;
 use App\Models\Team;
 use App\Models\User;
+use App\Notifications\TaskAssignmentsCancelled;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class TeamService
@@ -105,9 +111,71 @@ class TeamService
         ]);
     }
 
+    /**
+     * Remove a member from the team (Q18). See detachMember() for the cascade.
+     */
     public function removeMember(Team $team, User $user): void
     {
-        $team->members()->detach($user->id);
+        $this->detachMember($team, $user, TaskAssignmentsCancelled::REASON_REMOVED);
+    }
+
+    /**
+     * A member leaves the team. Same cascade as removal, different notification reason.
+     */
+    public function leave(Team $team, User $user): void
+    {
+        $this->detachMember($team, $user, TaskAssignmentsCancelled::REASON_LEFT);
+    }
+
+    /**
+     * Take the person out of the team and out of everything it grants (Q18): their
+     * project memberships in this team's projects and their task assignments there
+     * (soft-deleted tasks included) are removed, in one transaction. Tasks, creators
+     * and other teams are untouched. Each creator of an affected live task gets one
+     * notification listing those tasks, unless they are the person leaving.
+     *
+     * @param  TaskAssignmentsCancelled::REASON_*  $reason
+     */
+    private function detachMember(Team $team, User $user, string $reason): void
+    {
+        $affectedTasks = DB::transaction(function () use ($team, $user): Collection {
+            $projectIds = $team->projects()->pluck('projects.id');
+
+            ProjectMember::query()
+                ->where('user_id', $user->id)
+                ->whereIn('project_id', $projectIds)
+                ->delete();
+
+            $assignedTaskIds = TaskAssignment::query()
+                ->where('user_id', $user->id)
+                ->whereIn('task_id', Task::withTrashed()->whereIn('project_id', $projectIds)->select('id'))
+                ->pluck('task_id');
+
+            $liveTasks = Task::query()->whereIn('id', $assignedTaskIds)->get(['id', 'title', 'user_id']);
+
+            TaskAssignment::query()
+                ->where('user_id', $user->id)
+                ->whereIn('task_id', $assignedTaskIds)
+                ->delete();
+
+            $team->members()->detach($user->id);
+
+            return $liveTasks;
+        });
+
+        $affectedTasks
+            ->reject(fn (Task $task): bool => $task->user_id === $user->id)
+            ->groupBy('user_id')
+            ->each(function (Collection $tasks, int $creatorId) use ($team, $user, $reason): void {
+                User::query()->find($creatorId)?->notify(new TaskAssignmentsCancelled(
+                    teamId: $team->id,
+                    teamName: $team->name,
+                    memberId: $user->id,
+                    memberName: $user->name,
+                    reason: $reason,
+                    tasks: $tasks->map(fn (Task $task): array => ['id' => $task->id, 'title' => $task->title])->values()->all(),
+                ));
+            });
     }
 
     public function updateMemberRole(Team $team, User $user, string $role): void
