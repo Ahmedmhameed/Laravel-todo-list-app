@@ -1,0 +1,69 @@
+# 07. Quality and Delivery
+
+## Test coverage
+
+`php artisan test` → 19 passed, 60 assertions (about 7.5 s).
+
+| File | Tests | Covers |
+|---|---|---|
+| `Feature/AuthenticationFlowsTest` | 15 | Login, register, logout, reset, verification, confirm password, 2FA screen |
+| `Feature/TaskManagerTest` | 2 | Task create/update/complete/delete, team + project creation |
+| `Feature/ExampleTest`, `Unit/ExampleTest` | 2 | Skeleton placeholders |
+
+| Area | Now | Target |
+|---|---|---|
+| Auth | Covered | Add 2FA enable/disable and passkey flows |
+| Tasks | Lifecycle only | Filters, three layouts, assignees, subtasks, permissions |
+| Teams / Projects | Create only | Update, delete, members, invitations |
+| Authorization | **None** | Every policy ability × every role, IDOR cases |
+| Dashboard / Settings | **None** | Stats scope, settings validation |
+| Services | None directly | Unit tests for slug uniqueness, `completed_at` rules |
+| Overall | 2 feature tests on app code | About 70% line coverage and 100% of policies |
+
+Tests use in-memory SQLite (`phpunit.xml`), so PostgreSQL-specific behaviour (enum constraints, `LIKE` case sensitivity) is not exercised.
+
+## Tooling
+
+| Tool | State | Action |
+|---|---|---|
+| Pint | Installed, clean | Run `vendor/bin/pint --dirty --format agent` before each commit |
+| PHPStan 2.2 | Installed, **no `phpstan.neon`** | Add config at level 5, then raise |
+| Pest 4 | Installed. Existing tests are PHPUnit-style classes | Write new tests in Pest style or keep one style |
+| CI | **None** (`.github` only holds a skills folder) | Workflow: install, Pint check, PHPStan, tests, `composer audit` |
+| Pail / Boost | Installed (dev) | None |
+
+## Environment settings
+
+| Setting | `.env.example` | Working `.env` | Required for production |
+|---|---|---|---|
+| `DB_CONNECTION` | `sqlite` | `pgsql` | One decided driver (Q4) |
+| `APP_DEBUG` | `true` | `true` | `false` |
+| `APP_ENV` | `local` | `local` | `production` |
+| `APP_NAME` | `Laravel` | not checked | `Apex Task` |
+| `MAIL_MAILER` | `log` | `log` | Real SMTP or provider (verification, reset, invitations need it) |
+| `BROADCAST_CONNECTION` | `log` | `log` | Unchanged unless real-time is added |
+| `QUEUE_CONNECTION` | `database` | not checked | `database` or Redis, with a worker running |
+| `SESSION_DRIVER`, `CACHE_STORE` | `database` | not checked | Keep, tables exist |
+
+**DB mismatch:** a new clone gets SQLite from `.env.example` and tests run on in-memory SQLite, but the working setup uses PostgreSQL. Bugs can appear only on one side. `database/database.sqlite` exists locally (gitignored). Choose one default, document the other, and run CI on the production driver.
+
+Never commit `.env`. It is gitignored and was not committed.
+
+## Deployment checklist
+
+1. Set production env values above and a fresh `APP_KEY`.
+2. `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`.
+3. `php artisan migrate --force`. Do not seed demo users in production.
+4. `php artisan config:cache route:cache view:cache`.
+5. Run a queue worker if mail or notifications use the queue.
+6. Serve over HTTPS, set `SESSION_SECURE_COOKIE=true`, and set `APP_URL`.
+7. Configure a scheduler entry only if scheduled jobs are added (`routes/console.php` has none).
+8. Verify `GET /up` health route.
+
+## Repository hygiene
+
+| Item | State |
+|---|---|
+| Uncommitted | `database/seeders/UserSeeder.php`, `public/user.png`, `resources.zip`, three `tailwindcss-development` skill folders |
+| `resources.zip` | Binary archive of `resources/`. Should not be tracked |
+| README | Stock Laravel text. Replace (P4-04) |

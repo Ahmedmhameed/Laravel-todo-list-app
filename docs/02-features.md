@@ -1,0 +1,72 @@
+# 02. Features
+
+Status labels are defined in [README.md](README.md). "Target" is the behaviour v1 should reach.
+
+**Tally:** Done 3 · Partial 19 · UI mockup only 8 · Missing 3 · Dead code 4 (37 items)
+
+## A. Account and security
+
+| ID | Feature | Status | Current state in code | Target |
+|---|---|---|---|---|
+| F01 | Registration, login, logout | **Done** | Fortify with custom views (`FortifyServiceProvider`), `CreateNewUser`, login rate limit 5/min. Tested in `AuthenticationFlowsTest` | Keep |
+| F02 | Password reset | **Done** | Request link, reset page and reset action all tested | Keep |
+| F03 | Email verification | **Partial** | Notice, resend and signed link are tested. `User` implements `MustVerifyEmail`, but no route uses the `verified` middleware, so unverified users reach the dashboard | Require `verified` on app routes |
+| F04 | Password confirmation | **Partial** | Screen renders (tested). Nothing in the app asks for it yet | Require it before sensitive actions (2FA, delete account) |
+| F05 | Two-factor authentication | **Partial** | Fortify 2FA enabled with `confirm` and `confirmPassword`. Columns exist, challenge view exists and renders (tested). **No UI to enable it, show the QR code or recovery codes** | Settings section: enable, confirm, recovery codes, disable |
+| F06 | Passkeys | **Partial** | `Features::passkeys` on, `passkeys` table, routes under `/passkeys/*` and `/user/passkeys*`, 10/min limiter. No UI, no tests | Settings section to add, name and delete passkeys. Login button |
+| F07 | Settings | **Partial** | `SettingsController` saves name, email, theme, email/push toggles. Defects: the layout hardcodes the dark theme, so `theme` has no effect. Push and theme inputs are duplicated in the view. No password change, avatar, timezone or language form. Changing email does not reset verification. Untested | Profile, password, security, appearance, notifications. All applied and tested |
+
+## B. Tasks
+
+| ID | Feature | Status | Current state in code | Target |
+|---|---|---|---|---|
+| F08 | Task create / edit / delete | **Done** | `TaskController` + `TaskService`, `StoreTaskRequest`/`UpdateTaskRequest`, soft delete, `completed_at` set and cleared by status. Lifecycle test passes. **No permission checks beyond visibility** (see F31) | Keep, add policies |
+| F09 | List, board, table views | **Partial** | `?view=list|board|table`. List buckets by due date, board has one column per status, table paginates. Index renders (tested empty). No drag-and-drop, no status change from the board, layouts untested. `tasks.create`/`edit`/`show` just re-render the list | Quick status change, drag between columns, tested layouts |
+| F10 | Search, filter, sort | **Partial** | Free text `q`, `status[]`, `priority[]`, `sort=due_desc`. `TaskService::listForUser` also supports category and assignee, but the controller does not pass them. Untested | Add project, category, assignee, label filters. Escape `LIKE` wildcards. Tests |
+| F11 | Subtasks | **Partial** | `parent_task_id`, `parent()`/`subtasks()` relations, validated and loaded in `findForUser`. The dialogs carry the id only. No create-subtask UI, no progress roll-up | UI to add and nest subtasks, parent progress from children |
+| F12 | Categories | **Partial** | Read-only: the task form lists them, seeded by `CategorySeeder`. Global, not per user or team. No CRUD | Decide scope (global vs team) and add management |
+| F13 | Assignees | **Partial** | Many-to-many via `task_assignments`, set on create and `sync` on update. `assignableUsers()` limits choices to people sharing a team. Not validated server-side (see F31). Legacy `assignee_id` still exists (F36) | Validate that assignees are project/team members, notify them |
+| F14 | Comments | **Partial** | Table, model (with replies) and eager loading exist. **No endpoint and no form.** The task details dialog does not use them | Post, edit, delete, reply |
+| F15 | Checklists | **Partial** | Table, model, `Task::checklist()`. No endpoint or UI | Add, tick, reorder items. Feed `progress_percentage` |
+| F16 | Labels | **Partial** | `Label` (team scoped) and seeder exist, but the `task_labels` pivot table has the wrong columns (see 05), so `Task::labels()` fails at query time. No UI | Fix the migration, then label CRUD and task tagging |
+| F17 | Watchers | **Partial** | `task_watchers` table, model, seeder. `Task` and `User` have **no** watchers relation. No UI | Follow/unfollow, notify watchers |
+
+## C. Teams and projects
+
+| ID | Feature | Status | Current state in code | Target |
+|---|---|---|---|---|
+| F18 | Projects CRUD | **Partial** | Resource routes, `ProjectService` (unique slug, creator added as `owner` member), search and team/status filters. Only **create** is tested. Any visible user can update or delete. Any user can create in any team (F31). Status enum in DB: planning, active, on_hold, completed | Policies, tested update/delete, status and date fields in UI |
+| F19 | Teams CRUD | **Partial** | Same shape as projects. Creator becomes `owner` member. Only create is tested. Any member can update or delete the team. Hard delete cascades to projects | Owner-only delete, tested, confirm cascade |
+| F20 | Members and roles | **Partial** | `team_members` / `project_members` have `owner, admin, member, viewer`. `addMember`, `removeMember`, `updateMemberRole` exist in services but **no route or controller calls them**. The remove-member dialog posts to `DELETE teams/{id}/members/{id}`, which does not exist. Roles are never checked | Member list, role change, remove, leave (see 04) |
+| F21 | Invitations | **Partial** | `Invitation` model, `TeamService::invite()` (random token, no expiry set), invite dialog (form has no action). No route, no email, no accept flow. Role enum differs from members (`reviewer` vs `viewer`) | Email invite, expiring hashed token, accept page |
+| F22 | Project workspace page | **UI mockup only** | `ProjectController::show` and `Route::view('/projects/{project}')` return the same static view. The view uses no variable, so every project looks the same | Real tasks, members, progress, activity per project |
+| F23 | Team workspace page | **UI mockup only** | Same pattern as F22. `team.blade.php` is a third, unused variant | Real projects, members, invitations per team |
+
+## D. Insight and navigation
+
+| ID | Feature | Status | Current state in code | Target |
+|---|---|---|---|---|
+| F24 | Dashboard | **Partial** | Real per-user stats (total, completed, in progress, overdue, productivity), 7-day bars, 6-month SVG trend, recent tasks. Counts only tasks the user **owns**, so assigned and project tasks are excluded. The "+X%" trend is only the completion ratio. About 19 queries per load. Untested | Use `TaskService::queryForUser`, aggregate queries, real trend, tests |
+| F25 | Calendar | **UI mockup only** | `Route::view`. `events` table/model exist, unused | Show task due dates and events, create events |
+| F26 | Reports | **UI mockup only** | `Route::view`, fixed numbers | Completion, workload and overdue reports with filters |
+| F27 | Activity log | **UI mockup only** | Page is static. `ActivityLog` is never written. Table requires `team_id` and `project_id`, so personal tasks cannot be logged | Observers write entries, page reads them |
+| F28 | Notifications | **UI mockup only** | Page and navbar dropdown are static. Laravel `notifications` table exists. No Notification classes, jobs or mail beyond Fortify's | Database + mail notifications, unread badge, mark as read |
+| F29 | Global search | **UI mockup only** | `Route::view`, no query handling. Only the task page has its own `q` filter | Search tasks, projects, teams the user can access |
+| F30 | Archive / restore | **UI mockup only** | Static page. Only `tasks` have soft deletes. `TaskService::restore()` exists but has no route. `projects.archived_at` is never set | Trash for tasks, archive and restore for projects |
+
+## E. Platform
+
+| ID | Feature | Status | Current state in code | Target |
+|---|---|---|---|---|
+| F31 | Authorization (policies) | **Missing** | `app/Policies` is empty. Every Form Request `authorize()` only checks login. `Task::canBeManagedBy()` is used only to hide buttons. Scoping is by visibility, not by permission | Policies for Task, Project, Team, enforced in controllers (see 04) |
+| F32 | REST API | **Missing** | Sanctum installed and its CSRF route registered, but `routes/api.php` does not exist | Out of v1 unless decided otherwise |
+| F33 | Real-time | **Missing** | Reverb installed. `BROADCAST_CONNECTION=log`. No events or channels | Out of v1 |
+
+## F. Dead code
+
+| ID | Item | Status | Evidence | Action |
+|---|---|---|---|---|
+| F34 | Saved filters | **Dead code** | `saved_filters` table has only `id` and timestamps. Model is empty. Factory and seeder exist | Implement with the filter work (F10) or drop |
+| F35 | Notification settings | **Dead code** | Same skeleton as F34. Overlaps `user_settings` toggles | Merge into `user_settings` or drop |
+| F36 | Legacy `tasks.assignee_id` | **Dead code** | Column and `Task::assignee()` remain. Requests never write it. The controller still eager-loads it | Migrate to `task_assignments`, then drop |
+| F37 | Orphan views and routes | **Dead code** | `views/dashboard/team.blade.php`, `views/tasks/index.blade.php` are referenced nowhere. Alias routes `project-workspace.alias`, `team-workspace.alias` | Delete |
