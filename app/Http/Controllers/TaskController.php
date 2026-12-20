@@ -16,10 +16,13 @@ use App\Services\ProjectService;
 use App\Services\TaskService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class TaskController extends Controller
@@ -199,14 +202,63 @@ class TaskController extends Controller
             $assigneeIds = null;
         }
 
-        $this->tasks->update($task, $data);
+        $target = null;
+        $moving = false;
 
-        if (! is_null($assigneeIds)) {
-            $task->assignees()->sync($assigneeIds);
+        if (array_key_exists('project_id', $data)) {
+            $targetId = filled($data['project_id']) ? (int) $data['project_id'] : null;
+            $moving = $targetId !== $task->project_id;
+            $target = $targetId === null ? null : Project::query()->findOrFail($targetId);
+            unset($data['project_id']);
         }
 
-        return redirect()->route('tasks.index')
-            ->with('status', 'Task updated.');
+        $removedAssignees = DB::transaction(function () use ($request, $task, $data, $assigneeIds, $moving, $target): Collection {
+            $this->tasks->update($task, $data);
+
+            if (! is_null($assigneeIds)) {
+                $this->tasks->syncAssignees($task, $assigneeIds, $request->user());
+            }
+
+            return $moving ? $this->tasks->move($task, $target, $request->user()) : collect();
+        });
+
+        $response = redirect()->route('tasks.index')->with('status', 'Task updated.');
+
+        return $removedAssignees->isEmpty()
+            ? $response
+            : $response->with('removed_assignees', $removedAssignees->all());
+    }
+
+    /**
+     * Data for the "assignees will lose their assignment" warning shown before a move.
+     * Nothing is saved. Subtasks move with their parent, so their assignees are included.
+     */
+    public function movePreview(Request $request, Task $task): JsonResponse
+    {
+        $this->authorize('update', $task);
+
+        $request->validate(['project_id' => ['nullable', 'integer', 'exists:projects,id']]);
+
+        $target = $request->filled('project_id') ? Project::query()->find($request->integer('project_id')) : null;
+
+        if ($target !== null && $request->user()->cannot('createTask', $target)) {
+            throw ValidationException::withMessages(['project_id' => 'You cannot add tasks to this project.']);
+        }
+
+        if ($task->parent_task_id !== null && $task->parent?->project_id !== $target?->id) {
+            throw ValidationException::withMessages(['project_id' => "A subtask stays in its parent's project."]);
+        }
+
+        return response()->json([
+            'task_id' => $task->id,
+            'target_project_id' => $target?->id,
+            'affected_task_ids' => $this->tasks->familyOf($task)
+                ->reject(fn (Task $member): bool => $member->trashed())
+                ->pluck('id')
+                ->values()
+                ->all(),
+            'assignees_losing' => $this->tasks->assignmentsLostOnMove($task, $target, $request->user())->all(),
+        ]);
     }
 
     public function destroy(Request $request, Task $task): RedirectResponse

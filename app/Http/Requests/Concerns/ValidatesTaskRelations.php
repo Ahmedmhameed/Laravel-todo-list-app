@@ -29,7 +29,7 @@ trait ValidatesTaskRelations
         $projectId = filled($projectId) ? (int) $projectId : null;
         $project = $projectId === null ? null : Project::query()->find($projectId);
 
-        if ($submitsProject && $projectId !== $current?->project_id && ! $errors->has('project_id')) {
+        if ($submitsProject && $projectId !== null && $projectId !== $current?->project_id && ! $errors->has('project_id')) {
             if ($project === null || $user->cannot('createTask', $project)) {
                 $errors->add('project_id', 'You cannot add tasks to this project.');
 
@@ -37,19 +37,31 @@ trait ValidatesTaskRelations
             }
         }
 
-        $this->validateParentTask($validator, $current, $projectId);
+        $moving = $current !== null && $submitsProject && $projectId !== $current->project_id;
+
+        $this->validateParentTask($validator, $current, $projectId, $moving);
         $this->validateAssignees($validator, $current, $project);
     }
 
-    private function validateParentTask(Validator $validator, ?Task $current, ?int $projectId): void
+    /**
+     * A subtask lives in its parent's project (Q19), so a new or changed parent must
+     * be in the task's project, and a task that keeps its parent cannot move alone.
+     */
+    private function validateParentTask(Validator $validator, ?Task $current, ?int $projectId, bool $moving): void
     {
-        if (! $this->filled('parent_task_id') || $validator->errors()->has('parent_task_id')) {
+        $parentId = $this->has('parent_task_id')
+            ? ($this->filled('parent_task_id') ? (int) $this->input('parent_task_id') : null)
+            : $current?->parent_task_id;
+
+        if ($parentId === null || $validator->errors()->has('parent_task_id')) {
             return;
         }
 
-        $parentId = (int) $this->input('parent_task_id');
-
         if ($parentId === $current?->parent_task_id) {
+            if ($moving && Task::withTrashed()->find($parentId)?->project_id !== $projectId) {
+                $validator->errors()->add('project_id', "A subtask stays in its parent's project. Move the parent instead, or detach the subtask first.");
+            }
+
             return;
         }
 

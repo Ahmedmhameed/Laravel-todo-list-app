@@ -100,9 +100,9 @@ Team role is the default on every project in the team. A project role **override
 | Rule | Q | Roadmap |
 |---|---|---|
 | **Leave or removal:** all the person's project memberships in that team are removed and their task assignments in those projects are cancelled. The task creator is notified. The tasks stay | Q18 | P1-11 |
-| **Subtasks** belong to the same project as their parent. Independent tasks follow the same rule | Q19 | P1-12 (create and update already enforce it) |
-| **Soft delete** of a parent soft-deletes its subtasks. Restoring the parent restores them together | Q20 | P1-12 |
-| **Moving a task** needs the actor to be a member of the target project. The UI warns, before saving, which assignees will lose their assignment | Q21 | P1-12 |
+| **Subtasks** belong to the same project as their parent. Independent tasks follow the same rule | Q19 | P1-12 (done) |
+| **Soft delete** of a parent soft-deletes its subtasks. Restoring the parent restores them together. A subtask deleted earlier stays deleted | Q20 | P1-12 (done) |
+| **Moving a task** needs the actor to be a member of the target project. The UI warns, before saving, which assignees will lose their assignment (data: `tasks.move-preview`). Moving to no project needs no target right, and assignees outside the actor's teammates lose their assignment | Q21 | P1-12 (done) |
 | **Admin management:** only the owner adds, removes or changes admins. Admins manage plain members only | Q22 | P1-13 |
 | **Account deletion:** blocked while the user is the only owner of a team with other members. Their tasks inside team projects go to the team owner. Their independent tasks are listed in the confirmation, then deleted. Their assignments are removed | Q23 | P1-14 |
 | **Deleting teams and projects:** archive first. Hard delete shows the number of tasks and subtasks. Tasks are never silently turned into independent tasks | Q24 | P1-15 |

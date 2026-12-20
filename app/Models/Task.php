@@ -135,6 +135,36 @@ class Task extends Model
     }
 
     /**
+     * Soft-deleting a task soft-deletes its subtasks, nested ones included, and
+     * marks each with the task that caused it. Restoring a task restores only the
+     * subtasks marked with its id, so a subtask deleted earlier stays deleted (Q20).
+     */
+    protected static function booted(): void
+    {
+        static::deleted(function (Task $task): void {
+            if ($task->isForceDeleting()) {
+                return;
+            }
+
+            $task->subtasks()->get()->each(function (Task $subtask) use ($task): void {
+                $subtask->forceFill(['deleted_with_task_id' => $task->id])->saveQuietly();
+                $subtask->delete();
+            });
+        });
+
+        static::restoring(function (Task $task): void {
+            $task->deleted_with_task_id = null;
+        });
+
+        static::restored(function (Task $task): void {
+            static::onlyTrashed()
+                ->where('deleted_with_task_id', $task->id)
+                ->get()
+                ->each(fn (Task $subtask) => $subtask->restore());
+        });
+    }
+
+    /**
      * Resolve route bindings through the visibility scope so records the user
      * cannot access answer 404 instead of leaking their existence.
      *

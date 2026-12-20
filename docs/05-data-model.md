@@ -29,7 +29,7 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 | `team_members` / `TeamMember` | team_id, user_id, role enum(owner, admin, member, viewer), joined_at | Written on create. Role never read. Model is not used for access, the pivot relation is |
 | `projects` / `Project` | team_id, slug (unique), status enum(planning, active, on_hold, completed), dates, created_by, `archived_at` | Used. `archived_at`, `completed_at`, `icon` never set |
 | `project_members` / `ProjectMember` | project_id, user_id, role enum(same four) | Used for visibility. Role never read |
-| `tasks` / `Task` | user_id, project_id?, category_id?, parent_task_id?, title, status enum, priority enum, dates, `progress_percentage`, `estimated_hours`, `completed_at`, soft deletes | Used |
+| `tasks` / `Task` | user_id, project_id?, category_id?, parent_task_id?, title, status enum, priority enum, dates, `progress_percentage`, `estimated_hours`, `completed_at`, soft deletes, `deleted_with_task_id` (marks a subtask soft-deleted by its parent, P1-12) | Used |
 | `task_assignments` / `TaskAssignment` | task_id, user_id, assigned_by, assigned_at | Used through `Task::assignees()` |
 | `task_comments` / `TaskComment` | task_id, user_id, parent_id, comment, edited_at | Data only |
 | `checklists` / `Checklist` | task_id, title, completed, order | Data only |

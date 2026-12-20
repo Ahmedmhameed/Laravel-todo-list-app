@@ -4,9 +4,13 @@ namespace App\Services;
 
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\TaskAssignment;
 use App\Models\User;
+use DomainException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class TaskService
 {
@@ -151,6 +155,126 @@ class TaskService
         }
 
         return $task;
+    }
+
+    /**
+     * The task and all its descendants, soft-deleted ones included, task first.
+     *
+     * @return Collection<int, Task>
+     */
+    public function familyOf(Task $task): Collection
+    {
+        $family = collect([$task]);
+        $seen = [$task->id => true];
+        $frontier = [$task->id];
+
+        while ($frontier !== []) {
+            $children = Task::withTrashed()
+                ->whereIn('parent_task_id', $frontier)
+                ->get()
+                ->reject(fn (Task $child): bool => isset($seen[$child->id]));
+
+            $frontier = [];
+
+            foreach ($children as $child) {
+                $seen[$child->id] = true;
+                $frontier[] = $child->id;
+                $family->push($child);
+            }
+        }
+
+        return $family;
+    }
+
+    /**
+     * Who would lose their assignment if the task, with its subtasks, moved to the
+     * target project (null means an independent task). An assignee keeps their
+     * assignment only if they can be assigned in the target: project members, team
+     * members of the target's team, or, for an independent target, the actor and their
+     * teammates. Live tasks only. This is the Q21 warning shown before saving.
+     *
+     * @return Collection<int, array{user_id: int, name: string, task_ids: list<int>}>
+     */
+    public function assignmentsLostOnMove(Task $task, ?Project $target, User $actor): Collection
+    {
+        $taskIds = $this->familyOf($task)
+            ->reject(fn (Task $member): bool => $member->trashed())
+            ->pluck('id');
+
+        return $this->assignmentsOutsideTarget($taskIds, $target, $actor)
+            ->groupBy('user_id')
+            ->map(fn (Collection $rows, int|string $userId): array => [
+                'user_id' => (int) $userId,
+                'name' => $rows->first()->user->name,
+                'task_ids' => $rows->pluck('task_id')->map(fn ($id): int => (int) $id)->sort()->values()->all(),
+            ])
+            ->values();
+    }
+
+    /**
+     * Move a task and all its subtasks (soft-deleted ones too) to the target project
+     * and cancel the assignments that lose access there. A subtask cannot move away
+     * from its parent on its own. Returns the cancelled assignments of live tasks.
+     *
+     * @return Collection<int, array{user_id: int, name: string, task_ids: list<int>}>
+     *
+     * @throws DomainException
+     */
+    public function move(Task $task, ?Project $target, User $actor): Collection
+    {
+        if ($task->parent_task_id !== null) {
+            $parent = Task::withTrashed()->find($task->parent_task_id);
+
+            if ($parent === null || $parent->project_id !== $target?->id) {
+                throw new DomainException("A subtask stays in its parent's project.");
+            }
+        }
+
+        return DB::transaction(function () use ($task, $target, $actor): Collection {
+            $lost = $this->assignmentsLostOnMove($task, $target, $actor);
+            $familyIds = $this->familyOf($task)->pluck('id');
+
+            TaskAssignment::query()
+                ->whereIn('task_id', $familyIds)
+                ->whereNotIn('user_id', $this->assignableUsers($actor, $target)->select('users.id'))
+                ->delete();
+
+            Task::withTrashed()->whereIn('id', $familyIds)->update(['project_id' => $target?->id]);
+
+            $task->setAttribute('project_id', $target?->id)->syncOriginalAttribute('project_id');
+
+            return $lost;
+        });
+    }
+
+    /**
+     * Make the task's assignees exactly the given users. New assignees are recorded as
+     * assigned by `$assignedBy`, existing ones keep their original assignment details.
+     *
+     * @param  array<int, int|string>  $userIds
+     */
+    public function syncAssignees(Task $task, array $userIds, User $assignedBy): void
+    {
+        $wanted = collect($userIds)->map(fn ($id): int => (int) $id)->unique();
+        $current = $task->assignees()->pluck('users.id')->map(fn ($id): int => (int) $id);
+
+        $task->assignees()->detach($current->diff($wanted)->all());
+
+        User::query()->whereIn('id', $wanted->diff($current)->all())->get()
+            ->each(fn (User $user) => $this->assignUser($task, $user, $assignedBy));
+    }
+
+    /**
+     * @param  Collection<int, int>  $taskIds
+     * @return Collection<int, TaskAssignment>
+     */
+    private function assignmentsOutsideTarget(Collection $taskIds, ?Project $target, User $actor): Collection
+    {
+        return TaskAssignment::query()
+            ->with('user:id,name')
+            ->whereIn('task_id', $taskIds)
+            ->whereNotIn('user_id', $this->assignableUsers($actor, $target)->select('users.id'))
+            ->get();
     }
 
     public function assignUser(Task $task, User $user, ?User $assignedBy = null): void
