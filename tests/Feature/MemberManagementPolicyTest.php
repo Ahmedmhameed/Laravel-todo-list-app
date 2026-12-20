@@ -9,7 +9,7 @@ dataset('member management matrix', function () {
     $roles = ['owner', 'admin', 'member', 'viewer'];
     $allowed = [
         'owner' => ['owner' => true, 'admin' => true, 'member' => true, 'viewer' => true],
-        'admin' => ['owner' => false, 'admin' => true, 'member' => true, 'viewer' => true],
+        'admin' => ['owner' => false, 'admin' => false, 'member' => true, 'viewer' => true],
         'member' => ['owner' => false, 'admin' => false, 'member' => false, 'viewer' => false],
         'viewer' => ['owner' => false, 'admin' => false, 'member' => false, 'viewer' => false],
     ];

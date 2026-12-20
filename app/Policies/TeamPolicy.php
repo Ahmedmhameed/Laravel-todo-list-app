@@ -38,9 +38,28 @@ class TeamPolicy
         return $team->roleFor($user) === MemberRole::Owner;
     }
 
-    public function invite(User $user, Team $team): bool
+    /**
+     * Without a role: may this user invite anyone at all (owner, admin)? With a role:
+     * only the owner invites admins, admins invite members and viewers, and nobody
+     * invites an owner (ownership changes by transfer only, Q22).
+     */
+    public function invite(User $user, Team $team, MemberRole|string|null $role = null): bool
     {
-        return $this->update($user, $team);
+        $actorRole = $team->roleFor($user);
+
+        if (! $actorRole?->canManage()) {
+            return false;
+        }
+
+        if ($role === null) {
+            return true;
+        }
+
+        return match ($this->asRole($role)) {
+            MemberRole::Admin => $actorRole === MemberRole::Owner,
+            MemberRole::Member, MemberRole::Viewer => true,
+            default => false,
+        };
     }
 
     public function manageMembers(User $user, Team $team): bool
@@ -53,9 +72,17 @@ class TeamPolicy
         return $team->roleFor($user)?->atLeast(MemberRole::Member) ?? false;
     }
 
-    public function transferOwnership(User $user, Team $team): bool
+    /**
+     * Only an owner hands the team over, and only to someone who already belongs to it.
+     * Without a target this asks whether the user may transfer at all.
+     */
+    public function transferOwnership(User $user, Team $team, ?User $target = null): bool
     {
-        return $this->delete($user, $team);
+        if ($team->roleFor($user) !== MemberRole::Owner) {
+            return false;
+        }
+
+        return $target === null || (! $user->is($target) && $team->roleFor($target) !== null);
     }
 
     /**
@@ -73,14 +100,31 @@ class TeamPolicy
         return $this->canActOnMember($user, $team, $target);
     }
 
-    public function changeRole(User $user, Team $team, User $target): bool
+    /**
+     * Change a member's role. With a new role the result also depends on it: nobody
+     * sets the owner role this way (use a transfer) and an admin cannot make admins.
+     */
+    public function changeRole(User $user, Team $team, User $target, MemberRole|string|null $newRole = null): bool
     {
-        return $this->canActOnMember($user, $team, $target);
+        if (! $this->canActOnMember($user, $team, $target)) {
+            return false;
+        }
+
+        if ($newRole === null) {
+            return true;
+        }
+
+        return match ($this->asRole($newRole)) {
+            MemberRole::Admin => $team->roleFor($user) === MemberRole::Owner,
+            MemberRole::Member, MemberRole::Viewer => true,
+            default => false,
+        };
     }
 
     /**
-     * Owners act on any other member, admins on any non-owner. Nobody acts on themself,
-     * which keeps the last owner in place (they must transfer ownership instead).
+     * Owners act on any other member. Admins act on members and viewers only, never on
+     * admins or owners (Q22). Nobody acts on themself, so the last owner stays in place
+     * (they must transfer ownership instead).
      */
     private function canActOnMember(User $user, Team $team, User $target): bool
     {
@@ -93,8 +137,13 @@ class TeamPolicy
 
         return match ($actorRole) {
             MemberRole::Owner => true,
-            MemberRole::Admin => $targetRole !== MemberRole::Owner,
+            MemberRole::Admin => in_array($targetRole, [MemberRole::Member, MemberRole::Viewer], true),
             default => false,
         };
+    }
+
+    private function asRole(MemberRole|string $role): ?MemberRole
+    {
+        return $role instanceof MemberRole ? $role : MemberRole::tryFrom($role);
     }
 }

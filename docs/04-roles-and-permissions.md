@@ -50,12 +50,12 @@ Team role is the default on every project in the team. A project role **override
 | Invite members as member or viewer | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Invite as admin (Q22) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Resend or revoke a pending invitation (Q28) | ✓ | ✓ (member and viewer invitations) | ✗ | ✗ | ✗ |
-| Change roles of members and viewers | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Change roles of members and viewers (admins only between member and viewer) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Add, remove or change an **admin** (Q22, P1-13) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Remove a member or viewer | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Leave team (see Q18 below) | ✗ (transfer first) | ✓ | ✓ | ✓ | n/a |
 | Create project in team | ✓ | ✓ | ✓ | ✗ | ✗ |
-| Transfer ownership (the old owner becomes admin, Q22, P1-13) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Transfer ownership to an existing member (the old owner becomes admin, Q22, P1-13) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Change anything while the team is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ |
 
 ## Project permissions
@@ -103,7 +103,7 @@ Team role is the default on every project in the team. A project role **override
 | **Subtasks** belong to the same project as their parent. Independent tasks follow the same rule | Q19 | P1-12 (done) |
 | **Soft delete** of a parent soft-deletes its subtasks. Restoring the parent restores them together. A subtask deleted earlier stays deleted | Q20 | P1-12 (done) |
 | **Moving a task** needs the actor to be a member of the target project. The UI warns, before saving, which assignees will lose their assignment (data: `tasks.move-preview`). Moving to no project needs no target right. Assignees who share a team with the actor keep their assignment, the others lose it with the same warning (G6) | Q21, G6 | P1-12 (done) |
-| **Admin management:** only the owner adds, removes or changes admins. Admins manage plain members only | Q22 | P1-13 |
+| **Admin management:** only the owner adds, removes or changes admins. Admins manage plain members only | Q22 | P1-13 (done) |
 | **Account deletion:** blocked while the user is the only owner of a team with other members. Their tasks inside team projects go to the team owner. Their independent tasks are listed in the confirmation, then deleted. Their assignments are removed | Q23 | P1-14 |
 | **Deleting teams and projects:** archive first. Hard delete shows the number of tasks and subtasks. Tasks are never silently turned into independent tasks | Q24 | P1-15 |
 | **Email change** resets verification and sends a new verification email | Q25 | P1-16 |

@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 270 passed, 685 assertions (about 10 s on SQLite, about 27 s on PostgreSQL). Counted after P1-12. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix.
+`php artisan test` → 304 passed, 798 assertions (about 10 s on SQLite, about 28 s on PostgreSQL). Counted after P1-13. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -20,6 +20,7 @@
 | `LegacyAssigneeRemovalTest` | 7 | `assignee_id` removal and data move |
 | `MemberRemovalCascadeTest` | 12 | Q18: memberships and assignments cancelled on leave or removal, creators notified (P1-11) |
 | `LastOwnerGuardTest` | 15 | The last owner cannot be removed, leave or be demoted at service level (P1-11 fix) |
+| `TeamOwnershipTest` | 28 | Ownership transfer, owner_id sync, service-level admin rules (P1-13) |
 | `SubtaskAndMoveRulesTest` | 26 | Q19 subtask project rule, Q20 cascade and restore, Q21 move rule, preview and assignment cancellation, assignee sync on update (P1-12) |
 | `ExampleTest` (Feature, Unit) | 1 + 1 | Skeleton placeholders |
 
@@ -47,7 +48,7 @@ One line per decision. Write each test before the code (Pest, run on SQLite and 
 | Q19 | Creating or updating a subtask with a parent in another project, or an independent parent with a project, fails validation. An independent parent accepts only independent subtasks. A subtask cannot be moved to another project on its own (validation error on `project_id`, `DomainException` in `TaskService::move()`), but can be detached and moved in one request | P1-12 |
 | Q20 | Soft-deleting a parent soft-deletes all its subtasks (nested levels too), each marked with `deleted_with_task_id`. Restoring the parent restores the marked subtasks together. A subtask deleted earlier is not restored, even in the same second. Restoring a middle task restores only its own cascaded subtasks. Works through the delete route and `TaskService::restore()` | P1-12 |
 | Q21 | Moving a task needs `createTask` on the target (viewer and non-member are rejected). `GET tasks/{task}/move-preview?project_id=` returns the warning data (affected task ids, assignees who lose access with their task ids) and saves nothing. After saving, only those lose their assignment, and the redirect carries them in the `removed_assignees` flash. Subtasks, including nested and soft-deleted ones, move with the parent (G2). Moving to "no project" needs no target right, and assignees who are not the actor's teammates lose their assignment | P1-12 |
-| Q22 | Admin cannot add, demote, remove or invite an admin. Admin can still manage members and viewers. Owner can do all of it. Transferring ownership turns the old owner into an admin and the new one into owner. The last owner cannot be removed. Extend `TeamPolicyTest` and `MemberManagementPolicyTest` | P1-13 |
+| Q22 | Admin cannot add, demote, remove or invite an admin, nor set the owner role. Admin can still manage members and viewers (member and viewer only). Owner can do all of it except set the owner role. Nobody invites an owner. The service applies the same rules when it is given the acting user (`AuthorizationException`). Transferring ownership: the successor must already be a member (`OwnershipTransferException` otherwise, nothing changes), the old owner becomes an admin, other owners stay, `teams.owner_id` always equals an owner-role member, and the team keeps at least one owner through chains of transfers, removals and demotions. Covered in `TeamPolicyTest`, `MemberManagementPolicyTest` and `TeamOwnershipTest` | P1-13 |
 | Q23 | Deleting an account is blocked for the sole owner of a team that has other members and succeeds after transfer. Created tasks in team projects move to the team owner and survive. Independent tasks are listed in the confirmation and then deleted. Assignments are removed. Run on SQLite and PostgreSQL (foreign-key cascades differ) | P1-14 |
 | Q24 | Archiving is the default action. Hard delete rejects a request without the confirmation of the exact task and subtask counts. After a hard delete no task is left with a NULL project, and deleting never converts tasks into independent tasks. Archive and hard delete follow the Q22 and policy roles | P1-15 |
 | Q25 | Changing the email sets `email_verified_at` to null, sends one verification notification, and the `verified` middleware redirects the user until they verify. Covers `SettingsController::update` and the Fortify profile action. An unchanged email keeps verification | P1-16 |

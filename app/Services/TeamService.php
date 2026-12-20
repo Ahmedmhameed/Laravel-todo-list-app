@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\MemberRole;
 use App\Exceptions\LastOwnerException;
+use App\Exceptions\OwnershipTransferException;
 use App\Models\Invitation;
 use App\Models\ProjectMember;
 use App\Models\Task;
@@ -11,11 +12,14 @@ use App\Models\TaskAssignment;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\TaskAssignmentsCancelled;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 class TeamService
 {
@@ -96,28 +100,43 @@ class TeamService
         $team->delete();
     }
 
-    public function addMember(Team $team, User $user, string $role = 'member'): void
+    /**
+     * Add someone to the team. When `$addedBy` is given the same rules as an invitation
+     * apply: only the owner adds admins, admins add members and viewers, nobody adds
+     * an owner (Q22). Without an actor (team creation, seeders) nothing is checked.
+     * Adding an existing member changes their role instead.
+     *
+     * @throws AuthorizationException
+     */
+    public function addMember(Team $team, User $user, string $role = 'member', ?User $addedBy = null): void
     {
         if ($team->members()->where('users.id', $user->id)->exists()) {
-            $team->members()->updateExistingPivot($user->id, [
-                'role' => $role,
-                'joined_at' => now(),
-            ]);
+            $this->updateMemberRole($team, $user, $role, $addedBy);
 
             return;
         }
+
+        $this->authorizeActor($addedBy, 'invite', [$team, $role]);
 
         $team->members()->attach($user->id, [
             'role' => $role,
             'joined_at' => now(),
         ]);
+
+        $team->forgetRoleCache();
     }
 
     /**
-     * Remove a member from the team (Q18). See detachMember() for the cascade.
+     * Remove a member from the team (Q18). See detachMember() for the cascade. When
+     * `$removedBy` is given, only an owner may remove an admin (Q22).
+     *
+     * @throws AuthorizationException
+     * @throws LastOwnerException
      */
-    public function removeMember(Team $team, User $user): void
+    public function removeMember(Team $team, User $user, ?User $removedBy = null): void
     {
+        $this->authorizeActor($removedBy, 'removeMember', [$team, $user]);
+
         $this->detachMember($team, $user, TaskAssignmentsCancelled::REASON_REMOVED);
     }
 
@@ -173,6 +192,8 @@ class TeamService
             return $liveTasks;
         });
 
+        $team->forgetRoleCache();
+
         $affectedTasks
             ->reject(fn (Task $task): bool => $task->user_id === $user->id)
             ->groupBy('user_id')
@@ -189,12 +210,17 @@ class TeamService
     }
 
     /**
-     * Change a member's role. Demoting the last owner is refused.
+     * Change a member's role. Demoting the last owner is refused. When `$changedBy` is
+     * given the policy applies: admins are managed by the owner only and the owner
+     * role is only ever handed over by transferOwnership() (Q22).
      *
+     * @throws AuthorizationException
      * @throws LastOwnerException
      */
-    public function updateMemberRole(Team $team, User $user, string $role): void
+    public function updateMemberRole(Team $team, User $user, string $role, ?User $changedBy = null): void
     {
+        $this->authorizeActor($changedBy, 'changeRole', [$team, $user, $role]);
+
         DB::transaction(function () use ($team, $user, $role): void {
             if (! $team->members()->where('users.id', $user->id)->exists()) {
                 return;
@@ -207,6 +233,62 @@ class TeamService
 
             $team->members()->updateExistingPivot($user->id, ['role' => $role]);
         });
+
+        $team->forgetRoleCache();
+    }
+
+    /**
+     * Hand the team to an existing member (Q22). The new owner gets the owner role and
+     * becomes `teams.owner_id`, the person handing over (`$from`, default the recorded
+     * owner) becomes an admin. Other owners stay owners, so a team always keeps one.
+     *
+     * @throws OwnershipTransferException
+     */
+    public function transferOwnership(Team $team, User $newOwner, ?User $from = null): void
+    {
+        DB::transaction(function () use ($team, $newOwner, $from): void {
+            Team::query()->whereKey($team->id)->lockForUpdate()->first();
+
+            $from ??= User::query()->findOrFail($team->owner_id);
+
+            if (! $this->ownerIds($team)->contains($from->id)) {
+                throw new OwnershipTransferException('Only an owner can transfer ownership.');
+            }
+
+            if ($from->is($newOwner)) {
+                throw new OwnershipTransferException('Ownership must go to someone else.');
+            }
+
+            if (! $team->members()->where('users.id', $newOwner->id)->exists()) {
+                throw new OwnershipTransferException('Ownership can only be transferred to an existing member.');
+            }
+
+            $team->members()->updateExistingPivot($newOwner->id, ['role' => MemberRole::Owner->value]);
+
+            if ($team->members()->where('users.id', $from->id)->exists()) {
+                $team->members()->updateExistingPivot($from->id, ['role' => MemberRole::Admin->value]);
+            } else {
+                $team->members()->attach($from->id, ['role' => MemberRole::Admin->value, 'joined_at' => now()]);
+            }
+
+            $team->forceFill(['owner_id' => $newOwner->id])->save();
+        });
+
+        $team->forgetRoleCache();
+    }
+
+    /**
+     * Enforce a policy ability inside the service when the acting user is known.
+     *
+     * @param  array<int, mixed>  $arguments
+     *
+     * @throws AuthorizationException
+     */
+    private function authorizeActor(?User $actor, string $ability, array $arguments): void
+    {
+        if ($actor !== null) {
+            Gate::forUser($actor)->authorize($ability, $arguments);
+        }
     }
 
     /**
@@ -257,10 +339,19 @@ class TeamService
     /**
      * Issue an invitation that expires after seven days. Only the token hash is
      * stored: the plain token is available once, on the returned model's
-     * `plainToken`, so it can be emailed.
+     * `plainToken`, so it can be emailed. When `$invitedBy` is given only the owner
+     * may invite an admin, and nobody invites an owner (Q22).
+     *
+     * @throws AuthorizationException
      */
     public function invite(Team $team, string $email, ?User $invitedBy = null, string $role = 'member'): Invitation
     {
+        $this->authorizeActor($invitedBy, 'invite', [$team, $role]);
+
+        if ($role === MemberRole::Owner->value || MemberRole::tryFrom($role) === null) {
+            throw new InvalidArgumentException('Invitations can grant member, viewer or admin only.');
+        }
+
         $plainToken = Str::random(40);
 
         $invitation = Invitation::create([

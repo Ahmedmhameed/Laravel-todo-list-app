@@ -39,9 +39,17 @@ class Team extends Model
      */
     public function refresh(): static
     {
-        $this->roleCache = [];
+        $this->forgetRoleCache();
 
         return parent::refresh();
+    }
+
+    /**
+     * Drop the roles resolved so far, after membership or ownership changed.
+     */
+    public function forgetRoleCache(): void
+    {
+        $this->roleCache = [];
     }
 
     public function roleFor(User $user): ?MemberRole

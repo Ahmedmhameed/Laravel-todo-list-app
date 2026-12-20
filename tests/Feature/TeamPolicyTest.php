@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\MemberRole;
 use App\Models\Team;
 use App\Models\User;
 
@@ -71,4 +72,79 @@ it('treats teams.owner_id as the owner even without a pivot row', function () {
 
     expect($owner->can('delete', $team))->toBeTrue()
         ->and($owner->can('leave', $team))->toBeFalse();
+});
+
+describe('Q22: admins are managed by the owner only', function () {
+    it('lets only the owner invite as admin, and nobody invite as owner', function () {
+        $expected = [
+            'owner' => ['owner' => false, 'admin' => true, 'member' => true, 'viewer' => true],
+            'admin' => ['owner' => false, 'admin' => false, 'member' => true, 'viewer' => true],
+            'member' => ['owner' => false, 'admin' => false, 'member' => false, 'viewer' => false],
+            'viewer' => ['owner' => false, 'admin' => false, 'member' => false, 'viewer' => false],
+        ];
+
+        foreach ($expected as $actorRole => $perInvitedRole) {
+            [$team, $actor] = teamWithMember($actorRole);
+
+            foreach ($perInvitedRole as $invitedRole => $allowed) {
+                expect($actor->can('invite', [$team, MemberRole::from($invitedRole)]))
+                    ->toBe($allowed, "{$actorRole} invites {$invitedRole}");
+            }
+        }
+    });
+
+    it('stops an admin from touching other admins', function () {
+        [$team] = teamWithMember('owner');
+        [, $admin] = teamWithMember('admin', $team);
+        [, $otherAdmin] = teamWithMember('admin', $team);
+
+        expect($admin->can('removeMember', [$team, $otherAdmin]))->toBeFalse()
+            ->and($admin->can('changeRole', [$team, $otherAdmin]))->toBeFalse()
+            ->and($admin->can('changeRole', [$team, $otherAdmin, MemberRole::Member]))->toBeFalse();
+    });
+
+    it('lets an admin move members and viewers between member and viewer only', function () {
+        [$team] = teamWithMember('owner');
+        [, $admin] = teamWithMember('admin', $team);
+        [, $member] = teamWithMember('member', $team);
+        [, $viewer] = teamWithMember('viewer', $team);
+
+        expect($admin->can('changeRole', [$team, $member, MemberRole::Viewer]))->toBeTrue()
+            ->and($admin->can('changeRole', [$team, $viewer, MemberRole::Member]))->toBeTrue()
+            ->and($admin->can('changeRole', [$team, $member, MemberRole::Admin]))->toBeFalse()
+            ->and($admin->can('changeRole', [$team, $viewer, MemberRole::Admin]))->toBeFalse()
+            ->and($admin->can('changeRole', [$team, $member, MemberRole::Owner]))->toBeFalse();
+    });
+
+    it('lets the owner set any non-owner role and keeps the owner role for transfers', function () {
+        [$team, $owner] = teamWithMember('owner');
+        [, $admin] = teamWithMember('admin', $team);
+        [, $member] = teamWithMember('member', $team);
+
+        expect($owner->can('changeRole', [$team, $member, MemberRole::Admin]))->toBeTrue()
+            ->and($owner->can('changeRole', [$team, $admin, MemberRole::Member]))->toBeTrue()
+            ->and($owner->can('changeRole', [$team, $admin, MemberRole::Viewer]))->toBeTrue()
+            ->and($owner->can('changeRole', [$team, $member, MemberRole::Owner]))->toBeFalse();
+    });
+
+    it('lets the owner remove an admin', function () {
+        [$team, $owner] = teamWithMember('owner');
+        [, $admin] = teamWithMember('admin', $team);
+
+        expect($owner->can('removeMember', [$team, $admin]))->toBeTrue();
+    });
+
+    it('limits ownership transfer to the owner and to existing members', function () {
+        [$team, $owner] = teamWithMember('owner');
+        [, $admin] = teamWithMember('admin', $team);
+        [, $member] = teamWithMember('member', $team);
+        $outsider = User::factory()->create();
+
+        expect($owner->can('transferOwnership', [$team, $admin]))->toBeTrue()
+            ->and($owner->can('transferOwnership', [$team, $member]))->toBeTrue()
+            ->and($owner->can('transferOwnership', [$team, $outsider]))->toBeFalse()
+            ->and($owner->can('transferOwnership', [$team, $owner]))->toBeFalse()
+            ->and($admin->can('transferOwnership', [$team, $member]))->toBeFalse()
+            ->and($member->can('transferOwnership', [$team, $admin]))->toBeFalse();
+    });
 });
