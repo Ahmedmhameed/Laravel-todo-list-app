@@ -75,6 +75,8 @@ The list below is the state at commit `36506e7`. Phase 1 (P1-03 to P1-07) fixed 
 | Foreign ids | `ValidatesTaskRelations` and the project requests check `team_id`, `project_id`, `parent_task_id`, `assignee_ids` |
 | Assignees | May change status and progress only. Other fields are dropped server-side |
 
+**Role cache.** `Team::roleFor()` and `Project::roleFor()` remember the roles they resolved on that model instance, so repeated policy checks do not query again. The cache is per instance and never shared. Call `Team::forgetRoleCache()` (or `refresh()`, which calls it) whenever membership or ownership changed on an instance that is checked again afterwards: `TeamService` calls it after `addMember`, `updateMemberRole`, `transferOwnership` and after a member is removed or leaves. Code that changes `team_members` or `teams.owner_id` outside the service must call it too. Projects clear their own cache in `refresh()`. A new request starts with an empty cache.
+
 Remaining: routes for member management, invitations, archive and leave (their policy abilities exist and are tested).
 
 ## Authorization: target (original plan)

@@ -89,7 +89,7 @@ Team role is the default on every project in the team. A project role **override
 
 ## Rules every policy must keep
 
-1. A team always has at least one owner. The last owner cannot leave, be demoted or be removed. Only the owner changes admins, and transferring ownership makes the old owner an admin (Q22).
+1. A team always has at least one owner. The last owner cannot leave, be demoted or be removed. Only the owner changes admins, and transferring ownership makes the old owner an admin. When other owners exist they keep their roles (Q22, G7).
 2. A task's `project_id`, `parent_task_id` and assignees must belong to resources the actor can already use. Assignees must be members of the project (or of the team for independent tasks).
 3. Invitations cannot grant a role higher than the inviter's. Only the owner invites admins. An invitation can be resent (new token, expiry reset) and admins can revoke a pending one (Q22, Q28).
 4. Non-members always get 404, not 403, so ids do not leak.
