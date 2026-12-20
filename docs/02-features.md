@@ -68,5 +68,5 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 |---|---|---|---|---|
 | F34 | Saved filters | **Dead code** | `saved_filters` table has only `id` and timestamps. Model is empty. Factory and seeder exist | Implement with the filter work (F10) or drop |
 | F35 | Notification settings | **Dead code** | Same skeleton as F34. Overlaps `user_settings` toggles | Merge into `user_settings` or drop |
-| F36 | Legacy `tasks.assignee_id` | **Dead code** | Column and `Task::assignee()` remain. Requests never write it. The controller still eager-loads it | Migrate to `task_assignments`, then drop |
+| F36 | Legacy `tasks.assignee_id` | **Dead code** (removed in P1-10, kept here for history) | Column and `Task::assignee()` remain. Requests never write it. The controller still eager-loads it | Migrate to `task_assignments`, then drop |
 | F37 | Orphan views and routes | **Dead code** | `views/dashboard/team.blade.php`, `views/tasks/index.blade.php` are referenced nowhere. Alias routes `project-workspace.alias`, `team-workspace.alias` | Delete |

@@ -29,7 +29,6 @@ class Task extends Model
         'status',
         'completed_at',
         'user_id',
-        'assignee_id',
         'project_id',
         'category_id',
         'parent_task_id',
@@ -59,14 +58,6 @@ class Task extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    /**
-     * Get the user the task is assigned to.
-     */
-    public function assignee(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'assignee_id');
     }
 
     /**

@@ -57,7 +57,9 @@ D1 to D5 were fixed in Phase 1 (P1-09, migrations dated 2026-12-20). D6 and D7 r
 | D6 | Roles are DB `enum` columns | Changing allowed values needs a migration per driver (PostgreSQL uses a check constraint) | Decide the DB (Q4) before adding roles. Consider a PHP enum on a string column |
 | D7 | Many FKs have no indexes beyond the foreign key itself. No index on `tasks.status`, `tasks.due_date` | Slower filters at scale | Add composite indexes after Phase 2 |
 
-## Legacy `assignee_id` vs `task_assignments`
+## Legacy `assignee_id` vs `task_assignments` (resolved in P1-10)
+
+**Done:** the migration `drop_assignee_id_from_tasks_table` copied any legacy value into `task_assignments` (credited to the task creator, skipping existing pairs) and dropped the column. `Task::assignee()`, its fillable entry, the controller eager load and the view references are gone. The text below describes the problem as it was.
 
 | | `tasks.assignee_id` | `task_assignments` |
 |---|---|---|

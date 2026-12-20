@@ -95,8 +95,8 @@
                                             'progress' => $task->progress_percentage,
                                             'project_id' => $task->project_id,
                                             'project_name' => $task->project?->name,
-                                            'assignee_name' => $task->assignee?->name,
-                                            'assignee_initials' => $task->assignee ? strtoupper(substr($task->assignee->name, 0, 2)) : null,
+                                            'assignee_name' => $task->assignees->first()?->name,
+                                            'assignee_initials' => $task->assignees->first() ? strtoupper(substr($task->assignees->first()->name, 0, 2)) : null,
                                             'category_id' => $task->category_id,
                                             'parent_task_id' => $task->parent_task_id,
                                             'assignee_ids' => $task->assignees->pluck('id')->all(),
@@ -157,9 +157,9 @@
                                         </div>
 
                                         {{-- Assignee Avatar --}}
-                                        @if ($task->assignee)
-                                            <x-ui.avatar :src="$task->assignee->profile_photo_url ?? null" :alt="$task->assignee->name"
-                                                :fallback="strtoupper(substr($task->assignee->name, 0, 2))" size="sm" class="shrink-0" />
+                                        @if ($task->assignees->first())
+                                            <x-ui.avatar :src="$task->assignees->first()->profile_photo_url ?? null" :alt="$task->assignees->first()->name"
+                                                :fallback="strtoupper(substr($task->assignees->first()->name, 0, 2))" size="sm" class="shrink-0" />
                                         @endif
 
                                         {{-- Actions --}}
@@ -238,8 +238,8 @@
                                             'progress' => $task->progress_percentage,
                                             'project_id' => $task->project_id,
                                             'project_name' => $task->project?->name,
-                                            'assignee_name' => $task->assignee?->name,
-                                            'assignee_initials' => $task->assignee ? strtoupper(substr($task->assignee->name, 0, 2)) : null,
+                                            'assignee_name' => $task->assignees->first()?->name,
+                                            'assignee_initials' => $task->assignees->first() ? strtoupper(substr($task->assignees->first()->name, 0, 2)) : null,
                                             'category_id' => $task->category_id,
                                             'parent_task_id' => $task->parent_task_id,
                                             'assignee_ids' => $task->assignees->pluck('id')->all(),
@@ -276,9 +276,9 @@
 
                                         {{-- Footer: avatar + metadata icons + actions --}}
                                         <div class="flex items-center justify-between">
-                                            @if ($task->assignee)
-                                                <x-ui.avatar :src="$task->assignee->profile_photo_url ?? null" :alt="$task->assignee->name"
-                                                    :fallback="strtoupper(substr($task->assignee->name, 0, 2))" size="sm" />
+                                            @if ($task->assignees->first())
+                                                <x-ui.avatar :src="$task->assignees->first()->profile_photo_url ?? null" :alt="$task->assignees->first()->name"
+                                                    :fallback="strtoupper(substr($task->assignees->first()->name, 0, 2))" size="sm" />
                                             @else
                                                 <div></div>
                                             @endif
@@ -380,8 +380,8 @@
                                             'progress' => $task->progress_percentage,
                                             'project_id' => $task->project_id,
                                             'project_name' => $task->project?->name,
-                                            'assignee_name' => $task->assignee?->name,
-                                            'assignee_initials' => $task->assignee ? strtoupper(substr($task->assignee->name, 0, 2)) : null,
+                                            'assignee_name' => $task->assignees->first()?->name,
+                                            'assignee_initials' => $task->assignees->first() ? strtoupper(substr($task->assignees->first()->name, 0, 2)) : null,
                                             'category_id' => $task->category_id,
                                             'parent_task_id' => $task->parent_task_id,
                                             'assignee_ids' => $task->assignees->pluck('id')->all(),
@@ -438,12 +438,12 @@
 
                                         {{-- Assignee --}}
                                         <td class="p-4">
-                                            @if ($task->assignee)
+                                            @if ($task->assignees->first())
                                                 <div class="flex items-center gap-2">
-                                                    <x-ui.avatar :src="$task->assignee->profile_photo_url ?? null"
-                                                        :alt="$task->assignee->name"
-                                                        :fallback="strtoupper(substr($task->assignee->name, 0, 2))" size="sm" />
-                                                    <span class="text-body-md truncate">{{ $task->assignee->name }}</span>
+                                                    <x-ui.avatar :src="$task->assignees->first()->profile_photo_url ?? null"
+                                                        :alt="$task->assignees->first()->name"
+                                                        :fallback="strtoupper(substr($task->assignees->first()->name, 0, 2))" size="sm" />
+                                                    <span class="text-body-md truncate">{{ $task->assignees->first()->name }}</span>
                                                 </div>
                                             @else
                                                 <span class="text-on-surface-variant/40">—</span>

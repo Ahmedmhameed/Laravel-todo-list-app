@@ -56,6 +56,10 @@ DB_CONNECTION=pgsql DB_DATABASE=todo_list_test php artisan test --compact
 
 Never commit `.env`. It is gitignored and was not committed.
 
+## SQLite migration caveat
+
+On SQLite, dropping or altering a foreign-key column on a table that other tables reference rebuilds the table, and the rebuild cascade-deletes the child rows (verified: dropping `tasks.assignee_id` erased `task_assignments` and `task_comments`). `migrate` wraps SQLite migrations in a transaction, where foreign keys cannot be switched off. Any migration that drops or changes such a column on `tasks`, `projects`, `teams` or `users` must either run with `$withinTransaction = false` and disable foreign keys around the change (see `drop_assignee_id_from_tasks_table`), or be tested on PostgreSQL only. PostgreSQL is not affected.
+
 ## Deployment checklist
 
 1. Set production env values above and a fresh `APP_KEY`.

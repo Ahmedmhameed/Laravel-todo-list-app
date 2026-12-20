@@ -173,11 +173,11 @@
                                         </div>
 
                                         {{-- Assignee Avatar --}}
-                                        @if ($task->assignee)
+                                        @if ($task->assignees->first())
                                             <x-ui.avatar
-                                                :src="$task->assignee->profile_photo_url ?? null"
-                                                :alt="$task->assignee->name"
-                                                :fallback="strtoupper(substr($task->assignee->name, 0, 2))"
+                                                :src="$task->assignees->first()->profile_photo_url ?? null"
+                                                :alt="$task->assignees->first()->name"
+                                                :fallback="strtoupper(substr($task->assignees->first()->name, 0, 2))"
                                                 size="sm"
                                                 class="shrink-0"
                                             />
@@ -262,11 +262,11 @@
 
                                         {{-- Footer: avatar + metadata icons --}}
                                         <div class="flex items-center justify-between">
-                                            @if ($task->assignee)
+                                            @if ($task->assignees->first())
                                                 <x-ui.avatar
-                                                    :src="$task->assignee->profile_photo_url ?? null"
-                                                    :alt="$task->assignee->name"
-                                                    :fallback="strtoupper(substr($task->assignee->name, 0, 2))"
+                                                    :src="$task->assignees->first()->profile_photo_url ?? null"
+                                                    :alt="$task->assignees->first()->name"
+                                                    :fallback="strtoupper(substr($task->assignees->first()->name, 0, 2))"
                                                     size="sm"
                                                 />
                                             @else
@@ -380,15 +380,15 @@
 
                                         {{-- Assignee --}}
                                         <td class="p-4">
-                                            @if ($task->assignee)
+                                            @if ($task->assignees->first())
                                                 <div class="flex items-center gap-2">
                                                     <x-ui.avatar
-                                                        :src="$task->assignee->profile_photo_url ?? null"
-                                                        :alt="$task->assignee->name"
-                                                        :fallback="strtoupper(substr($task->assignee->name, 0, 2))"
+                                                        :src="$task->assignees->first()->profile_photo_url ?? null"
+                                                        :alt="$task->assignees->first()->name"
+                                                        :fallback="strtoupper(substr($task->assignees->first()->name, 0, 2))"
                                                         size="sm"
                                                     />
-                                                    <span class="text-body-md truncate">{{ $task->assignee->name }}</span>
+                                                    <span class="text-body-md truncate">{{ $task->assignees->first()->name }}</span>
                                                 </div>
                                             @else
                                                 <span class="text-on-surface-variant/40">—</span>
