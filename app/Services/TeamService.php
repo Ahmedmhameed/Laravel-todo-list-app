@@ -95,6 +95,34 @@ class TeamService
         return $team->fresh();
     }
 
+    /**
+     * Archive the team: read-only for everyone until restored (Q24, Q27). Its projects
+     * and tasks are frozen with it and keep their own archive state. With an actor,
+     * `TeamPolicy::archive` applies (owner and admin). Archiving twice changes nothing.
+     *
+     * @throws AuthorizationException
+     */
+    public function archive(Team $team, ?User $actor = null): void
+    {
+        $this->authorizeActor($actor, 'archive', [$team]);
+
+        if (! $team->isArchived()) {
+            $team->forceFill(['archived_at' => now()])->save();
+        }
+    }
+
+    /**
+     * Bring an archived team back. With an actor, `TeamPolicy::restore` applies.
+     *
+     * @throws AuthorizationException
+     */
+    public function restore(Team $team, ?User $actor = null): void
+    {
+        $this->authorizeActor($actor, 'restore', [$team]);
+
+        $team->forceFill(['archived_at' => null])->save();
+    }
+
     public function delete(Team $team): void
     {
         $team->delete();

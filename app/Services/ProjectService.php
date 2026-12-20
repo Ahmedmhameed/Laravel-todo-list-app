@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Models\Project;
 use App\Models\Team;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
 class ProjectService
@@ -89,6 +91,44 @@ class ProjectService
         $project->update($data);
 
         return $project->fresh();
+    }
+
+    /**
+     * Archive the project: read-only for everyone until restored (Q24, Q27). Its tasks
+     * stay where they are. With an actor, `ProjectPolicy::archive` applies.
+     *
+     * @throws AuthorizationException
+     */
+    public function archive(Project $project, ?User $actor = null): void
+    {
+        $this->authorizeActor($actor, 'archive', $project);
+
+        if (! $project->isArchivedItself()) {
+            $project->forceFill(['archived_at' => now()])->save();
+        }
+    }
+
+    /**
+     * Bring an archived project back. With an actor, `ProjectPolicy::restore` applies, so
+     * a project inside an archived team cannot be restored on its own.
+     *
+     * @throws AuthorizationException
+     */
+    public function restore(Project $project, ?User $actor = null): void
+    {
+        $this->authorizeActor($actor, 'restore', $project);
+
+        $project->forceFill(['archived_at' => null])->save();
+    }
+
+    /**
+     * @throws AuthorizationException
+     */
+    private function authorizeActor(?User $actor, string $ability, Project $project): void
+    {
+        if ($actor !== null) {
+            Gate::forUser($actor)->authorize($ability, $project);
+        }
     }
 
     public function delete(Project $project): void
