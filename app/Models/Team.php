@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MemberRole;
 use Database\Factories\TeamFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,29 @@ class Team extends Model
         'color',
         'is_personal',
     ];
+
+    /**
+     * @var array<int, MemberRole|null>
+     */
+    private array $roleCache = [];
+
+    /**
+     * The user's role in this team, or null for a non-member. The owner column wins over the pivot.
+     */
+    public function roleFor(User $user): ?MemberRole
+    {
+        if (array_key_exists($user->id, $this->roleCache)) {
+            return $this->roleCache[$user->id];
+        }
+
+        if ($this->owner_id === $user->id) {
+            return $this->roleCache[$user->id] = MemberRole::Owner;
+        }
+
+        $role = $this->memberships()->where('user_id', $user->id)->value('role');
+
+        return $this->roleCache[$user->id] = $role === null ? null : MemberRole::from($role);
+    }
 
     public function owner(): BelongsTo
     {

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MemberRole;
 use Database\Factories\ProjectFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -35,6 +36,30 @@ class Project extends Model
         'completed_at' => 'datetime',
         'archived_at' => 'datetime',
     ];
+
+    /**
+     * @var array<int, MemberRole|null>
+     */
+    private array $roleCache = [];
+
+    /**
+     * Effective role: a project role overrides the team role, which is the default.
+     * The creator is treated as owner when no other role resolves.
+     */
+    public function roleFor(User $user): ?MemberRole
+    {
+        if (array_key_exists($user->id, $this->roleCache)) {
+            return $this->roleCache[$user->id];
+        }
+
+        $projectRole = $this->memberships()->where('user_id', $user->id)->value('role');
+
+        $role = $projectRole !== null
+            ? MemberRole::from($projectRole)
+            : ($this->team?->roleFor($user) ?? ($this->created_by === $user->id ? MemberRole::Owner : null));
+
+        return $this->roleCache[$user->id] = $role;
+    }
 
     public function team(): BelongsTo
     {
