@@ -34,6 +34,16 @@ class Team extends Model
     /**
      * The user's role in this team, or null for a non-member. The owner column wins over the pivot.
      */
+    /**
+     * Reloading the model also forgets the roles it has already resolved.
+     */
+    public function refresh(): static
+    {
+        $this->roleCache = [];
+
+        return parent::refresh();
+    }
+
     public function roleFor(User $user): ?MemberRole
     {
         if (array_key_exists($user->id, $this->roleCache)) {

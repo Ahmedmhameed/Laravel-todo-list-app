@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\MemberRole;
+use App\Exceptions\LastOwnerException;
 use App\Models\Invitation;
 use App\Models\ProjectMember;
 use App\Models\Task;
@@ -131,14 +133,22 @@ class TeamService
      * Take the person out of the team and out of everything it grants (Q18): their
      * project memberships in this team's projects and their task assignments there
      * (soft-deleted tasks included) are removed, in one transaction. Tasks, creators
-     * and other teams are untouched. Each creator of an affected live task gets one
+     * and other teams are untouched. The last owner cannot be removed. Each creator of an affected live task gets one
      * notification listing those tasks, unless they are the person leaving.
      *
      * @param  TaskAssignmentsCancelled::REASON_*  $reason
+     *
+     * @throws LastOwnerException
      */
     private function detachMember(Team $team, User $user, string $reason): void
     {
         $affectedTasks = DB::transaction(function () use ($team, $user): Collection {
+            // Serialize concurrent removals of owners.
+            Team::query()->whereKey($team->id)->lockForUpdate()->first();
+
+            $this->assertNotLastOwner($team, $user);
+            $this->handOverRecordedOwner($team, $user);
+
             $projectIds = $team->projects()->pluck('projects.id');
 
             ProjectMember::query()
@@ -178,13 +188,70 @@ class TeamService
             });
     }
 
+    /**
+     * Change a member's role. Demoting the last owner is refused.
+     *
+     * @throws LastOwnerException
+     */
     public function updateMemberRole(Team $team, User $user, string $role): void
     {
-        if (! $team->members()->where('users.id', $user->id)->exists()) {
+        DB::transaction(function () use ($team, $user, $role): void {
+            if (! $team->members()->where('users.id', $user->id)->exists()) {
+                return;
+            }
+
+            if ($role !== MemberRole::Owner->value) {
+                $this->assertNotLastOwner($team, $user);
+                $this->handOverRecordedOwner($team, $user);
+            }
+
+            $team->members()->updateExistingPivot($user->id, ['role' => $role]);
+        });
+    }
+
+    /**
+     * Ids of everyone who counts as an owner: owner-role members plus the recorded owner.
+     *
+     * @return Collection<int, int>
+     */
+    private function ownerIds(Team $team): Collection
+    {
+        return $team->memberships()
+            ->where('role', MemberRole::Owner->value)
+            ->pluck('user_id')
+            ->push($team->owner_id)
+            ->map(fn ($id): int => (int) $id)
+            ->unique()
+            ->values();
+    }
+
+    /**
+     * @throws LastOwnerException when the user is an owner and nobody else is
+     */
+    private function assertNotLastOwner(Team $team, User $user): void
+    {
+        $owners = $this->ownerIds($team);
+
+        if ($owners->contains($user->id) && $owners->diff([$user->id])->isEmpty()) {
+            throw new LastOwnerException;
+        }
+    }
+
+    /**
+     * `teams.owner_id` outranks the pivot role in Team::roleFor(), so when the
+     * recorded owner stops being an owner it must point at one who still is.
+     */
+    private function handOverRecordedOwner(Team $team, User $user): void
+    {
+        if ($team->owner_id !== $user->id) {
             return;
         }
 
-        $team->members()->updateExistingPivot($user->id, ['role' => $role]);
+        $successor = $this->ownerIds($team)->first(fn (int $id): bool => $id !== $user->id);
+
+        if ($successor !== null) {
+            $team->forceFill(['owner_id' => $successor])->save();
+        }
     }
 
     /**

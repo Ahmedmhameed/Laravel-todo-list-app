@@ -47,6 +47,16 @@ class Project extends Model
      * Effective role: a project role overrides the team role, which is the default.
      * The creator is treated as owner when no other role resolves.
      */
+    /**
+     * Reloading the model also forgets the roles it has already resolved.
+     */
+    public function refresh(): static
+    {
+        $this->roleCache = [];
+
+        return parent::refresh();
+    }
+
     public function roleFor(User $user): ?MemberRole
     {
         if (array_key_exists($user->id, $this->roleCache)) {
