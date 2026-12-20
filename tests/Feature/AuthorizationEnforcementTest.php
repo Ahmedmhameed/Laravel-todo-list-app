@@ -97,6 +97,7 @@ describe('tasks', function () {
 
     it('limits an assignee to status and progress', function () {
         $task = projectTask(Project::factory()->create());
+        $task->update(['priority' => 'low', 'status' => 'backlog']);
         $assignee = User::factory()->create();
         $task->assignees()->attach($assignee->id, ['assigned_by' => $task->user_id, 'assigned_at' => now()]);
         $originalTitle = $task->title;
@@ -116,7 +117,7 @@ describe('tasks', function () {
             ->and($task->progress_percentage)->toBe(100)
             ->and($task->completed_at)->not->toBeNull()
             ->and($task->title)->toBe($originalTitle)
-            ->and($task->priority->value)->not->toBe('critical')
+            ->and($task->priority->value)->toBe('low')
             ->and($task->assignees()->count())->toBe(1);
 
         $this->actingAs($assignee)->delete(route('tasks.destroy', $task))->assertForbidden();

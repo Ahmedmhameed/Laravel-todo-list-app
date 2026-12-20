@@ -1,0 +1,36 @@
+<?php
+
+use App\Policies\ProjectPolicy;
+use App\Policies\TaskPolicy;
+use App\Policies\TeamPolicy;
+
+/**
+ * Every public ability on a policy must appear here, and therefore in a role matrix test
+ * (TeamPolicyTest, ProjectPolicyTest, TaskPolicyTest, MemberManagementPolicyTest).
+ * Adding an ability without listing it fails this test, which forces a matrix entry.
+ */
+dataset('policy abilities', [
+    'team' => [TeamPolicy::class, [
+        'viewAny', 'create', 'view', 'update', 'archive', 'delete', 'invite', 'manageMembers',
+        'createProject', 'transferOwnership', 'leave', 'removeMember', 'changeRole',
+    ]],
+    'project' => [ProjectPolicy::class, [
+        'viewAny', 'view', 'update', 'archive', 'delete', 'manageMembers', 'createTask',
+    ]],
+    'task' => [TaskPolicy::class, [
+        'viewAny', 'create', 'view', 'update', 'updateProgress', 'assign', 'delete', 'comment', 'watch',
+    ]],
+]);
+
+it('has a tested ability for every public policy method', function (string $policy, array $tested) {
+    $abilities = collect((new ReflectionClass($policy))->getMethods(ReflectionMethod::IS_PUBLIC))
+        ->reject(fn (ReflectionMethod $method) => $method->isConstructor() || $method->class !== $policy)
+        ->map(fn (ReflectionMethod $method) => $method->getName())
+        ->sort()
+        ->values()
+        ->all();
+
+    sort($tested);
+
+    expect($abilities)->toBe($tested);
+})->with('policy abilities');
