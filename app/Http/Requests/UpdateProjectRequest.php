@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Project;
+use App\Models\Team;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class UpdateProjectRequest extends FormRequest
 {
@@ -28,6 +30,32 @@ class UpdateProjectRequest extends FormRequest
             'status' => ['sometimes', 'in:planning,active,on_hold,completed'],
             'start_date' => ['nullable', 'date'],
             'due_date' => ['nullable', 'date'],
+        ];
+    }
+
+    /**
+     * Moving a project into another team needs the right to create projects there.
+     *
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $project = $this->route('project');
+
+                if (! $this->filled('team_id')
+                    || $validator->errors()->has('team_id')
+                    || (int) $this->input('team_id') === $project->team_id) {
+                    return;
+                }
+
+                $team = Team::query()->find($this->input('team_id'));
+
+                if ($team === null || $this->user()->cannot('createProject', $team)) {
+                    $validator->errors()->add('team_id', 'You cannot move this project into that team.');
+                }
+            },
         ];
     }
 }

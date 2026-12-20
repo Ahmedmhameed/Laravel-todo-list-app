@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -24,6 +25,30 @@ class TaskService
                     ->orWhereHas('project.team.members', fn (Builder $q) => $q->where('users.id', $user->id))
                     ->orWhereHas('project.team', fn (Builder $q) => $q->where('owner_id', $user->id));
             });
+    }
+
+    /**
+     * Users the actor may assign to a task. For a project task that is everyone
+     * with access to the project (project members, the team and its owner, the
+     * creator). For an independent task it is the actor and their teammates.
+     *
+     * @return Builder<User>
+     */
+    public function assignableUsers(User $actor, ?Project $project = null): Builder
+    {
+        if ($project instanceof Project) {
+            return User::query()->where(fn (Builder $query) => $query
+                ->whereHas('projects', fn (Builder $q) => $q->where('projects.id', $project->id))
+                ->orWhereHas('teams', fn (Builder $q) => $q->where('teams.id', $project->team_id))
+                ->orWhereHas('ownedTeams', fn (Builder $q) => $q->where('teams.id', $project->team_id))
+                ->orWhere('users.id', $project->created_by));
+        }
+
+        return User::query()->where(fn (Builder $query) => $query
+            ->where('users.id', $actor->id)
+            ->orWhereHas('teams', fn (Builder $q) => $q->where(fn (Builder $q) => $q
+                ->where('owner_id', $actor->id)
+                ->orWhereHas('members', fn (Builder $q) => $q->where('users.id', $actor->id)))));
     }
 
     /**

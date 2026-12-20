@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Team;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StoreProjectRequest extends FormRequest
 {
@@ -25,6 +27,26 @@ class StoreProjectRequest extends FormRequest
             'status' => ['sometimes', 'in:planning,active,on_hold,completed'],
             'start_date' => ['nullable', 'date'],
             'due_date' => ['nullable', 'date'],
+        ];
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->has('team_id')) {
+                    return;
+                }
+
+                $team = Team::query()->find($this->input('team_id'));
+
+                if ($team === null || $this->user()->cannot('createProject', $team)) {
+                    $validator->errors()->add('team_id', 'You cannot create projects in this team.');
+                }
+            },
         ];
     }
 }

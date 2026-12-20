@@ -4,11 +4,15 @@ namespace App\Http\Requests;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Http\Requests\Concerns\ValidatesTaskRelations;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class StoreTaskRequest extends FormRequest
 {
+    use ValidatesTaskRelations;
+
     public function authorize(): bool
     {
         return (bool) $this->user();
@@ -33,6 +37,16 @@ class StoreTaskRequest extends FormRequest
             'parent_task_id' => ['nullable', 'exists:tasks,id'],
             'assignee_ids' => ['nullable', 'array'],
             'assignee_ids.*' => ['exists:users,id'],
+        ];
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            fn (Validator $validator) => $this->validateTaskRelations($validator, null),
         ];
     }
 }
