@@ -12,6 +12,7 @@ use App\Models\Category;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\ProjectService;
 use App\Services\TaskService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,7 +30,8 @@ class TaskController extends Controller
     private const VALID_VIEWS = ['list', 'board', 'table'];
 
     public function __construct(
-        private readonly TaskService $tasks
+        private readonly TaskService $tasks,
+        private readonly ProjectService $projects
     ) {}
 
     /**
@@ -219,7 +221,8 @@ class TaskController extends Controller
 
     /**
      * Resolve an optional project scope from a request parameter or route key.
-     * A supplied identifier that matches no project is treated as invalid.
+     * Only projects the user can access qualify, so an unknown identifier and a
+     * forbidden one both answer 404.
      */
     private function resolveProjectScope(Request $request): ?Project
     {
@@ -227,12 +230,15 @@ class TaskController extends Controller
             return $routeProject;
         }
 
+        $accessibleProjects = $this->projects->queryForUser($request->user());
+
         if ($request->filled('project_id')) {
-            return Project::findOrFail((int) $request->input('project_id'));
+            return $accessibleProjects->findOrFail((int) $request->input('project_id'));
         }
 
         if ($request->filled('project_slug')) {
-            return Project::where('slug', $request->string('project_slug')->toString())
+            return $accessibleProjects
+                ->where('slug', $request->string('project_slug')->toString())
                 ->firstOrFail();
         }
 
