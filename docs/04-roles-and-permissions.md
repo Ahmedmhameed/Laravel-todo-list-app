@@ -85,7 +85,7 @@ Team role is the default on every project in the team. A project role **override
 | Soft delete parent: subtasks go with it, restore brings them back (Q20, P1-12) | ✓ | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Any change while the project is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 
-**Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees change status and progress only, comment and watch (Q1). Subtasks of an independent task are independent (Q19).
+**Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees change status and progress only, comment and watch (Q1). Subtasks of an independent task are independent (Q19). A task moved to no project keeps the assignees who share a team with the actor and loses the others, with the Q21 warning (G6).
 
 ## Rules every policy must keep
 
@@ -102,7 +102,7 @@ Team role is the default on every project in the team. A project role **override
 | **Leave or removal:** all the person's project memberships in that team are removed and their task assignments in those projects are cancelled. The task creator is notified. The tasks stay | Q18 | P1-11 |
 | **Subtasks** belong to the same project as their parent. Independent tasks follow the same rule | Q19 | P1-12 (done) |
 | **Soft delete** of a parent soft-deletes its subtasks. Restoring the parent restores them together. A subtask deleted earlier stays deleted | Q20 | P1-12 (done) |
-| **Moving a task** needs the actor to be a member of the target project. The UI warns, before saving, which assignees will lose their assignment (data: `tasks.move-preview`). Moving to no project needs no target right, and assignees outside the actor's teammates lose their assignment | Q21 | P1-12 (done) |
+| **Moving a task** needs the actor to be a member of the target project. The UI warns, before saving, which assignees will lose their assignment (data: `tasks.move-preview`). Moving to no project needs no target right. Assignees who share a team with the actor keep their assignment, the others lose it with the same warning (G6) | Q21, G6 | P1-12 (done) |
 | **Admin management:** only the owner adds, removes or changes admins. Admins manage plain members only | Q22 | P1-13 |
 | **Account deletion:** blocked while the user is the only owner of a team with other members. Their tasks inside team projects go to the team owner. Their independent tasks are listed in the confirmation, then deleted. Their assignments are removed | Q23 | P1-14 |
 | **Deleting teams and projects:** archive first. Hard delete shows the number of tasks and subtasks. Tasks are never silently turned into independent tasks | Q24 | P1-15 |

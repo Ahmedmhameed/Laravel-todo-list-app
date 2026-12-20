@@ -44,9 +44,9 @@ Decisions for the project owner. On 2026-12-20 the owner accepted **every recomm
 | Q5 | Phase 1 adds the `leave` and `transferOwnership` abilities. The routes ship with P2-03 |
 | Task creator who is a project viewer | Project role governs project tasks, so the creator cannot edit after being demoted to viewer. Creator rights apply in full only to independent tasks |
 
-## Follow-up readings for Q18 to Q29 (G1 to G5)
+## Follow-up readings for Q18 to Q29 (G1 to G6)
 
-These fall out of Q18 to Q29 but the decisions do not state them. The owner accepted all five readings below exactly as written on 2026-12-20.
+These fall out of Q18 to Q29 but the decisions do not state them. The owner accepted G1 to G5 exactly as written on 2026-12-20. G6 was added and decided the same day.
 
 | # | Gap | Decision | Affects | Status |
 |---|---|---|---|---|
@@ -55,3 +55,4 @@ These fall out of Q18 to Q29 but the decisions do not state them. The owner acce
 | G3 | Q23: a leaving owner of a team with no other members | Not blocked. The team is archived-then-deleted with the same counted confirmation as Q24 | P1-14 | **Decided 2026-12-20** |
 | G4 | Q28: who may resend an invitation | Same people who may invite: owner and admin (admins only for member and viewer roles, Q22) | P2-04 | **Decided 2026-12-20** |
 | G5 | Q18: removal from a team while the person owns tasks they created in its projects | Tasks stay and keep their creator. Only memberships and assignments are cancelled | P1-11 | **Decided 2026-12-20** |
+| G6 | Q21: a task moves to no project (becomes independent) | The actor needs no target right. Assignees who share a team with the actor keep their assignment. The others lose it, with the same pre-save warning as Q21 | P1-12 | **Decided 2026-12-20** |
