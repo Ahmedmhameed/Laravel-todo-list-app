@@ -1,6 +1,6 @@
 # 04. Roles and Permissions
 
-**Status: decided 2026-12-20** (all recommendations in [08-open-questions.md](08-open-questions.md) accepted). Enforced by `TeamPolicy`, `ProjectPolicy` and `TaskPolicy` once Phase 1 is complete (see [06](06-roadmap.md)). Until then see [03](03-architecture.md) for current behaviour.
+**Status: decided 2026-12-20** (Q1 to Q29 in [08-open-questions.md](08-open-questions.md)). Enforced by `TeamPolicy`, `ProjectPolicy` and `TaskPolicy`. The Q1 to Q17 rules are in the code. The scenario rules Q18 to Q29 are decided and marked **(P1-xx)** where the code still has to catch up, see [06](06-roadmap.md).
 
 ## Current behaviour (verified)
 
@@ -22,7 +22,7 @@
 | Creator | Task | `tasks.user_id` |
 | Non-member | none | no row |
 
-Team role is the default on every project in the team. A project role **overrides** it, whether it raises or narrows it (Q3).
+Team role is the default on every project in the team. A project role **overrides** it, whether it raises or narrows it (Q3). Nothing narrows below viewer: a team member always has at least viewer access to every project in the team, and v1 has no per-project exclusion (Q29).
 
 ## Team permissions
 
@@ -30,13 +30,18 @@ Team role is the default on every project in the team. A project role **override
 |---|---|---|---|---|---|
 | View team and members | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Edit name, description, color | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Delete team | ✓ | ✗ | ✗ | ✗ | ✗ |
-| Invite members | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Change roles | ✓ | ✓ (not owners) | ✗ | ✗ | ✗ |
-| Remove a member | ✓ | ✓ (not owners) | ✗ | ✗ | ✗ |
-| Leave team | ✗ (transfer first) | ✓ | ✓ | ✓ | n/a |
+| Archive / restore team (Q24, Q27, P1-15) | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Hard delete team (counted confirmation, Q24, P1-15) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Invite members as member or viewer | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Invite as admin (Q22) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Resend or revoke a pending invitation (Q28) | ✓ | ✓ (member and viewer invitations) | ✗ | ✗ | ✗ |
+| Change roles of members and viewers | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Add, remove or change an **admin** (Q22, P1-13) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Remove a member or viewer | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Leave team (see Q18 below) | ✗ (transfer first) | ✓ | ✓ | ✓ | n/a |
 | Create project in team | ✓ | ✓ | ✓ | ✗ | ✗ |
-| Transfer ownership | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Transfer ownership (the old owner becomes admin, Q22, P1-13) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Change anything while the team is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ |
 
 ## Project permissions
 
@@ -44,9 +49,10 @@ Team role is the default on every project in the team. A project role **override
 |---|---|---|---|---|---|
 | View project, tasks, activity | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Edit project details, status | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Archive / restore | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Delete project | ✓ | ✗ | ✗ | ✗ | ✗ |
-| Manage project members | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Archive / restore (Q24, Q27, P1-15) | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Hard delete project (counted confirmation, Q24, P1-15) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Change anything while the project is archived, including its tasks (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Manage project members (never removes team members' viewer floor, Q29) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Create tasks (creator must hold at least Member) | ✓ | ✓ | ✓ | ✗ | ✗ |
 
 ## Task permissions
@@ -60,13 +66,32 @@ Team role is the default on every project in the team. A project role **override
 | Delete | ✓ (any task) | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Comment | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Watch | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Move to another project (actor must be a member of the target, with a warning listing assignees who lose their assignment, Q21, P1-12) | ✓ | ✓ | ✗ | ✗ | ✗ (independent: creator) | ✗ |
+| Soft delete parent: subtasks go with it, restore brings them back (Q20, P1-12) | ✓ | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
+| Any change while the project is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 
-**Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees change status and progress only, comment and watch (Q1).
+**Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees change status and progress only, comment and watch (Q1). Subtasks of an independent task are independent (Q19).
 
 ## Rules every policy must keep
 
-1. A team always has at least one owner. The last owner cannot leave, be demoted or be removed.
+1. A team always has at least one owner. The last owner cannot leave, be demoted or be removed. Only the owner changes admins, and transferring ownership makes the old owner an admin (Q22).
 2. A task's `project_id`, `parent_task_id` and assignees must belong to resources the actor can already use. Assignees must be members of the project (or of the team for independent tasks).
-3. Invitations cannot grant a role higher than the inviter's.
+3. Invitations cannot grant a role higher than the inviter's. Only the owner invites admins. An invitation can be resent (new token, expiry reset) and admins can revoke a pending one (Q22, Q28).
 4. Non-members always get 404, not 403, so ids do not leak.
 5. Every ability is covered by a Pest test for each role.
+
+### Rules added with Q18 to Q29
+
+| Rule | Q | Roadmap |
+|---|---|---|
+| **Leave or removal:** all the person's project memberships in that team are removed and their task assignments in those projects are cancelled. The task creator is notified. The tasks stay | Q18 | P1-11 |
+| **Subtasks** belong to the same project as their parent. Independent tasks follow the same rule | Q19 | P1-12 (create and update already enforce it) |
+| **Soft delete** of a parent soft-deletes its subtasks. Restoring the parent restores them together | Q20 | P1-12 |
+| **Moving a task** needs the actor to be a member of the target project. The UI warns, before saving, which assignees will lose their assignment | Q21 | P1-12 |
+| **Admin management:** only the owner adds, removes or changes admins. Admins manage plain members only | Q22 | P1-13 |
+| **Account deletion:** blocked while the user is the only owner of a team with other members. Their tasks inside team projects go to the team owner. Their independent tasks are listed in the confirmation, then deleted. Their assignments are removed | Q23 | P1-14 |
+| **Deleting teams and projects:** archive first. Hard delete shows the number of tasks and subtasks. Tasks are never silently turned into independent tasks | Q24 | P1-15 |
+| **Email change** resets verification and sends a new verification email | Q25 | P1-16 |
+| **UI:** controls the user cannot use are shown disabled with the reason, never hidden. Non-members still get 404 | Q26 | P1-17 |
+| **Archived** teams and projects (and their tasks) are read-only for everyone. Owners and admins restore them | Q27 | P1-15 |
+| **Team floor:** a team member always has at least viewer access to every project in the team | Q29 | holds today (`Project::roleFor`) |

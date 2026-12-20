@@ -22,6 +22,25 @@
 
 Tests use in-memory SQLite (`phpunit.xml`), so PostgreSQL-specific behaviour (enum constraints, `LIKE` case sensitivity) is not exercised.
 
+## Test list for the scenario rules (Q18 to Q29)
+
+One line per decision. Write each test before the code (Pest, run on SQLite and PostgreSQL). Roadmap IDs are in [06](06-roadmap.md).
+
+| Q | Test (Feature unless noted) | Item |
+|---|---|---|
+| Q18 | Removing or leaving a member deletes their `project_members` rows for that team's projects only, cancels their assignments there only (assignments in other teams stay), notifies each task creator once, and leaves every task in place | P1-11 |
+| Q19 | Creating or updating a subtask with a parent in another project, or an independent parent with a project, fails validation. An independent parent accepts only independent subtasks | P1-12 |
+| Q20 | Soft-deleting a parent soft-deletes all its subtasks (nested levels too). Restoring the parent restores them together. A subtask deleted before the parent is not restored by it | P1-12 |
+| Q21 | Moving a task needs `createTask` on the target (viewer and non-member are rejected). The pre-save check lists exactly the assignees who are not members of the target. After saving, only those lose their assignment. Subtasks move with the parent (G2) | P1-12 |
+| Q22 | Admin cannot add, demote, remove or invite an admin. Admin can still manage members and viewers. Owner can do all of it. Transferring ownership turns the old owner into an admin and the new one into owner. The last owner cannot be removed. Extend `TeamPolicyTest` and `MemberManagementPolicyTest` | P1-13 |
+| Q23 | Deleting an account is blocked for the sole owner of a team that has other members and succeeds after transfer. Created tasks in team projects move to the team owner and survive. Independent tasks are listed in the confirmation and then deleted. Assignments are removed. Run on SQLite and PostgreSQL (foreign-key cascades differ) | P1-14 |
+| Q24 | Archiving is the default action. Hard delete rejects a request without the confirmation of the exact task and subtask counts. After a hard delete no task is left with a NULL project, and deleting never converts tasks into independent tasks. Archive and hard delete follow the Q22 and policy roles | P1-15 |
+| Q25 | Changing the email sets `email_verified_at` to null, sends one verification notification, and the `verified` middleware redirects the user until they verify. Covers `SettingsController::update` and the Fortify profile action. An unchanged email keeps verification | P1-16 |
+| Q26 | View tests assert that a forbidden action renders as a disabled control with the reason text (not removed from the markup) for each role, and that a non-member still gets 404 | P1-17 |
+| Q27 | Every write ability (update, delete, create task, comment, assign, move, member changes) returns false for every role on an archived team or project. View stays allowed. Owner and admin can restore, others cannot. Restoring re-enables writes | P1-15 |
+| Q28 | Resend replaces the token hash, resets `expires_at` to seven days, and the old token no longer works. An admin can revoke a pending invitation, a member cannot, and an accepted invitation cannot be revoked. Admins cannot resend an admin invitation | P2-04 |
+| Q29 | A team member with no project row, and one whose project role is viewer, can still view every project in the team. No policy or request lets a project role remove that access. Non-members of the team get 404 | extends P1-08 |
+
 ## Tooling
 
 | Tool | State | Action |

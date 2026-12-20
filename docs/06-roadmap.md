@@ -5,7 +5,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 **Effort:** S = under 0.5 day, M = 0.5 to 1.5 days, L = 2 to 4 days. Totals are rough solo estimates.
 **Feature IDs** refer to [02-features.md](02-features.md). Open questions (Q#) are in [08](08-open-questions.md).
 
-## Phase 1: Security and foundations (about 5 to 7 days). **Complete** (P1-01 to P1-10, 2026-12-20)
+## Phase 1: Security and foundations (about 5 to 7 days for P1-01 to P1-10, **complete** 2026-12-20; P1-11 to P1-17 added 2026-12-20 for Q18 to Q29, about 7 to 10 more days, **open**)
 
 | ID | Item | Depends on | Effort | Features |
 |---|---|---|---|---|
@@ -19,6 +19,13 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P1-08 | Policy tests for every role and an IDOR test per foreign id | P1-03 | L | F31 |
 | P1-09 | Schema fixes D1 to D5: `task_labels`, nullable log/event FKs, one role enum, invitation token | P1-02 | M | F16, F21, F27 |
 | P1-10 | Migrate legacy `assignee_id` into `task_assignments`, then drop it | P1-09 | S | F36 |
+| P1-11 | Remove memberships and cancel assignments on leave or removal. Notify the task creator, tasks stay (Q18) | P1-03, P1-10; uses the existing `notifications` table (the inbox UI stays in P2-11) | M | F20, F13 |
+| P1-12 | Subtask project rule and soft-delete cascade for subtasks, restore together. Move-to-project rule and assignee warning data (Q19, Q20, Q21) | P1-05, P1-09 | M | F11, F08 |
+| P1-13 | Owner-only admin management and ownership transfer: admin handling in `TeamPolicy`, transfer makes the old owner an admin (Q22) | P1-03 | M | F20, F31 |
+| P1-14 | Account deletion rules: block sole owners with other members, reassign team-project tasks to the team owner, list and delete independent tasks, remove assignments. Needs FK changes on `tasks.user_id` and `teams.owner_id` (Q23) | P1-11, P1-13, P1-15 | L | F07 |
+| P1-15 | Archive-first delete for teams and projects with counted confirmation (tasks and subtasks), read-only archive guard in the policies, `teams.archived_at`, and `tasks.project_id` no longer set to NULL on delete (Q24, Q27) | P1-03, P1-12 | L | F18, F19, F30 |
+| P1-16 | Email change re-verification in both `SettingsController` and the Fortify profile action (Q25) | P1-07 | S | F03, F07 |
+| P1-17 | Disabled controls with reasons in the UI, driven by the policies. Non-members still 404 (Q26) | P1-03, P1-13, P1-15 | M | F09, F22, F23 |
 
 ## Phase 2: Replace mockups with real features (about 3 to 4 weeks)
 
@@ -26,8 +33,8 @@ Order follows the preliminary report (Security → Real features → Polish → 
 |---|---|---|---|---|
 | P2-01 | Project workspace: real tasks, members, progress | P1-04 | L | F22 |
 | P2-02 | Team workspace: real projects and members | P1-04 | L | F23 |
-| P2-03 | Member management routes (add, role change, remove, leave) | P1-03 | M | F20 |
-| P2-04 | Invitations: send mail, accept page, expiry | P2-03, P1-09 | L | F21 |
+| P2-03 | Member management routes (add, role change, remove, leave) | P1-03, P1-11, P1-13 | M | F20 |
+| P2-04 | Invitations: send mail, accept page, expiry, resend (new token, reset expiry), admin revoke (Q28) | P2-03, P1-09 | L | F21 |
 | P2-05 | Task comments (post, edit, delete, reply) | P1-03 | M | F14 |
 | P2-06 | Checklists with progress roll-up | P1-03 | M | F15 |
 | P2-07 | Labels CRUD and task tagging | P1-09 | M | F16 |
@@ -39,7 +46,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P2-13 | Calendar from task due dates and events | P1-09 | L | F25 |
 | P2-14 | Global search across tasks, projects, teams | P1-04 | M | F29 |
 | P2-15 | Reports (completion, workload, overdue) | P2-14 optional | L | F26 |
-| P2-16 | Archive and restore (tasks trash, project archive) | P1-04 | M | F30 |
+| P2-16 | Task trash and restore with subtasks (Q20) and the archive/restore screens. The archive rules themselves are P1-15 | P1-12, P1-15 | M | F30 |
 | P2-17 | Dashboard on the visibility scope with aggregated queries | P1-04 | M | F24 |
 
 ## Phase 3: Polish (about 1 week)
@@ -71,5 +78,6 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | Decisions Q1 to Q5 come first (P1-01, P1-02) | Policies need the assignee and inheritance rules. The DB choice affects enum migrations (D6) |
 | Policy tests move into Phase 1 (P1-08) | Report put tests in Phase 4. Authorization without tests would regress |
 | Schema fixes (P1-09) move before comments, labels, activity, calendar | `task_labels` is broken and `activity_logs`/`events` require `project_id`, so those features cannot work first |
+| P1-11 to P1-17 come before Phase 2 (Q18 to Q29) | Phase 2 builds member management, invitations, delete and archive screens. Building them on today's behaviour (hard delete that orphans tasks, admins editing admins, assignments surviving removal, no read-only archive) would mean reworking each screen and risks losing data, so the rules are fixed in the policies and services first |
 | `assignee_id` removal (P1-10) before assignee notifications | Two sources of truth would send notifications to the wrong person |
 | PHPStan and CI (P4-01, P4-02) can start after P1-04 | They protect all later work. Doing them last wastes the benefit |

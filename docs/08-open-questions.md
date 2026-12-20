@@ -1,6 +1,6 @@
 # 08. Open Questions
 
-Decisions for the project owner. On 2026-12-20 the owner accepted **every recommendation below**, so each row is decided. "Blocks" lists the roadmap items that depended on it ([06](06-roadmap.md)).
+Decisions for the project owner. On 2026-12-20 the owner accepted **every recommendation in Q1 to Q17**. Q18 to Q29 (scenario rules) were decided directly: for those rows the Options column says "Decided" and the Recommendation column holds the decision. Every row is decided. "Blocks" lists the roadmap items that depended on it ([06](06-roadmap.md)).
 
 | # | Question | Options | Recommendation | Blocks | Decision |
 |---|---|---|---|---|---|
@@ -22,12 +22,36 @@ Decisions for the project owner. On 2026-12-20 the owner accepted **every recomm
 | Q15 | Are **API, real-time and AI** in v1? | In / out | Out. Remove unused packages or leave them documented (changing dependencies needs approval) | P4 | **Decided 2026-12-20**: recommendation accepted |
 | Q16 | Which **languages and timezones** are supported? | English only / multi | English, store timezone and apply it to due dates | P3-02 | **Decided 2026-12-20**: recommendation accepted |
 | Q17 | Do **project tasks** require the creator to be a project member? | Yes / no | Yes (enforced in `StoreTaskRequest`) | P1-05 | **Decided 2026-12-20**: recommendation accepted |
+| Q18 | What happens to a person's work when they **leave or are removed** from a team? | Decided | Remove all their project memberships in that team and cancel their task assignments in those projects. Notify the task creator. The tasks stay. | P1-11, P2-03, P2-11 | **Decided 2026-12-20** |
+| Q19 | Which project may a **subtask** belong to? | Decided | Always the same project as its parent. Independent tasks follow the same rule: the subtasks of an independent task are independent. | P1-12 | **Decided 2026-12-20** |
+| Q20 | What happens to **subtasks** when a parent task is soft-deleted or restored? | Decided | Soft-deleting a parent soft-deletes its subtasks too. Restoring the parent brings them back together. | P1-12, P2-16 | **Decided 2026-12-20** |
+| Q21 | What is required to **move a task** to another project? | Decided | The actor must be a member of the target project. Before saving, show a warning that lists the assignees who will lose their assignment. | P1-12, P2-08 | **Decided 2026-12-20** |
+| Q22 | Who manages **admins**, and what does an admin manage? | Decided | Only the owner can add, remove or change admins. Admins manage plain members only (members and viewers). Transferring ownership makes the old owner an admin. | P1-13, P2-03 | **Decided 2026-12-20** |
+| Q23 | What happens when a **user account is deleted**? | Decided | If they are the only owner of a team that has other members, block deletion until ownership is transferred. Tasks they created inside team projects are reassigned to the team owner, not deleted. Their independent tasks are listed in the confirmation and then deleted. Their assignments are removed. | P1-14, P3-01 | **Decided 2026-12-20** |
+| Q24 | How are **teams and projects deleted**? | Decided | Archive is the default. Hard delete requires a confirmation that shows the number of tasks and subtasks. Tasks are never silently turned into independent tasks. | P1-15, P2-16 | **Decided 2026-12-20** |
+| Q25 | What happens when a user **changes their email address**? | Decided | Verification is reset and a new verification email is sent. | P1-16, P3-01 | **Decided 2026-12-20** |
+| Q26 | How does the UI treat **actions the user cannot perform**? | Decided | Controls the user cannot use are shown disabled with the reason. They are not hidden. Non-members still get 404. | P1-17, P2-01, P2-02 | **Decided 2026-12-20** |
+| Q27 | Can **archived** projects and teams be changed? | Decided | Archived projects and teams are read-only for everyone. Owners and admins can restore them. | P1-15, P2-16 | **Decided 2026-12-20** |
+| Q28 | How do **invitations** get resent or withdrawn? | Decided | An invitation can be resent, which creates a new token and resets the expiry. Admins can revoke a pending invitation. | P2-04 | **Decided 2026-12-20** |
+| Q29 | Can a team member be kept out of a project in their team? | Decided | No. A team member always has at least viewer access to every project in that team. v1 has no per-project exclusion. Private projects are a later release. | P1-03 (already so), P2-01, P2-02 | **Decided 2026-12-20** |
 
 ## Interpretation notes (added during Phase 1)
 
 | Topic | Reading applied in code |
 |---|---|
 | Q3 / Q17 "project member" | Effective membership: a `project_members` role if present, otherwise the team role. A team member is therefore a member of every project in the team unless a project role overrides it |
-| Q8 | Phase 1 adds the `archive` and `delete` abilities (owner and admin archive, only the owner hard deletes). The archive/restore UI and the task-count confirmation ship with P2-16 |
+| Q8 | Phase 1 added the `archive` and `delete` abilities (owner and admin archive, only the owner hard deletes). **Superseded by Q24**: archive-first deletion with a counted confirmation, and tasks are never silently turned into independent tasks (today the `tasks.project_id` foreign key does exactly that, so P1-15 changes it) |
 | Q5 | Phase 1 adds the `leave` and `transferOwnership` abilities. The routes ship with P2-03 |
 | Task creator who is a project viewer | Project role governs project tasks, so the creator cannot edit after being demoted to viewer. Creator rights apply in full only to independent tasks |
+
+## Decisions that need a follow-up reading (added with Q18 to Q29)
+
+These fall out of Q18 to Q29 but the decisions do not state them. The reading used in the docs is shown. Confirm or change it.
+
+| # | Gap | Reading used | Affects |
+|---|---|---|---|
+| G1 | Q21: which assignees "lose their assignment" on a move? | Assignees who are not members of the target project (a team member counts, Q29). Members of both keep their assignment | P1-12 |
+| G2 | Q19 and Q21 together: moving a parent task that has subtasks | The subtasks move with the parent, and the warning also lists their assignees | P1-12 |
+| G3 | Q23: a leaving owner of a team with no other members | Not blocked. The team is archived-then-deleted with the same counted confirmation as Q24 | P1-14 |
+| G4 | Q28: who may resend an invitation | Same people who may invite: owner and admin (admins only for member and viewer roles, Q22) | P2-04 |
+| G5 | Q18: removal from a team while the person owns tasks they created in its projects | Tasks stay and keep their creator. Only memberships and assignments are cancelled | P1-11 |
