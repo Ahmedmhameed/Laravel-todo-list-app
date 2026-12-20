@@ -2,13 +2,16 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Project;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateProjectRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user();
+        $project = $this->route('project');
+
+        return $project instanceof Project && (bool) $this->user()?->can('update', $project);
     }
 
     /**

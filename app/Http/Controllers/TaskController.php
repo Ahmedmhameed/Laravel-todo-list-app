@@ -17,6 +17,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
@@ -147,9 +148,11 @@ class TaskController extends Controller
             ->with('status', 'Task created.');
     }
 
-    public function show(Request $request, int $task): View
+    public function show(Request $request, Task $task): View
     {
-        $task = $this->tasks->findForUser($request->user(), $task);
+        $this->authorize('view', $task);
+
+        $task->load(['category', 'project', 'assignees', 'checklist', 'comments.user', 'subtasks.assignees']);
 
         return view('dashboard.tasks', [
             'view' => 'list',
@@ -162,10 +165,12 @@ class TaskController extends Controller
         ]);
     }
 
-    public function edit(Request $request, int $task): View
+    public function edit(Request $request, Task $task): View
     {
+        $this->authorize('updateProgress', $task);
+
         $user = $request->user();
-        $task = $this->tasks->findForUser($user, $task);
+        $task->load('project');
 
         return view('dashboard.tasks', [
             'view' => 'list',
@@ -178,13 +183,19 @@ class TaskController extends Controller
         ]);
     }
 
-    public function update(UpdateTaskRequest $request, int $task): RedirectResponse
+    public function update(UpdateTaskRequest $request, Task $task): RedirectResponse
     {
-        $task = $this->tasks->findForUser($request->user(), $task);
+        $this->authorize('updateProgress', $task);
 
         $data = $request->validated();
         $assigneeIds = $data['assignee_ids'] ?? null;
         unset($data['assignee_ids']);
+
+        // Assignees without edit rights may only change status and progress.
+        if ($request->user()->cannot('update', $task)) {
+            $data = Arr::only($data, ['status', 'progress_percentage']);
+            $assigneeIds = null;
+        }
 
         $this->tasks->update($task, $data);
 
@@ -196,9 +207,9 @@ class TaskController extends Controller
             ->with('status', 'Task updated.');
     }
 
-    public function destroy(Request $request, int $task): RedirectResponse
+    public function destroy(Request $request, Task $task): RedirectResponse
     {
-        $task = $this->tasks->findForUser($request->user(), $task);
+        $this->authorize('delete', $task);
 
         $this->tasks->delete($task);
 

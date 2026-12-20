@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
+use App\Models\Project;
 use App\Models\Team;
 use App\Services\ProjectService;
 use Illuminate\Http\RedirectResponse;
@@ -58,16 +59,20 @@ class ProjectController extends Controller
             ->with('status', 'Project created.');
     }
 
-    public function show(Request $request, int $project): View
+    public function show(Request $request, Project $project): View
     {
-        $project = $this->projects->findForUser($request->user(), $project);
+        $this->authorize('view', $project);
+
+        $project->load(['team', 'creator', 'members', 'tasks.assignees', 'activityLogs']);
 
         return view('dashboard.project-workspace', compact('project'));
     }
 
-    public function edit(Request $request, int $project): View
+    public function edit(Request $request, Project $project): View
     {
-        $project = $this->projects->findForUser($request->user(), $project);
+        $this->authorize('update', $project);
+
+        $project->load(['team', 'creator', 'members', 'tasks.assignees', 'activityLogs']);
 
         $teams = Team::query()
             ->where('owner_id', $request->user()->id)
@@ -78,9 +83,9 @@ class ProjectController extends Controller
         return view('dashboard.project-workspace', compact('project', 'teams'));
     }
 
-    public function update(UpdateProjectRequest $request, int $project): RedirectResponse
+    public function update(UpdateProjectRequest $request, Project $project): RedirectResponse
     {
-        $project = $this->projects->findForUser($request->user(), $project);
+        $this->authorize('update', $project);
 
         $this->projects->update($project, $request->validated());
 
@@ -88,9 +93,9 @@ class ProjectController extends Controller
             ->with('status', 'Project updated.');
     }
 
-    public function destroy(Request $request, int $project): RedirectResponse
+    public function destroy(Request $request, Project $project): RedirectResponse
     {
-        $project = $this->projects->findForUser($request->user(), $project);
+        $this->authorize('delete', $project);
 
         $this->projects->delete($project);
 

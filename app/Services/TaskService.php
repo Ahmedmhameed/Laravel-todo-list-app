@@ -11,7 +11,8 @@ class TaskService
 {
     /**
      * Base query for every task the user is allowed to see: owned, assigned,
-     * or belonging to a project the user is a member of.
+     * or belonging to a project the user can access (project member, or the
+     * default access every member of the project's team has).
      */
     public function queryForUser(User $user): Builder
     {
@@ -19,7 +20,9 @@ class TaskService
             ->where(function (Builder $query) use ($user) {
                 $query->where('user_id', $user->id)
                     ->orWhereHas('assignees', fn (Builder $q) => $q->where('users.id', $user->id))
-                    ->orWhereHas('project.members', fn (Builder $q) => $q->where('users.id', $user->id));
+                    ->orWhereHas('project.members', fn (Builder $q) => $q->where('users.id', $user->id))
+                    ->orWhereHas('project.team.members', fn (Builder $q) => $q->where('users.id', $user->id))
+                    ->orWhereHas('project.team', fn (Builder $q) => $q->where('owner_id', $user->id));
             });
     }
 

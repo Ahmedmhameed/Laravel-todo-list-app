@@ -21,6 +21,7 @@ class ProjectService
             ->where(function (Builder $query) use ($user) {
                 $query->where('created_by', $user->id)
                     ->orWhereHas('team.members', fn (Builder $q) => $q->where('users.id', $user->id))
+                    ->orWhereHas('team', fn (Builder $q) => $q->where('owner_id', $user->id))
                     ->orWhereHas('members', fn (Builder $q) => $q->where('users.id', $user->id));
             });
     }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTeamRequest;
 use App\Http\Requests\UpdateTeamRequest;
+use App\Models\Team;
 use App\Services\TeamService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,23 +41,27 @@ class TeamController extends Controller
             ->with('status', 'Team created.');
     }
 
-    public function show(Request $request, int $team): View
+    public function show(Request $request, Team $team): View
     {
-        $team = $this->teams->findForUser($request->user(), $team);
+        $this->authorize('view', $team);
+
+        $team->load(['owner', 'members', 'projects', 'invitations.inviter', 'activityLogs']);
 
         return view('dashboard.team-workspace', compact('team'));
     }
 
-    public function edit(Request $request, int $team): View
+    public function edit(Request $request, Team $team): View
     {
-        $team = $this->teams->findForUser($request->user(), $team);
+        $this->authorize('update', $team);
+
+        $team->load(['owner', 'members', 'projects', 'invitations.inviter', 'activityLogs']);
 
         return view('dashboard.team-workspace', compact('team'));
     }
 
-    public function update(UpdateTeamRequest $request, int $team): RedirectResponse
+    public function update(UpdateTeamRequest $request, Team $team): RedirectResponse
     {
-        $team = $this->teams->findForUser($request->user(), $team);
+        $this->authorize('update', $team);
 
         $this->teams->update($team, $request->validated());
 
@@ -64,9 +69,9 @@ class TeamController extends Controller
             ->with('status', 'Team updated.');
     }
 
-    public function destroy(Request $request, int $team): RedirectResponse
+    public function destroy(Request $request, Team $team): RedirectResponse
     {
-        $team = $this->teams->findForUser($request->user(), $team);
+        $this->authorize('delete', $team);
 
         $this->teams->delete($team);
 

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Services\TaskService;
 use Database\Factories\TaskFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -134,19 +135,31 @@ class Task extends Model
     }
 
     /**
-     * Determine whether the given user may manage (edit/delete) this task.
-     *
-     * An independent task (no project) is fully manageable by its creator.
-     * A project task is manageable by anyone who is a member of that project.
+     * Whether the user may edit or delete this task. Delegates to TaskPolicy
+     * and is used by views to decide which action buttons to render.
      */
     public function canBeManagedBy(User $user): bool
     {
-        if ($this->project_id === null) {
-            return $this->user_id === $user->id;
+        return $user->can('update', $this) || $user->can('delete', $this);
+    }
+
+    /**
+     * Resolve route bindings through the visibility scope so records the user
+     * cannot access answer 404 instead of leaking their existence.
+     *
+     * @param  mixed  $value
+     * @param  string|null  $field
+     */
+    public function resolveRouteBinding($value, $field = null): ?Model
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User) {
+            return null;
         }
 
-        return $this->project
-            && $this->project->relationLoaded('members')
-            && $this->project->members->contains('id', $user->id);
+        return app(TaskService::class)->queryForUser($user)
+            ->where($field ?? $this->getRouteKeyName(), $value)
+            ->first();
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Models\Task;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -11,7 +12,9 @@ class UpdateTaskRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user();
+        $task = $this->route('task');
+
+        return $task instanceof Task && (bool) $this->user()?->can('updateProgress', $task);
     }
 
     /**

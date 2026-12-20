@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MemberRole;
+use App\Services\TeamService;
 use Database\Factories\TeamFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -90,5 +91,25 @@ class Team extends Model
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class);
+    }
+
+    /**
+     * Resolve route bindings through the visibility scope so records the user
+     * cannot access answer 404 instead of leaking their existence.
+     *
+     * @param  mixed  $value
+     * @param  string|null  $field
+     */
+    public function resolveRouteBinding($value, $field = null): ?Model
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User) {
+            return null;
+        }
+
+        return app(TeamService::class)->queryForUser($user)
+            ->where($field ?? $this->getRouteKeyName(), $value)
+            ->first();
     }
 }

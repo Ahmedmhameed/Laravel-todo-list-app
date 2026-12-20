@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Team;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -9,7 +10,9 @@ class UpdateTeamRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user();
+        $team = $this->route('team');
+
+        return $team instanceof Team && (bool) $this->user()?->can('update', $team);
     }
 
     /**
