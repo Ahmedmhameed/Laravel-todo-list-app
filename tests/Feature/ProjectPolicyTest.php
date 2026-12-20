@@ -8,7 +8,8 @@ dataset('project abilities by role', [
     'view' => ['view', ['owner' => true, 'admin' => true, 'member' => true, 'viewer' => true]],
     'update' => ['update', ['owner' => true, 'admin' => true, 'member' => false, 'viewer' => false]],
     'archive' => ['archive', ['owner' => true, 'admin' => true, 'member' => false, 'viewer' => false]],
-    'delete' => ['delete', ['owner' => true, 'admin' => false, 'member' => false, 'viewer' => false]],
+    'restore' => ['restore', ['owner' => false, 'admin' => false, 'member' => false, 'viewer' => false]],
+    'delete' => ['delete', ['owner' => false, 'admin' => false, 'member' => false, 'viewer' => false]],
     'manageMembers' => ['manageMembers', ['owner' => true, 'admin' => true, 'member' => false, 'viewer' => false]],
     'createTask' => ['createTask', ['owner' => true, 'admin' => true, 'member' => true, 'viewer' => false]],
 ]);
@@ -66,11 +67,11 @@ it('denies every project ability to a non-member', function (string $ability) {
     $stranger = User::factory()->create();
 
     expect($stranger->can($ability, $project))->toBeFalse();
-})->with(['view', 'update', 'archive', 'delete', 'manageMembers', 'createTask']);
+})->with(['view', 'update', 'archive', 'restore', 'delete', 'manageMembers', 'createTask']);
 
 it('treats the project creator as owner when no role row exists', function () {
     $creator = User::factory()->create();
     $project = Project::factory()->create(['created_by' => $creator->id]);
 
-    expect($creator->can('delete', $project))->toBeTrue();
+    expect($creator->can('update', $project))->toBeTrue();
 });

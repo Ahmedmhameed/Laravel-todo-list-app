@@ -35,6 +35,10 @@ class TaskPolicy
      */
     public function update(User $user, Task $task): bool
     {
+        if ($this->isFrozen($task)) {
+            return false;
+        }
+
         if ($task->project_id === null) {
             return $task->user_id === $user->id;
         }
@@ -47,7 +51,7 @@ class TaskPolicy
      */
     public function updateProgress(User $user, Task $task): bool
     {
-        return $this->update($user, $task) || $this->isAssignee($user, $task);
+        return ! $this->isFrozen($task) && ($this->update($user, $task) || $this->isAssignee($user, $task));
     }
 
     public function assign(User $user, Task $task): bool
@@ -60,6 +64,10 @@ class TaskPolicy
      */
     public function delete(User $user, Task $task): bool
     {
+        if ($this->isFrozen($task)) {
+            return false;
+        }
+
         if ($task->project_id === null) {
             return $task->user_id === $user->id;
         }
@@ -73,12 +81,20 @@ class TaskPolicy
 
     public function comment(User $user, Task $task): bool
     {
-        return $this->view($user, $task);
+        return ! $this->isFrozen($task) && $this->view($user, $task);
     }
 
     public function watch(User $user, Task $task): bool
     {
-        return $this->view($user, $task);
+        return ! $this->isFrozen($task) && $this->view($user, $task);
+    }
+
+    /**
+     * Tasks of an archived project or team are read-only for everyone (Q27).
+     */
+    private function isFrozen(Task $task): bool
+    {
+        return $task->project_id !== null && ($task->project?->isArchived() ?? false);
     }
 
     private function roleFor(User $user, Task $task): ?MemberRole

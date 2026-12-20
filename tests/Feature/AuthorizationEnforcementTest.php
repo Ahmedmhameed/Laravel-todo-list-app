@@ -152,7 +152,7 @@ describe('projects', function () {
         expect($project->fresh())->not->toBeNull()->and($project->fresh()->name)->toBe($project->name);
     });
 
-    it('lets admins update but not delete', function () {
+    it('lets admins update, and refuses to delete a project that is not archived', function () {
         [$project, $admin] = projectWithMember('admin');
 
         $this->actingAs($admin)->put(route('projects.update', $project), ['name' => 'Renamed'])
@@ -162,13 +162,14 @@ describe('projects', function () {
         expect($project->fresh()->name)->toBe('Renamed');
     });
 
-    it('lets owners delete', function () {
-        [$project, $owner] = projectWithMember('owner');
+    it('lets owners and admins delete an archived project', function (string $role) {
+        [$project, $user] = projectWithMember($role);
+        $project->forceFill(['archived_at' => now()])->save();
 
-        $this->actingAs($owner)->delete(route('projects.destroy', $project))->assertRedirect(route('projects.index'));
+        $this->actingAs($user)->delete(route('projects.destroy', $project))->assertRedirect(route('projects.index'));
 
         expect(Project::find($project->id))->toBeNull();
-    });
+    })->with(['owner', 'admin']);
 
     it('lets viewers read but not edit', function () {
         [$project, $viewer] = projectWithMember('viewer');
@@ -188,18 +189,20 @@ describe('teams', function () {
         expect(Team::find($team->id))->not->toBeNull();
     });
 
-    it('lets admins update but not delete', function () {
+    it('lets admins update but not delete, even when archived', function () {
         [$team, $admin] = teamWithMember('admin');
 
         $this->actingAs($admin)->put(route('teams.update', $team), ['name' => 'Renamed'])
             ->assertRedirect(route('teams.index'));
+        $team->forceFill(['archived_at' => now()])->save();
         $this->actingAs($admin)->delete(route('teams.destroy', $team))->assertForbidden();
 
         expect($team->fresh()->name)->toBe('Renamed');
     });
 
-    it('lets owners delete', function () {
+    it('lets owners delete an archived team', function () {
         [$team, $owner] = teamWithMember('owner');
+        $team->forceFill(['archived_at' => now()])->save();
 
         $this->actingAs($owner)->delete(route('teams.destroy', $team))->assertRedirect(route('teams.index'));
 

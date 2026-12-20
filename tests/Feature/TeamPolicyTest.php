@@ -8,7 +8,8 @@ dataset('team abilities by role', [
     'view' => ['view', ['owner' => true, 'admin' => true, 'member' => true, 'viewer' => true]],
     'update' => ['update', ['owner' => true, 'admin' => true, 'member' => false, 'viewer' => false]],
     'archive' => ['archive', ['owner' => true, 'admin' => true, 'member' => false, 'viewer' => false]],
-    'delete' => ['delete', ['owner' => true, 'admin' => false, 'member' => false, 'viewer' => false]],
+    'restore' => ['restore', ['owner' => false, 'admin' => false, 'member' => false, 'viewer' => false]],
+    'delete' => ['delete', ['owner' => false, 'admin' => false, 'member' => false, 'viewer' => false]],
     'invite' => ['invite', ['owner' => true, 'admin' => true, 'member' => false, 'viewer' => false]],
     'manageMembers' => ['manageMembers', ['owner' => true, 'admin' => true, 'member' => false, 'viewer' => false]],
     'createProject' => ['createProject', ['owner' => true, 'admin' => true, 'member' => true, 'viewer' => false]],
@@ -29,7 +30,7 @@ it('denies every team ability to a non-member', function (string $ability) {
     $stranger = User::factory()->create();
 
     expect($stranger->can($ability, $team))->toBeFalse();
-})->with(['view', 'update', 'archive', 'delete', 'invite', 'manageMembers', 'createProject', 'transferOwnership', 'leave']);
+})->with(['view', 'update', 'archive', 'restore', 'delete', 'invite', 'manageMembers', 'createProject', 'transferOwnership', 'leave']);
 
 it('lets an owner remove or re-role other members', function () {
     [$team, $owner] = teamWithMember('owner');
@@ -70,7 +71,7 @@ it('treats teams.owner_id as the owner even without a pivot row', function () {
     $owner = User::factory()->create();
     $team = Team::factory()->create(['owner_id' => $owner->id]);
 
-    expect($owner->can('delete', $team))->toBeTrue()
+    expect($owner->can('update', $team))->toBeTrue()
         ->and($owner->can('leave', $team))->toBeFalse();
 });
 

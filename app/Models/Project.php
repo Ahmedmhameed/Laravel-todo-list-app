@@ -28,7 +28,6 @@ class Project extends Model
         'due_date',
         'completed_at',
         'created_by',
-        'archived_at',
     ];
 
     protected $casts = [
@@ -44,10 +43,6 @@ class Project extends Model
     private array $roleCache = [];
 
     /**
-     * Effective role: a project role overrides the team role, which is the default.
-     * The creator is treated as owner when no other role resolves.
-     */
-    /**
      * Reloading the model also forgets the roles it has already resolved.
      */
     public function refresh(): static
@@ -57,6 +52,10 @@ class Project extends Model
         return parent::refresh();
     }
 
+    /**
+     * Effective role: a project role overrides the team role, which is the default.
+     * The creator is treated as owner when no other role resolves.
+     */
     public function roleFor(User $user): ?MemberRole
     {
         if (array_key_exists($user->id, $this->roleCache)) {
@@ -70,6 +69,22 @@ class Project extends Model
             : ($this->team?->roleFor($user) ?? ($this->created_by === $user->id ? MemberRole::Owner : null));
 
         return $this->roleCache[$user->id] = $role;
+    }
+
+    /**
+     * Archived on its own (`archived_at`), ignoring the team.
+     */
+    public function isArchivedItself(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    /**
+     * Read-only (Q27): archived itself, or inside an archived team.
+     */
+    public function isArchived(): bool
+    {
+        return $this->isArchivedItself() || ($this->team?->isArchived() ?? false);
     }
 
     public function team(): BelongsTo

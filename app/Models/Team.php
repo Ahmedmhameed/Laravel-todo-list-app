@@ -26,14 +26,15 @@ class Team extends Model
         'is_personal',
     ];
 
+    protected $casts = [
+        'archived_at' => 'datetime',
+    ];
+
     /**
      * @var array<int, MemberRole|null>
      */
     private array $roleCache = [];
 
-    /**
-     * The user's role in this team, or null for a non-member. The owner column wins over the pivot.
-     */
     /**
      * Reloading the model also forgets the roles it has already resolved.
      */
@@ -52,6 +53,9 @@ class Team extends Model
         $this->roleCache = [];
     }
 
+    /**
+     * The user's role in this team, or null for a non-member. The owner column wins over the pivot.
+     */
     public function roleFor(User $user): ?MemberRole
     {
         if (array_key_exists($user->id, $this->roleCache)) {
@@ -65,6 +69,14 @@ class Team extends Model
         $role = $this->memberships()->where('user_id', $user->id)->value('role');
 
         return $this->roleCache[$user->id] = $role === null ? null : MemberRole::from($role);
+    }
+
+    /**
+     * An archived team and everything in it is read-only until it is restored (Q27).
+     */
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
     }
 
     public function owner(): BelongsTo

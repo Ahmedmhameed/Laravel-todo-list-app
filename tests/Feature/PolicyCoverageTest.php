@@ -11,11 +11,11 @@ use App\Policies\TeamPolicy;
  */
 dataset('policy abilities', [
     'team' => [TeamPolicy::class, [
-        'viewAny', 'create', 'view', 'update', 'archive', 'delete', 'invite', 'manageMembers',
+        'viewAny', 'create', 'view', 'update', 'archive', 'restore', 'delete', 'invite', 'manageMembers',
         'createProject', 'transferOwnership', 'leave', 'removeMember', 'changeRole',
     ]],
     'project' => [ProjectPolicy::class, [
-        'viewAny', 'view', 'update', 'archive', 'delete', 'manageMembers', 'createTask',
+        'viewAny', 'view', 'update', 'archive', 'restore', 'delete', 'manageMembers', 'createTask',
     ]],
     'task' => [TaskPolicy::class, [
         'viewAny', 'create', 'view', 'update', 'updateProgress', 'assign', 'delete', 'comment', 'watch',

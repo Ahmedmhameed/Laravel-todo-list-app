@@ -127,10 +127,15 @@ describe('ownership transfer', function () {
         app(TeamService::class)->transferOwnership($team, $successor, $owner);
         $team->refresh();
 
-        expect($owner->can('delete', $team))->toBeFalse()
-            ->and($owner->can('transferOwnership', $team))->toBeFalse()
+        expect($owner->can('transferOwnership', $team))->toBeFalse()
             ->and($owner->can('leave', $team))->toBeTrue()
             ->and($owner->can('update', $team))->toBeTrue()
+            ->and($successor->can('transferOwnership', $team))->toBeTrue()
+            ->and($successor->can('leave', $team))->toBeFalse();
+
+        $team->forceFill(['archived_at' => now()])->save();
+
+        expect($owner->can('delete', $team))->toBeFalse()
             ->and($successor->can('delete', $team))->toBeTrue();
     });
 

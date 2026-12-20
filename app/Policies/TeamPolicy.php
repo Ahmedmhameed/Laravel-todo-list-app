@@ -23,9 +23,13 @@ class TeamPolicy
         return $team->roleFor($user) !== null;
     }
 
+    /**
+     * Every write below is false for every role while the team is archived (Q27).
+     * Only view, restore and delete (of an archived team) work then.
+     */
     public function update(User $user, Team $team): bool
     {
-        return $team->roleFor($user)?->canManage() ?? false;
+        return ! $team->isArchived() && ($team->roleFor($user)?->canManage() ?? false);
     }
 
     public function archive(User $user, Team $team): bool
@@ -33,9 +37,20 @@ class TeamPolicy
         return $this->update($user, $team);
     }
 
+    /**
+     * Owners and admins bring an archived team back.
+     */
+    public function restore(User $user, Team $team): bool
+    {
+        return $team->isArchived() && ($team->roleFor($user)?->canManage() ?? false);
+    }
+
+    /**
+     * Hard delete is archive-first and owner-only (Q24, P1-15).
+     */
     public function delete(User $user, Team $team): bool
     {
-        return $team->roleFor($user) === MemberRole::Owner;
+        return $team->isArchived() && $team->roleFor($user) === MemberRole::Owner;
     }
 
     /**
@@ -47,7 +62,7 @@ class TeamPolicy
     {
         $actorRole = $team->roleFor($user);
 
-        if (! $actorRole?->canManage()) {
+        if ($team->isArchived() || ! $actorRole?->canManage()) {
             return false;
         }
 
@@ -69,7 +84,7 @@ class TeamPolicy
 
     public function createProject(User $user, Team $team): bool
     {
-        return $team->roleFor($user)?->atLeast(MemberRole::Member) ?? false;
+        return ! $team->isArchived() && ($team->roleFor($user)?->atLeast(MemberRole::Member) ?? false);
     }
 
     /**
@@ -78,7 +93,7 @@ class TeamPolicy
      */
     public function transferOwnership(User $user, Team $team, ?User $target = null): bool
     {
-        if ($team->roleFor($user) !== MemberRole::Owner) {
+        if ($team->isArchived() || $team->roleFor($user) !== MemberRole::Owner) {
             return false;
         }
 
@@ -92,7 +107,7 @@ class TeamPolicy
     {
         $role = $team->roleFor($user);
 
-        return $role !== null && $role !== MemberRole::Owner;
+        return ! $team->isArchived() && $role !== null && $role !== MemberRole::Owner;
     }
 
     public function removeMember(User $user, Team $team, User $target): bool
@@ -131,7 +146,7 @@ class TeamPolicy
         $actorRole = $team->roleFor($user);
         $targetRole = $team->roleFor($target);
 
-        if ($actorRole === null || $targetRole === null || $user->is($target)) {
+        if ($team->isArchived() || $actorRole === null || $targetRole === null || $user->is($target)) {
             return false;
         }
 
