@@ -58,6 +58,8 @@ Team role is the default on every project in the team. A project role **override
 | Remove a member or viewer | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Leave team (see Q18 below) | ✗ (transfer first) | ✓ | ✓ | ✓ | n/a |
 | Create project in team | ✓ | ✓ | ✓ | ✗ | ✗ |
+| See the team's labels and categories (G15) | ✓ | ✓ | ✓ | ✓ | ✗ (404) |
+| Create, rename, recolour and delete labels and categories (G15; `TeamPolicy::manageTags`, a member or viewer sees "Only owners and admins can do this.") | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Transfer ownership to an existing member (the old owner becomes admin, Q22, P1-13) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Change anything while the team is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ |
 
@@ -83,6 +85,7 @@ Team role is the default on every project in the team. A project role **override
 | Edit all fields | ✓ | ✓ | ✗ | ✗ | ✓ (independent tasks; on project tasks the role decides) | ✗ |
 | Change status / progress only | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
 | Assign / unassign | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ |
+| Add or remove a task's labels and set its category (G15): the same people as edit all fields, and only from the task's own team | ✓ | ✓ | ✗ | ✗ | ✗ (independent tasks have none) | ✗ |
 | Tick or untick a checklist item (P2-06): the same people as status and progress | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
 | Add, edit, delete or reorder checklist items (P2-06): the same people as edit all fields. Assignees cannot | ✓ | ✓ | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Delete | ✓ (any task) | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
