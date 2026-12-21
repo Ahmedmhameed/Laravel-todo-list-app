@@ -2,7 +2,7 @@
 
 Status labels are defined in [README.md](README.md). "Target" is the behaviour v1 should reach.
 
-**Tally (after P2-17):** Done 13 · Partial 13 · UI mockup only 5 · Missing 2 · Dead code 3 · Removed 1 (37 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
+**Tally (after P2-10):** Done 14 · Partial 13 · UI mockup only 4 · Missing 2 · Dead code 3 · Removed 1 (37 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
 
 ## A. Account and security
 
@@ -49,7 +49,7 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 | F24 | Dashboard | **Done** (G18: the Completed card shows "+N completed vs last week", the change against the previous 7 days, in P2-10) | P2-17: stats, recent tasks and both charts read `TaskService::queryForUser`, top-level tasks only (subtasks count on their parent, G17; trashed tasks are out), so the numbers match `/tasks` and the project and team pages. Percentages use `ProgressService::percent` (G11). One aggregate query for the stats, one grouped query per chart series (a completed task counts on its `completed_at` day, or on `updated_at` when that is missing), 6 queries per load whatever the number of tasks. Recent tasks show formatted dates and human status labels | The "+X%" trend is still only the completion ratio |
 | F25 | Calendar | **UI mockup only** | `Route::view`. `events` table/model exist, unused | Show task due dates and events, create events |
 | F26 | Reports | **UI mockup only** | `Route::view`, fixed numbers | Completion, workload and overdue reports with filters | Group 3: the script error on this page is fixed, content unchanged.
-| F27 | Activity log | **UI mockup only** | Page is static. `ActivityLog` is never written. Table requires `team_id` and `project_id`, so personal tasks cannot be logged | Observers write entries, page reads them |
+| F27 | Activity log | **Done** | P2-10 (G19): `ActivityRecorder` writes the entries from the services (task, project and team lifecycle, status changes, assignments, member and role changes, ownership transfers, invitations, archive and restore) and a `TaskComment` observer writes comments. Personal tasks are logged with no team or project (D2). `GET /dashboard/activity` shows the entries the user may see (`ActivityService`), newest first, 20 per page, filters for team, project and action type, "deleted user" for a gone author | Checklist order, ticks and labels are not recorded by design |
 | F28 | Notifications | **UI mockup only** | Page and navbar dropdown are static. Laravel `notifications` table exists. No Notification classes, jobs or mail beyond Fortify's | Database + mail notifications, unread badge, mark as read |
 | F29 | Global search | **UI mockup only** | `Route::view`, no query handling. Only the task page has its own `q` filter | Search tasks, projects, teams the user can access | Group 3: the script error on this page is fixed, content unchanged.
 | F30 | Archive / restore | **Partial** | P2-16: archive and restore buttons, archived banner and the counted hard-delete dialog on team and project cards and pages, and a real Trash page (`trash.index`) with `tasks.restore`. The old static mockup page `dashboard/archive` (fake data, no logic) is removed, together with its route `dashboard.archive`. The sidebar has a Trash link instead | A list of archived teams and projects is not built: archived items stay in the normal lists with an Archived badge |

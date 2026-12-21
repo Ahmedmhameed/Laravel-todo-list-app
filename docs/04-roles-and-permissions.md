@@ -117,6 +117,8 @@ Team role is the default on every project in the team. A project role **override
 
 **Activity (P2-10, G19):** an entry is visible to its author, and to anyone who can see its team, its project and its task (the visibility scopes). An entry on a personal task, which has no team or project, shows only to the task's creator and assignees. A removed member stops seeing the team's entries. Filters by team and project use the same scopes, so a team the user cannot see answers 404. Nothing on the page can be edited.
 
+**Activity page (P2-10):** `GET /dashboard/activity` with optional `team_id`, `project_id` and `type` (task, comment, project, team, member, invitation). Visibility is `ActivityService::queryForUser`. A team or project the user cannot see answers 404, an unknown type is a validation error. The author's own entries stay visible to them even after they leave a team, because they wrote them.
+
 **Dashboard (P2-17):** every figure reads the visibility scope (`TaskService::queryForUser`), restricted to top-level, live tasks. A user sees the tasks they created, are assigned to, or reach through a project or team, exactly as on `/tasks`. No new permission.
 
 **Progress (G14):** with checklist items a task's progress is the share of completed items, and the manual progress field is ignored. Without items the manual field is used. A checklist is part of its task: it follows the task into the Trash and comes back on restore, and an archived project or team refuses every checklist write (Q27).

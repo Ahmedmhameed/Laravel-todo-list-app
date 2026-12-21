@@ -37,7 +37,7 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 | `task_labels` / `TaskLabel` | task_id, label_id (unique pair) | Pivot, fixed in P1-09 (D1). Used by task tagging (P2-07) |
 | `task_watchers` / `TaskWatcher` | task_id, user_id | Data only. No relation on `Task` or `User` |
 | `events` / `Event` | team_id, project_id, created_by, title, start, end, all_day | Data only. `team_id` and `project_id` are nullable since P1-09 (D3) |
-| `activity_logs` / `ActivityLog` | user_id, team_id, project_id, task_id?, action, properties json | Data only. Never written by app code. `team_id` and `project_id` are nullable since P1-09 (D2) |
+| `activity_logs` / `ActivityLog` | user_id, team_id, project_id, task_id?, action, properties json | Written by `ActivityRecorder` (P2-10): `action` like `task.status_changed`, `properties` a small array (title, name, from, to, member, email). `team_id` and `project_id` are nullable (D2), so personal tasks are logged. `user_id` is set null when the author is deleted (G9). Entries cascade away with a hard-deleted team, project or task; `description` is unused |
 | `invitations` / `Invitation` | team_id, email, role (string cast to `MemberRole`), token (SHA-256 hash, unique), expires_at, accepted_at, invited_by (reassigned to the team owner when that user is deleted, G9) | Written only by an uncalled service method |
 | `user_settings` / `UserSetting` | timezone, language, theme (default `light`), email/push toggles | Used by Settings. Timezone and language are ignored |
 | `saved_filters` / `SavedFilter` | `id`, timestamps only | Dead (skeleton) |
