@@ -46,7 +46,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P2-13 | Calendar from task due dates and events | P1-09 | L | F25 |
 | P2-14 | Global search across tasks, projects, teams | P1-04 | M | F29 |
 | P2-15 | Reports (completion, workload, overdue) | P2-14 optional | L | F26 |
-| P2-16 | Task trash and restore with subtasks (Q20) and the archive/restore screens. The archive rules themselves are P1-15 | P1-12, P1-15 | M | F30 |
+| P2-16 | **Done.** Task trash and restore with subtasks (Q20) and the archive/restore screens. The archive rules themselves are P1-15 | P1-12, P1-15 | M | F30 |
 | P2-17 | Dashboard on the visibility scope with aggregated queries | P1-04 | M | F24 |
 
 ## Phase 3: Polish (about 1 week)
