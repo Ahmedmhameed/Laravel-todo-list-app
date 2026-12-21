@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 461 passed, 1331 assertions (about 20 s on SQLite, about 53 s on PostgreSQL). Counted after P1-16. History: 398 after P1-15, 445 after P1-14, 453 after the G9 fix. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 630 passed, 2300 assertions (about 20 s on SQLite, about 46 s on PostgreSQL). Counted after P1-17. History: 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -25,6 +25,8 @@
 | `HardDeleteTest` | 40 | Foreign key refusal, impact counts, counted confirmation, team and project hard delete (P1-15) |
 | `AccountDeletionForeignKeyTest` | 6 | `tasks.user_id` and `teams.owner_id` refuse a user delete, trashed tasks included (P1-14) |
 | `AccountDeletionTest` | 49 | Q23, G3 and G9: blocked sole owner, team reassignment, assignments, independent tasks with counted confirmation, solo team archive and delete, archived teams, comments and logs kept, events and invitations reassigned, watchers deleted (P1-14) |
+| `PolicyDenialReasonTest` | 41 | Q26: the denial message of every team, project and task rule comes from `DenialReason` (P1-17) |
+| `DisabledControlsTest` | 128 | Q26: `x-ability-button` for every role and ability, the real team, project and task pages, archive reasons, non-members (P1-17) |
 | `EmailChangeReverificationTest` | 8 | Q25: unverify, one notification, `verified` redirect, unchanged email, invalid or taken email, in the settings form and the Fortify action (P1-16) |
 | `TeamOwnershipTest` | 28 | Ownership transfer, owner_id sync, service-level admin rules (P1-13) |
 | `SubtaskAndMoveRulesTest` | 26 | Q19 subtask project rule, Q20 cascade and restore, Q21 move rule, preview and assignment cancellation, assignee sync on update (P1-12) |
@@ -58,7 +60,7 @@ One line per decision. Write each test before the code (Pest, run on SQLite and 
 | Q23, G9 | Deleting an account is blocked for the sole owner of a team that has other members and succeeds after transfer. Created tasks in team projects move to the team owner and survive. Independent tasks are listed in the confirmation and then deleted. Assignments are removed. Comments and activity log entries survive with a null author, events and invitations of a team pass to its owner and pending invitations stay pending, personal events and watchers are deleted (G9). A sole owner with no other members has the team archived and hard deleted, and the deletion is refused when the counts are missing or stale. An archived team does not block the account deletion. Run on SQLite and PostgreSQL (foreign-key cascades differ). **Implemented in P1-14**, both databases green | P1-14 (done) |
 | Q24 | Hard delete is only possible on an archived team or project. It rejects a request without the exact task and subtask counts (missing, wrong, or stale after a task was added) and deletes nothing. The counts include trashed tasks and subtasks and a legacy subtask outside the project, and the confirmation text says so. The database refuses to delete a project or team that still has tasks, and after a delete no task has a NULL project. Owner only for teams, owner and admin for projects (G8). `projects.deletion-impact` and `teams.deletion-impact` return the counts and text | P1-15 |
 | Q25 | Changing the email sets `email_verified_at` to null, sends one verification notification, and the `verified` middleware redirects the user until they verify. Covers `SettingsController::update` and the Fortify profile action. An unchanged email keeps verification. **Implemented in P1-16**, both databases green | P1-16 (done) |
-| Q26 | View tests assert that a forbidden action renders as a disabled control with the reason text (not removed from the markup) for each role, and that a non-member still gets 404 | P1-17 |
+| Q26 | View tests assert that a forbidden action renders as a disabled control with the reason text (not removed from the markup) for each role, and that a non-member still gets 404. The tests read `data-ability`, `data-target` and `data-allowed` from the markup, so they do not depend on styling. **Implemented in P1-17**, both databases green | P1-17 (done) |
 | Q27 | Every write ability (update, archive, invite, member changes, leave, transfer, create project or task, update, progress, assign, delete, comment, watch) returns false for every role on an archived team or project, and for tasks of a project in an archived team. View stays allowed. Owner and admin restore, others cannot. A project in an archived team cannot be restored alone. Restoring re-enables writes. Independent tasks are unaffected | P1-15 |
 | Q28 | Resend replaces the token hash, resets `expires_at` to seven days, and the old token no longer works. An admin can revoke a pending invitation, a member cannot, and an accepted invitation cannot be revoked. Admins cannot resend an admin invitation | P2-04 |
 | Q29 | A team member with no project row, and one whose project role is viewer, can still view every project in the team. No policy or request lets a project role remove that access. Non-members of the team get 404 | extends P1-08 |
