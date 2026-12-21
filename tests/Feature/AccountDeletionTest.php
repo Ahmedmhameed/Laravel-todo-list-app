@@ -338,3 +338,215 @@ describe('independent tasks (Q23)', function () {
             ->and($team->members()->where('users.id', $user->id)->exists())->toBeTrue();
     });
 });
+
+/**
+ * A team only the user belongs to: 2 projects, 2 tasks (one by a former member), a subtask and a trashed task,
+ * so the exact counts are 3 tasks and 1 subtask, 1 of them trashed.
+ *
+ * @return array{team: Team, user: User, tasks: array<int, Task>}
+ */
+function soloTeamOf(User $user, bool $archived = false): array
+{
+    $team = Team::factory()->create(['owner_id' => $user->id, 'archived_at' => $archived ? now() : null]);
+    teamWithMember('owner', $team, $user);
+    $project = Project::factory()->create(['team_id' => $team->id, 'created_by' => $user->id]);
+    $formerMember = User::factory()->create();
+    $mine = projectTask($project, $user);
+    $theirs = projectTask($project, $formerMember);
+    $sub = Task::factory()->create(['project_id' => $project->id, 'parent_task_id' => $mine->id, 'user_id' => $user->id]);
+    $trashed = projectTask($project, $user);
+    $trashed->delete();
+    Project::factory()->create(['team_id' => $team->id, 'created_by' => $user->id]);
+
+    return ['team' => $team, 'user' => $user, 'tasks' => [$mine, $theirs, $sub, $trashed]];
+}
+
+describe('sole owner with no other members (G3)', function () {
+    it('lists the team with its counts', function () {
+        $user = User::factory()->create();
+        ['team' => $team] = soloTeamOf($user);
+
+        $impact = app(UserService::class)->deletionImpact($user);
+
+        expect($impact->soloTeams)->toHaveCount(1)
+            ->and($impact->soloTeams[0]['id'])->toBe($team->id)
+            ->and($impact->soloTeams[0]['impact']->tasks)->toBe(3)
+            ->and($impact->soloTeams[0]['impact']->subtasks)->toBe(1)
+            ->and($impact->soloTeams[0]['impact']->trashed)->toBe(1)
+            ->and($impact->independent->total())->toBe(0)
+            ->and($impact->asConfirmation()['teams'])->toBe([$team->id => ['tasks' => 3, 'subtasks' => 1]])
+            ->and($impact->message())->toContain($team->name)->toContain('3 tasks');
+    });
+
+    it('archives the team and hard deletes it with everything in it, not blocking the user', function () {
+        $user = User::factory()->create();
+        ['team' => $team, 'tasks' => $tasks] = soloTeamOf($user);
+
+        deleteAccountConfirmed($user);
+
+        expect(User::find($user->id))->toBeNull()
+            ->and(Team::find($team->id))->toBeNull()
+            ->and(Project::where('team_id', $team->id)->count())->toBe(0)
+            ->and(Task::withTrashed()->whereKey(collect($tasks)->pluck('id'))->count())->toBe(0)
+            ->and(DB::table('team_members')->where('team_id', $team->id)->count())->toBe(0);
+    });
+
+    it('deletes an already archived team the same way', function () {
+        $user = User::factory()->create();
+        ['team' => $team] = soloTeamOf($user, archived: true);
+
+        deleteAccountConfirmed($user);
+
+        expect(Team::find($team->id))->toBeNull()->and(User::find($user->id))->toBeNull();
+    });
+
+    it('goes through TeamService::delete, so the team really was archived first', function () {
+        $user = User::factory()->create();
+        ['team' => $team] = soloTeamOf($user);
+        $archivedWhenDeleted = null;
+        Team::deleting(function (Team $deleting) use (&$archivedWhenDeleted): void {
+            $archivedWhenDeleted = $deleting->isArchived();
+        });
+
+        deleteAccountConfirmed($user);
+
+        expect($archivedWhenDeleted)->toBeTrue();
+    });
+
+    it('refuses without the team counts and changes nothing, the team stays unarchived', function () {
+        $user = User::factory()->create();
+        ['team' => $team, 'tasks' => $tasks] = soloTeamOf($user);
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, ['independent' => ['tasks' => 0, 'subtasks' => 0]]))
+            ->toThrow(UnconfirmedAccountDeletionException::class, $team->name);
+
+        expect(User::find($user->id))->not->toBeNull()
+            ->and($team->fresh()->isArchived())->toBeFalse()
+            ->and(Task::withTrashed()->whereKey(collect($tasks)->pluck('id'))->count())->toBe(4);
+    });
+
+    it('refuses wrong team counts', function (array $teamCounts) {
+        $user = User::factory()->create();
+        ['team' => $team] = soloTeamOf($user);
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, [
+            'independent' => ['tasks' => 0, 'subtasks' => 0],
+            'teams' => [$team->id => $teamCounts],
+        ]))->toThrow(UnconfirmedAccountDeletionException::class);
+
+        expect(Team::find($team->id))->not->toBeNull()->and($team->fresh()->isArchived())->toBeFalse();
+    })->with([
+        'wrong tasks' => [['tasks' => 2, 'subtasks' => 1]],
+        'wrong subtasks' => [['tasks' => 3, 'subtasks' => 0]],
+        'missing' => [['tasks' => 3]],
+        'not numbers' => [['tasks' => 'x', 'subtasks' => 'y']],
+    ]);
+
+    it('refuses counts for a team that is not being deleted, or that were given for the wrong team', function () {
+        $user = User::factory()->create();
+        ['team' => $team] = soloTeamOf($user);
+        $other = Team::factory()->create();
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, [
+            'independent' => ['tasks' => 0, 'subtasks' => 0],
+            'teams' => [$team->id => ['tasks' => 3, 'subtasks' => 1], $other->id => ['tasks' => 0, 'subtasks' => 0]],
+        ]))->toThrow(UnconfirmedAccountDeletionException::class);
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, [
+            'independent' => ['tasks' => 0, 'subtasks' => 0],
+            'teams' => [$other->id => ['tasks' => 3, 'subtasks' => 1]],
+        ]))->toThrow(UnconfirmedAccountDeletionException::class);
+
+        expect(Team::find($team->id))->not->toBeNull();
+    });
+
+    it('refuses stale counts after a task was added to the team', function () {
+        $user = User::factory()->create();
+        ['team' => $team] = soloTeamOf($user);
+        $confirmation = app(UserService::class)->deletionImpact($user)->asConfirmation();
+        projectTask($team->projects()->first(), $user);
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, $confirmation))->toThrow(UnconfirmedAccountDeletionException::class);
+
+        expect(Team::find($team->id))->not->toBeNull()->and($team->fresh()->isArchived())->toBeFalse();
+    });
+
+    it('refuses stale counts after someone joined the team, which then blocks instead', function () {
+        $user = User::factory()->create();
+        ['team' => $team] = soloTeamOf($user);
+        $confirmation = app(UserService::class)->deletionImpact($user)->asConfirmation();
+        teamWithMember('member', $team);
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, $confirmation))->toThrow(AccountDeletionBlockedException::class);
+
+        expect(Team::find($team->id))->not->toBeNull()->and($team->fresh()->isArchived())->toBeFalse();
+    });
+
+    it('refuses a team that appeared after the confirmation was shown', function () {
+        $user = User::factory()->create();
+        $confirmation = app(UserService::class)->deletionImpact($user)->asConfirmation();
+        ['team' => $team] = soloTeamOf($user);
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, $confirmation))->toThrow(UnconfirmedAccountDeletionException::class);
+
+        expect(Team::find($team->id))->not->toBeNull();
+    });
+
+    it('combines with team reassignment and independent tasks in one deletion', function () {
+        $user = User::factory()->create();
+        ['team' => $solo] = soloTeamOf($user);
+        [, $project, $owner] = teamWithProjectAndMember($user);
+        $teamTask = projectTask($project, $user);
+        $independent = Task::factory()->personal()->create(['user_id' => $user->id]);
+
+        deleteAccountConfirmed($user);
+
+        expect(Team::find($solo->id))->toBeNull()
+            ->and($teamTask->fresh()->user_id)->toBe($owner->id)
+            ->and(Task::find($independent->id))->toBeNull()
+            ->and(User::find($user->id))->toBeNull();
+    });
+});
+
+describe('archived teams (G8, P1-15)', function () {
+    it('refuses the leave path as a write but does not block account deletion', function () {
+        $user = User::factory()->create();
+        [$team, $project, $owner] = teamWithProjectAndMember($user);
+        $task = projectTask($project, $user);
+        $task->assignees()->attach($user->id, ['assigned_by' => $owner->id, 'assigned_at' => now()]);
+        projectWithMember('member', $project, $user);
+        app(TeamService::class)->archive($team);
+
+        expect($user->can('leave', $team->fresh()))->toBeFalse();
+
+        deleteAccountConfirmed($user);
+
+        expect(User::find($user->id))->toBeNull()
+            ->and($team->fresh()->isArchived())->toBeTrue()
+            ->and($team->members()->pluck('users.id')->all())->toBe([$owner->id])
+            ->and(DB::table('task_assignments')->where('task_id', $task->id)->count())->toBe(0)
+            ->and(DB::table('project_members')->where('user_id', $user->id)->count())->toBe(0)
+            ->and($task->fresh()->user_id)->toBe($owner->id);
+    });
+
+    it('lets a co-owner of an archived team go and hands the recorded ownership on', function () {
+        $user = User::factory()->create();
+        [$team] = teamWithMember('owner', Team::factory()->create(['owner_id' => $user->id, 'archived_at' => now()]), $user);
+        [, $coOwner] = teamWithMember('owner', $team);
+
+        deleteAccountConfirmed($user);
+
+        expect($team->fresh()->owner_id)->toBe($coOwner->id)->and($team->fresh()->isArchived())->toBeTrue();
+    });
+
+    it('leaves the team untouched when the deletion is refused', function () {
+        $user = User::factory()->create();
+        [$team, $project] = teamWithProjectAndMember($user);
+        projectTask($project, $user);
+        app(TeamService::class)->archive($team);
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, []))->toThrow(UnconfirmedAccountDeletionException::class);
+
+        expect($team->members()->where('users.id', $user->id)->exists())->toBeTrue();
+    });
+});

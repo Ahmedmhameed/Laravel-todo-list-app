@@ -21,6 +21,12 @@ class UserService
      */
     public function deletionImpact(User $user): AccountDeletionImpact
     {
+        $soloTeams = $this->teamsOf($user)
+            ->filter(fn (Team $team): bool => $this->teams->isSoleOwnerAlone($team, $user))
+            ->map(fn (Team $team): array => ['id' => $team->id, 'name' => $team->name, 'impact' => $this->teams->deletionImpact($team)])
+            ->values()
+            ->all();
+
         return new AccountDeletionImpact(
             independent: $this->tasks->deletionImpactForIndependentTasksOf($user),
             independentTaskTitles: $this->tasks->independentTasksOf($user)
@@ -28,6 +34,7 @@ class UserService
                 ->pluck('title')
                 ->values()
                 ->all(),
+            soloTeams: $soloTeams,
         );
     }
 
@@ -37,6 +44,8 @@ class UserService
      * - blocked while the user is the only owner of a team that has other members,
      * - refused unless the exact counts of deletionImpact() are confirmed,
      * - their independent tasks and those tasks' subtasks are deleted,
+     * - a team they own alone is archived and hard deleted through TeamService::delete,
+     *   with its own counts in the confirmation (G3),
      * - they leave every other team, archived ones included, and the recorded owner of
      *   teams they co-own passes to another owner,
      * - tasks and projects they created inside team projects go to the team owner,
@@ -54,7 +63,7 @@ class UserService
         DB::transaction(function () use ($user, $confirmation): void {
             User::query()->whereKey($user->id)->lockForUpdate()->first();
 
-            $teams = $this->teamsOf($user);
+            $teams = $this->teamsOf($user, lock: true);
 
             $blocking = $teams->filter(fn (Team $team): bool => $this->teams->isSoleOwnerWithOtherMembers($team, $user));
 
@@ -70,7 +79,14 @@ class UserService
 
             $this->tasks->purgeIndependentTasksOf($user);
 
-            foreach ($teams as $team) {
+            $soloTeams = $teams->filter(fn (Team $team): bool => $this->teams->isSoleOwnerAlone($team, $user));
+
+            foreach ($soloTeams as $team) {
+                $this->teams->archive($team);
+                $this->teams->delete($team, $impact->confirmationForTeam($team->id));
+            }
+
+            foreach ($teams->diff($soloTeams) as $team) {
                 $this->teams->detachForAccountDeletion($team, $user);
             }
 
@@ -86,13 +102,13 @@ class UserService
     /**
      * @return Collection<int, Team>
      */
-    private function teamsOf(User $user): Collection
+    private function teamsOf(User $user, bool $lock = false): Collection
     {
         return Team::query()
             ->where('owner_id', $user->id)
             ->orWhereHas('memberships', fn ($query) => $query->where('user_id', $user->id))
             ->orderBy('id')
-            ->lockForUpdate()
+            ->when($lock, fn ($query) => $query->lockForUpdate())
             ->get();
     }
 
