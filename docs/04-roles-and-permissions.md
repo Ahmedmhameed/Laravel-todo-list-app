@@ -83,6 +83,8 @@ Team role is the default on every project in the team. A project role **override
 | Edit all fields | ✓ | ✓ | ✗ | ✗ | ✓ (independent tasks; on project tasks the role decides) | ✗ |
 | Change status / progress only | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
 | Assign / unassign | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ |
+| Tick or untick a checklist item (P2-06): the same people as status and progress | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
+| Add, edit, delete or reorder checklist items (P2-06): the same people as edit all fields. Assignees cannot | ✓ | ✓ | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Delete | ✓ (any task) | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Comment, reply (G13: viewers included; a reply goes under a top-level comment only) | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Edit your own comment (G13) | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
@@ -97,6 +99,8 @@ Team role is the default on every project in the team. A project role **override
 | Any change while the project is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 
 **Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees change status and progress only, comment and watch (Q1); on an independent task the creator and assignees are the only people who can comment, and the creator may delete any comment there (G13). Subtasks of an independent task are independent (Q19). A task moved to no project keeps the assignees who share a team with the actor and loses the others, with the Q21 warning (G6).
+
+**Progress (G14):** with checklist items a task's progress is the share of completed items, and the manual progress field is ignored. Without items the manual field is used. A checklist is part of its task: it follows the task into the Trash and comes back on restore, and an archived project or team refuses every checklist write (Q27).
 
 ## Rules every policy must keep
 

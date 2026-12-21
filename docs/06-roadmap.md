@@ -36,7 +36,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P2-03 | **Done.** Member management routes: role change, remove, leave and ownership transfer on the team page (Q5, Q18, Q22, Q29). **Add moved to P2-04**: people join through invitations (Q6), so there is no direct add route | P1-03, P1-11, P1-13 | M | F20 |
 | P2-04 | **Done.** Invitations (also the only way to add a member, moved here from P2-03): send mail, accept page, expiry, resend (new token, reset expiry), admin revoke (Q28) | P2-03, P1-09 | L | F21 |
 | P2-05 | **Done.** Task comments (post, edit, delete, reply) | P1-03 | M | F14 |
-| P2-06 | Checklists with progress roll-up | P1-03 | M | F15 |
+| P2-06 | Checklists with progress roll-up (G14: items replace the manual progress field while they exist; project progress stays G11) | P1-03 | M | F15 |
 | P2-07 | Labels CRUD and task tagging | P1-09 | M | F16 |
 | P2-08 | Quick status change and board drag-and-drop | P1-04 | M | F09 |
 | P2-09 | Subtask UI | P1-05 | M | F11 |
