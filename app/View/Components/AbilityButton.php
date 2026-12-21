@@ -20,6 +20,8 @@ use Illuminate\View\Component;
  *
  * `$model` is the record the ability applies to, a class name for abilities without a
  * record (`create`), or a list of records meaning "allowed if it is allowed for any of them".
+ * `$reasonHref` (an element id such as `#archive-team-5`) turns the reason into a link that
+ * moves focus to the control that removes the reason.
  */
 class AbilityButton extends Component
 {
@@ -44,6 +46,7 @@ class AbilityButton extends Component
         public string $type = 'button',
         public string $wrapperClass = '',
         public bool $iconOnly = false,
+        public ?string $reasonHref = null,
     ) {
         $this->response = $this->decide();
         $this->reasonId = 'ability-reason-'.Str::lower(Str::random(10));

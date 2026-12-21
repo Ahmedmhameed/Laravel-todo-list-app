@@ -370,6 +370,5 @@
     <x-dialog.team.create />
     <x-dialog.team.edit />
     <x-dialog.team.invite />
-    <x-dialog.team.delete />
     <x-dialog.team.remove-member />
 @endsection

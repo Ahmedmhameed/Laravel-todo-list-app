@@ -24,6 +24,13 @@ description. Click handlers (@click, x-on) are not rendered on a disabled contro
         @endif
     </x-ui.button>
     @unless ($allowed)
-        <span id="{{ $reasonId }}" class="max-w-[16rem] text-[11px] leading-snug text-on-surface-variant">{{ $reason }}</span>
+        <span id="{{ $reasonId }}" class="max-w-[16rem] text-[11px] leading-snug text-on-surface-variant">
+            @if ($reasonHref)
+                <a href="{{ $reasonHref }}" class="underline underline-offset-2 hover:text-on-surface"
+                    onclick="document.querySelector('{{ $reasonHref }}')?.focus()">{{ $reason }}</a>
+            @else
+                {{ $reason }}
+            @endif
+        </span>
     @endunless
 </span>

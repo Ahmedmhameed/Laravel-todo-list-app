@@ -101,7 +101,7 @@ class TeamController extends Controller
      * Hard delete of an archived team. The request must carry the exact counts of tasks and
      * subtasks, trashed ones included (see deletionImpact). Wrong or missing counts change nothing.
      */
-    public function destroy(Request $request, Team $team): RedirectResponse
+    public function destroy(Request $request, Team $team): RedirectResponse|JsonResponse
     {
         $this->authorize('delete', $team);
 
@@ -119,8 +119,11 @@ class TeamController extends Controller
             throw ValidationException::withMessages(['confirm_tasks' => $exception->getMessage()]);
         }
 
-        return redirect()->route('teams.index')
-            ->with('status', 'Team deleted.');
+        $request->session()->flash('status', 'Team deleted.');
+
+        return $request->expectsJson()
+            ? response()->json(['redirect' => route('teams.index')])
+            : redirect()->route('teams.index');
     }
 
     /**

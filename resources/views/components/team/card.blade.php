@@ -82,10 +82,7 @@
                         data-id="{{ $team->id }}" data-name="{{ $team->name }}"
                         data-slug="{{ $team->slug }}" data-description="{{ $team->description }}"
                         data-avatar="{{ $team->avatar }}" data-color="{{ $team->color }}">Edit Team</x-ability-button>
-                    <x-ability-button ability="delete" :model="$team" icon="delete" variant="danger-ghost"
-                        wrapperClass="w-full items-stretch" class="w-full !justify-start"
-                        @click="$parent.openDelete($el); menu = false"
-                        data-id="{{ $team->id }}" data-name="{{ $team->name }}">Delete Team</x-ability-button>
+                    <x-lifecycle.delete :model="$team" wrapperClass="w-full items-stretch" class="w-full !justify-start" />
                 </div>
             </div>
         </div>

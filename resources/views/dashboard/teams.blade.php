@@ -54,7 +54,7 @@
 
         <x-dialog.team.create />
         <x-dialog.team.edit />
-        <x-dialog.team.delete />
+        <x-dialog.counted-delete kind="team" />
     </div>
 @endsection
 
@@ -64,7 +64,6 @@
             return {
                 createOpen: false,
                 editOpen: false,
-                deleteOpen: false,
                 editTeam: {
                     id: null,
                     name: '',
@@ -72,10 +71,6 @@
                     description: '',
                     avatar: '',
                     color: 'primary',
-                },
-                deleteTeam: {
-                    id: null,
-                    name: '',
                 },
                 openEdit(button) {
                     const data = button.dataset;
@@ -88,14 +83,6 @@
                         color: data.color ?? 'primary',
                     };
                     this.editOpen = true;
-                },
-                openDelete(button) {
-                    const data = button.dataset;
-                    this.deleteTeam = {
-                        id: data.id,
-                        name: data.name ?? '',
-                    };
-                    this.deleteOpen = true;
                 },
             };
         }

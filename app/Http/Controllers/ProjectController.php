@@ -125,7 +125,7 @@ class ProjectController extends Controller
      * Hard delete of an archived project. The request must carry the exact counts of tasks and
      * subtasks, trashed ones included (see deletionImpact). Wrong or missing counts change nothing.
      */
-    public function destroy(Request $request, Project $project): RedirectResponse
+    public function destroy(Request $request, Project $project): RedirectResponse|JsonResponse
     {
         $this->authorize('delete', $project);
 
@@ -143,8 +143,11 @@ class ProjectController extends Controller
             throw ValidationException::withMessages(['confirm_tasks' => $exception->getMessage()]);
         }
 
-        return redirect()->route('projects.index')
-            ->with('status', 'Project deleted.');
+        $request->session()->flash('status', 'Project deleted.');
+
+        return $request->expectsJson()
+            ? response()->json(['redirect' => route('projects.index')])
+            : redirect()->route('projects.index');
     }
 
     /**

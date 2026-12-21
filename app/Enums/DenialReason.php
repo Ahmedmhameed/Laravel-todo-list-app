@@ -35,7 +35,7 @@ enum DenialReason: string
             self::TeamArchived => 'This team is archived and read-only. Restore it to make changes.',
             self::ProjectArchived => 'This project is archived and read-only. Restore it to make changes.',
             self::ProjectTeamArchived => 'The team of this project is archived, so the project is read-only. Restore the team first.',
-            self::ArchiveFirst => 'Archive it first. Only an archived item can be permanently deleted.',
+            self::ArchiveFirst => 'Archive it first. Use the Archive button, then it can be permanently deleted.',
             self::NotArchived => 'It is not archived.',
             self::NoTeam => 'You need to belong to a team first.',
         };

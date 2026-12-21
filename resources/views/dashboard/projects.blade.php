@@ -91,8 +91,7 @@
                                     <x-lifecycle.actions :model="$project" variant="ghost" />
                                     <x-ability-button ability="update" :model="$project" icon="edit" iconOnly
                                         @click="openEdit($el)">Edit project</x-ability-button>
-                                    <x-ability-button ability="delete" :model="$project" icon="delete" variant="danger-ghost" iconOnly
-                                        @click="openDelete($el)">Delete project</x-ability-button>
+                                    <x-lifecycle.delete :model="$project" iconOnly />
                                 </div>
                             </div>
                             <h3
@@ -158,7 +157,7 @@
 
         <x-dialog.project.create :teams="$teams ?? []" />
         <x-dialog.project.edit :teams="$teams ?? []" />
-        <x-dialog.project.delete />
+        <x-dialog.counted-delete kind="project" />
     </div>
 @endsection
 
@@ -168,17 +167,12 @@
             return {
                 createOpen: false,
                 editOpen: false,
-                deleteOpen: false,
                 editProject: {
                     id: null,
                     name: '',
                     description: '',
                     deadline: '',
                     color: 'primary',
-                },
-                deleteProject: {
-                    id: null,
-                    name: '',
                 },
                 openEdit(button) {
                     const el = button.closest('[data-project-id]');
@@ -192,15 +186,6 @@
                         color: el.dataset.projectColor,
                     };
                     this.editOpen = true;
-                },
-                openDelete(button) {
-                    const el = button.closest('[data-project-id]');
-                    if (!el) return;
-                    this.deleteProject = {
-                        id: el.dataset.projectId,
-                        name: el.dataset.projectName,
-                    };
-                    this.deleteOpen = true;
                 },
             };
         }
