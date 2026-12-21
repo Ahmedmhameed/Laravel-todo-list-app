@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationController;
@@ -36,7 +37,7 @@ Route::group([
     Route::view('/reports', 'dashboard.reports')->name('reports');
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
-    Route::view('/activity', 'dashboard.activity')->name('activity');
+    Route::get('/activity', [ActivityController::class, 'index'])->name('activity');
     Route::view('/search', 'dashboard.search')->name('search');
     Route::view('/notifications', 'dashboard.notifications')->name('notifications');
 });

@@ -78,7 +78,9 @@ class TeamService
 
         $team = Team::create($data);
 
-        $this->addMember($team, $user, 'owner');
+        $recorder = app(ActivityRecorder::class);
+        $recorder->muted(fn () => $this->addMember($team, $user, 'owner'));
+        $recorder->team('team.created', $team, [], $user);
         $team->seedDefaultCategories();
 
         return $team;
@@ -97,6 +99,12 @@ class TeamService
 
         $team->update($data);
 
+        $fields = collect(array_keys($team->getChanges()))->diff(['slug', 'updated_at'])->values()->all();
+
+        if ($fields !== []) {
+            app(ActivityRecorder::class)->team('team.updated', $team, ['fields' => $fields]);
+        }
+
         return $team->fresh();
     }
 
@@ -113,6 +121,7 @@ class TeamService
 
         if (! $team->isArchived()) {
             $team->forceFill(['archived_at' => now()])->save();
+            app(ActivityRecorder::class)->team('team.archived', $team, [], $actor);
         }
     }
 
@@ -125,7 +134,12 @@ class TeamService
     {
         $this->authorizeActor($actor, 'restore', [$team]);
 
+        $wasArchived = $team->isArchived();
         $team->forceFill(['archived_at' => null])->save();
+
+        if ($wasArchived) {
+            app(ActivityRecorder::class)->team('team.restored', $team, [], $actor);
+        }
     }
 
     /**
@@ -170,6 +184,9 @@ class TeamService
 
             $team->delete();
         });
+
+        // Everything of the team went with it, including its entries; this one is the actor's own (G19).
+        app(ActivityRecorder::class)->team('team.deleted', $team, [], $actor, gone: true);
     }
 
     /**
@@ -196,6 +213,7 @@ class TeamService
         ]);
 
         $team->forgetRoleCache();
+        app(ActivityRecorder::class)->team('member.added', $team, ['member' => $user->name, 'role' => $role], $addedBy);
     }
 
     /**
@@ -210,6 +228,7 @@ class TeamService
         $this->authorizeActor($removedBy, 'removeMember', [$team, $user]);
 
         $this->detachMember($team, $user, TaskAssignmentsCancelled::REASON_REMOVED);
+        app(ActivityRecorder::class)->team('member.removed', $team, ['member' => $user->name], $removedBy);
     }
 
     /**
@@ -218,6 +237,7 @@ class TeamService
     public function leave(Team $team, User $user): void
     {
         $this->detachMember($team, $user, TaskAssignmentsCancelled::REASON_LEFT);
+        app(ActivityRecorder::class)->team('member.left', $team, ['member' => $user->name], $user);
     }
 
     /**
@@ -351,10 +371,14 @@ class TeamService
     {
         $this->authorizeActor($changedBy, 'changeRole', [$team, $user, $role]);
 
-        DB::transaction(function () use ($team, $user, $role): void {
+        $recorded = false;
+
+        DB::transaction(function () use ($team, $user, $role, &$recorded): void {
             if (! $team->members()->where('users.id', $user->id)->exists()) {
                 return;
             }
+
+            $recorded = true;
 
             if ($role !== MemberRole::Owner->value) {
                 $this->assertNotLastOwner($team, $user);
@@ -365,6 +389,10 @@ class TeamService
         });
 
         $team->forgetRoleCache();
+
+        if ($recorded) {
+            app(ActivityRecorder::class)->team('member.role_changed', $team, ['member' => $user->name, 'role' => $role], $changedBy);
+        }
     }
 
     /**
@@ -376,7 +404,7 @@ class TeamService
      */
     public function transferOwnership(Team $team, User $newOwner, ?User $from = null): void
     {
-        DB::transaction(function () use ($team, $newOwner, $from): void {
+        DB::transaction(function () use ($team, $newOwner, &$from): void {
             Team::query()->whereKey($team->id)->lockForUpdate()->first();
 
             $from ??= User::query()->findOrFail($team->owner_id);
@@ -405,6 +433,7 @@ class TeamService
         });
 
         $team->forgetRoleCache();
+        app(ActivityRecorder::class)->team('ownership.transferred', $team, ['from' => $from?->name, 'to' => $newOwner->name], $from);
     }
 
     /**
@@ -505,6 +534,7 @@ class TeamService
         ]);
 
         $invitation->plainToken = $plainToken;
+        app(ActivityRecorder::class)->team('invitation.sent', $team, ['email' => $email, 'role' => $role], $invitedBy);
 
         return $invitation;
     }
@@ -528,6 +558,7 @@ class TeamService
             'expires_at' => now()->addDays(7),
         ])->save();
         $invitation->plainToken = $plainToken;
+        app(ActivityRecorder::class)->team('invitation.resent', $invitation->team, ['email' => $invitation->email], $by);
 
         return $invitation;
     }
@@ -542,6 +573,7 @@ class TeamService
         $this->assertOpen($invitation, 'revoked');
 
         $invitation->forceFill(['revoked_at' => now()])->save();
+        app(ActivityRecorder::class)->team('invitation.revoked', $invitation->team, ['email' => $invitation->email], $by);
     }
 
     private function assertOpen(Invitation $invitation, string $action): void
@@ -569,13 +601,16 @@ class TeamService
             $team = $invitation->team;
             $current = $team->roleFor($user);
 
-            if ($current === null) {
-                $this->addMember($team, $user, $invitation->role->value);
-            } elseif ($invitation->role->atLeast($current) && $invitation->role !== $current) {
-                $this->updateMemberRole($team, $user, $invitation->role->value);
-            }
+            app(ActivityRecorder::class)->muted(function () use ($current, $team, $user, $invitation): void {
+                if ($current === null) {
+                    $this->addMember($team, $user, $invitation->role->value);
+                } elseif ($invitation->role->atLeast($current) && $invitation->role !== $current) {
+                    $this->updateMemberRole($team, $user, $invitation->role->value);
+                }
+            });
 
             $invitation->forceFill(['accepted_at' => now()])->save();
+            app(ActivityRecorder::class)->team('invitation.accepted', $team, ['email' => $invitation->email, 'role' => $invitation->role->value], $user);
             $team->forgetRoleCache();
 
             return $team;
@@ -590,6 +625,7 @@ class TeamService
         $this->assertUsableBy($invitation, $user);
 
         $invitation->forceFill(['declined_at' => now()])->save();
+        app(ActivityRecorder::class)->team('invitation.declined', $invitation->team, ['email' => $invitation->email], $user);
     }
 
     /**

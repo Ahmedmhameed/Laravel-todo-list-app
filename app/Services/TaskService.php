@@ -123,7 +123,10 @@ class TaskService
             $data['completed_at'] = now();
         }
 
-        return Task::create($data);
+        $task = Task::create($data);
+        app(ActivityRecorder::class)->task('task.created', $task, [], $user);
+
+        return $task;
     }
 
     /**
@@ -144,14 +147,42 @@ class TaskService
             $data['completed_at'] = null;
         }
 
+        $statusBefore = $task->status->value;
         $task->update($data);
+        $this->recordEdit($task, $statusBefore);
 
         return $task->fresh();
+    }
+
+    /**
+     * G19: a status change and a field edit are two actions, each recorded once, and nothing is
+     * recorded when nothing changed. Completion time and progress follow the status and are not
+     * separate edits.
+     */
+    private function recordEdit(Task $task, string $statusBefore): void
+    {
+        $changes = $task->getChanges();
+        $recorder = app(ActivityRecorder::class);
+
+        $fields = collect(array_keys($changes))
+            ->reject(fn (string $field): bool => in_array($field, ['status', 'completed_at', 'updated_at'], true))
+            ->map(fn (string $field): string => str_replace(['_id', '_percentage', '_at'], '', $field))
+            ->values()
+            ->all();
+
+        if ($fields !== []) {
+            $recorder->task('task.updated', $task, ['fields' => $fields]);
+        }
+
+        if (array_key_exists('status', $changes)) {
+            $recorder->task('task.status_changed', $task, ['from' => $statusBefore, 'to' => $task->status->value]);
+        }
     }
 
     public function delete(Task $task): void
     {
         $task->delete();
+        app(ActivityRecorder::class)->task('task.deleted', $task);
     }
 
     /**
@@ -204,6 +235,7 @@ class TaskService
 
         if ($task->trashed()) {
             $task->restore();
+            app(ActivityRecorder::class)->task('task.restored', $task);
         }
 
         return $task;
@@ -410,6 +442,7 @@ class TaskService
                 ->whereNotIn('label_id', Label::query()->where('team_id', $target?->team_id)->select('id'))->delete();
 
             $task->setAttribute('project_id', $target?->id)->syncOriginalAttribute('project_id');
+            app(ActivityRecorder::class)->task('task.updated', $task, ['fields' => ['project']], $actor);
 
             return $lost;
         });
@@ -437,7 +470,13 @@ class TaskService
         $wanted = collect($userIds)->map(fn ($id): int => (int) $id)->unique();
         $current = $task->assignees()->pluck('users.id')->map(fn ($id): int => (int) $id);
 
-        $task->assignees()->detach($current->diff($wanted)->all());
+        $removed = $current->diff($wanted)->all();
+        $names = User::query()->whereIn('id', $removed)->pluck('name', 'id');
+        $task->assignees()->detach($removed);
+
+        foreach ($removed as $userId) {
+            app(ActivityRecorder::class)->task('task.unassigned', $task, ['assignee' => $names[$userId] ?? ''], $assignedBy);
+        }
 
         User::query()->whereIn('id', $wanted->diff($current)->all())->get()
             ->each(fn (User $user) => $this->assignUser($task, $user, $assignedBy));
@@ -466,10 +505,14 @@ class TaskService
             'assigned_by' => $assignedBy?->id ?? $user->id,
             'assigned_at' => now(),
         ]);
+
+        app(ActivityRecorder::class)->task('task.assigned', $task, ['assignee' => $user->name], $assignedBy);
     }
 
     public function unassignUser(Task $task, User $user): void
     {
-        $task->assignees()->detach($user->id);
+        if ($task->assignees()->detach($user->id) > 0) {
+            app(ActivityRecorder::class)->task('task.unassigned', $task, ['assignee' => $user->name]);
+        }
     }
 }

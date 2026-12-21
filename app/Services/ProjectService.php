@@ -117,6 +117,7 @@ class ProjectService
         $project = Project::create($data);
 
         $this->addMember($project, $user, 'owner');
+        app(ActivityRecorder::class)->project('project.created', $project, [], $user);
 
         return $project;
     }
@@ -131,6 +132,12 @@ class ProjectService
         }
 
         $project->update($data);
+
+        $fields = collect(array_keys($project->getChanges()))->diff(['slug', 'updated_at'])->values()->all();
+
+        if ($fields !== []) {
+            app(ActivityRecorder::class)->project('project.updated', $project, ['fields' => $fields]);
+        }
 
         return $project->fresh();
     }
@@ -147,6 +154,7 @@ class ProjectService
 
         if (! $project->isArchivedItself()) {
             $project->forceFill(['archived_at' => now()])->save();
+            app(ActivityRecorder::class)->project('project.archived', $project, [], $actor);
         }
     }
 
@@ -160,7 +168,12 @@ class ProjectService
     {
         $this->authorizeActor($actor, 'restore', $project);
 
+        $wasArchived = $project->isArchivedItself();
         $project->forceFill(['archived_at' => null])->save();
+
+        if ($wasArchived) {
+            app(ActivityRecorder::class)->project('project.restored', $project, [], $actor);
+        }
     }
 
     /**
@@ -214,6 +227,9 @@ class ProjectService
 
             $project->delete();
         });
+
+        // The project's own entries went with it; this one stays in the team (G19).
+        app(ActivityRecorder::class)->project('project.deleted', $project, [], $actor, gone: true);
     }
 
     /**
@@ -255,6 +271,7 @@ class ProjectService
 
         $this->addMember($project, $target, $role);
         $project->refresh();
+        app(ActivityRecorder::class)->project('member.role_changed', $project, ['member' => $target->name, 'role' => $role], $actor);
     }
 
     /**
@@ -274,6 +291,11 @@ class ProjectService
         }
 
         $this->removeMember($project, $target);
+        app(ActivityRecorder::class)->project('member.role_changed', $project, [
+            'member' => $target->name,
+            'role' => $project->team?->roleFor($target)?->value,
+            'override_removed' => true,
+        ], $actor);
     }
 
     private function assertTeamMember(Project $project, User $user): void

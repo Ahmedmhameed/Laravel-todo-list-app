@@ -25,17 +25,11 @@ class ActivityLogFactory extends Factory
 
             'task_id' => Task::factory(),
 
-            'action' => fake()->randomElement([
-                'created',
-                'updated',
-                'deleted',
-                'assigned',
-                'completed',
-            ]),
+            'action' => 'task.updated',
 
-            'description' => fake()->sentence(),
+            'description' => null,
 
-            'properties' => [],
+            'properties' => ['title' => fake()->sentence(3), 'fields' => ['title']],
         ];
     }
 }
