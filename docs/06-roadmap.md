@@ -24,7 +24,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P1-13 | **Done.** Owner-only admin management and ownership transfer: admin handling in `TeamPolicy`, transfer makes the old owner an admin and leaves other owners as they are (Q22, G7) | P1-03 | M | F20, F31 |
 | P1-14 | **Done.** Account deletion rules in `UserService::deleteAccount`: block sole owners with other members, reassign team-project tasks (and the projects the user created) to the team owner, list and delete independent tasks with a counted confirmation, remove assignments, archive and hard delete a team the user owns alone (G3), archived teams do not block. `tasks.user_id` and `teams.owner_id` are now `RESTRICT` (Q23, G3) | P1-11, P1-13, P1-15 | L | F07 |
 | P1-15 | **Done.** Archive-first delete for teams and projects with counted confirmation (tasks and subtasks), read-only archive guard in the policies, `teams.archived_at`, and `tasks.project_id` no longer set to NULL on delete (Q24, Q27) | P1-03, P1-12 | L | F18, F19, F30 |
-| P1-16 | Email change re-verification in both `SettingsController` and the Fortify profile action (Q25) | P1-07 | S | F03, F07 |
+| P1-16 | **Done.** Email change re-verification in both `SettingsController` and the Fortify profile action (Q25) | P1-07 | S | F03, F07 |
 | P1-17 | Disabled controls with reasons in the UI, driven by the policies. Non-members still 404 (Q26) | P1-03, P1-13, P1-15 | M | F09, F22, F23 |
 
 ## Phase 2: Replace mockups with real features (about 3 to 4 weeks)

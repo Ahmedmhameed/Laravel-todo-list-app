@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\UserSetting;
+use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -37,17 +38,18 @@ class SettingsController extends Controller
             'push_notifications' => ['nullable', 'boolean'],
         ]);
 
-        $user->forceFill([
-            'name' => trim($validated['first_name'].' '.($validated['last_name'] ?? '')),
-            'email' => $validated['email'],
-        ])->save();
+        app(UserService::class)->updateProfile(
+            $user,
+            trim($validated['first_name'].' '.($validated['last_name'] ?? '')),
+            $validated['email'],
+        );
 
         $settings = $user->settings ?? new UserSetting(['user_id' => $user->id]);
-        $settings->fill([
-            'theme' => $validated['theme'] ?? $settings->theme,
-            'email_notifications' => $validated['email_notifications'] ?? $settings->email_notifications,
-            'push_notifications' => $validated['push_notifications'] ?? $settings->push_notifications,
-        ])->save();
+        $settings->fill(array_filter([
+            'theme' => $validated['theme'] ?? null,
+            'email_notifications' => $validated['email_notifications'] ?? null,
+            'push_notifications' => $validated['push_notifications'] ?? null,
+        ], fn (mixed $value): bool => $value !== null))->save();
 
         return back()->with('status', 'settings-updated');
     }

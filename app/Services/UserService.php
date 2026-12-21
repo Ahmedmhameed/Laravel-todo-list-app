@@ -17,6 +17,29 @@ class UserService
     ) {}
 
     /**
+     * Save the user's name and email (Q25). A different email resets the verification and
+     * sends exactly one verification notification, so the `verified` middleware keeps the
+     * user out until they confirm the new address. The same email keeps the verification.
+     * Used by the settings form and the Fortify profile action.
+     */
+    public function updateProfile(User $user, string $name, string $email): void
+    {
+        $emailChanged = $email !== $user->email;
+
+        $user->forceFill(['name' => $name, 'email' => $email]);
+
+        if ($emailChanged) {
+            $user->forceFill(['email_verified_at' => null]);
+        }
+
+        $user->save();
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+        }
+    }
+
+    /**
      * What deleting the account removes, to show in the confirmation.
      */
     public function deletionImpact(User $user): AccountDeletionImpact
