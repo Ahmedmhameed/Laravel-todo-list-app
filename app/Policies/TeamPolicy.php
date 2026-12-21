@@ -52,19 +52,21 @@ class TeamPolicy
     }
 
     /**
-     * Hard delete is archive-first and owner-only (Q24, P1-15).
+     * Hard delete is owner-only and archive-first (Q24, P1-15). Anyone else is told it is the owner's, only the owner is told to archive first.
      */
     public function delete(User $user, Team $team): Response
     {
-        if (! $team->isArchived()) {
-            return DenialReason::ArchiveFirst->deny();
+        $role = $team->roleFor($user);
+
+        if ($role === null) {
+            return DenialReason::NotAMember->deny();
         }
 
-        return match ($team->roleFor($user)) {
-            MemberRole::Owner => Response::allow(),
-            null => DenialReason::NotAMember->deny(),
-            default => DenialReason::OwnerOnly->deny(),
-        };
+        if ($role !== MemberRole::Owner) {
+            return DenialReason::OwnerOnlyDeletes->deny();
+        }
+
+        return $team->isArchived() ? Response::allow() : DenialReason::ArchiveFirst->deny();
     }
 
     /**

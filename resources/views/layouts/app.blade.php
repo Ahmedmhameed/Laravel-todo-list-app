@@ -7,8 +7,13 @@
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>@yield('title', 'Apex Task')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- display=block keeps icon names invisible until the icon font has loaded (walkthrough 20) --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" />
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
         rel="stylesheet" />
     <style>
         body {
@@ -19,6 +24,16 @@
 
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .gradient-button {
+            background: linear-gradient(135deg, #c0c1ff 0%, #8083ff 100%);
+            transition: filter 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .gradient-button:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 0 20px rgba(192, 193, 255, 0.3);
         }
 
         .glass-card {

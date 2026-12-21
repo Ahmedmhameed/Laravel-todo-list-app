@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Apex Task | Dashboard')
+@section('title', 'Dashboard | Apex Task')
 
 @php $active = 'dashboard'; @endphp
 

@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Activity Timeline - Apex Task')
+@section('title', 'Activity | Apex Task')
 
 @php $active = NULL; @endphp
 

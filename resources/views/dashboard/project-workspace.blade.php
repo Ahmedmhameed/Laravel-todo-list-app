@@ -38,9 +38,10 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-sm">
                                 <h1 class="font-headline-lg text-headline-lg font-extrabold text-on-surface">{{ $project->name }}</h1>
-                                <x-ui.badge color="secondary">{{ str_replace('_', ' ', $project->status) }}</x-ui.badge>
                                 @if ($project->isArchivedItself())
-                                    <x-ui.badge color="surface"><span data-archived-badge>Archived</span></x-ui.badge>
+                                    <x-ui.badge color="surface"><span data-project-status-badge data-archived-badge>Archived</span></x-ui.badge>
+                                @else
+                                    <x-ui.badge color="secondary"><span data-project-status-badge>{{ str_replace('_', ' ', $project->status) }}</span></x-ui.badge>
                                 @endif
                             </div>
                             @if ($project->description)

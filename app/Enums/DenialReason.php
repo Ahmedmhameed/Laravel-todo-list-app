@@ -14,6 +14,7 @@ enum DenialReason: string
     case NeedsManager = 'needs-manager';
     case ViewerReadOnly = 'viewer-read-only';
     case OwnerOnly = 'owner-only';
+    case OwnerOnlyDeletes = 'owner-only-deletes';
     case CreatorOnly = 'creator-only';
     case MemberOwnTasksOnly = 'member-own-tasks-only';
     case TeamArchived = 'team-archived';
@@ -41,6 +42,7 @@ enum DenialReason: string
             self::NeedsManager => 'Only owners and admins can do this.',
             self::ViewerReadOnly => 'Viewers have read-only access. Ask an owner or admin for the Member role.',
             self::OwnerOnly => 'Only the team owner can do this.',
+            self::OwnerOnlyDeletes => 'Only the owner can delete.',
             self::CreatorOnly => 'Only the person who created this task can do this.',
             self::MemberOwnTasksOnly => 'Members can only delete or restore tasks they created.',
             self::TeamArchived => 'This team is archived and read-only. Restore it to make changes.',

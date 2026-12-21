@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Apex Task')
+@section('title', 'Search | Apex Task')
 
 @php $active = NULL; @endphp
 

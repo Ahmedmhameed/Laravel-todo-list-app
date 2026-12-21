@@ -52,11 +52,21 @@ class ProjectPolicy
     }
 
     /**
-     * Hard delete is archive-first (Q24, P1-15): owners and admins, and only for a
+     * Hard delete is archive-first (Q24, P1-15): only owners and admins are told to archive, and only for a
      * project that was archived and whose team is not archived.
      */
     public function delete(User $user, Project $project): Response
     {
+        $role = $project->roleFor($user);
+
+        if ($role === null) {
+            return DenialReason::NotAMember->deny();
+        }
+
+        if (! $role->canManage()) {
+            return DenialReason::NeedsManager->deny();
+        }
+
         if (! $project->isArchivedItself()) {
             return DenialReason::ArchiveFirst->deny();
         }

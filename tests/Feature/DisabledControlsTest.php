@@ -96,7 +96,7 @@ describe('teams page', function () {
 
         $edit = controlFor($html, 'update', "team:{$team->id}");
         $manager ? expectEnabled($edit) : expectDisabledWith($edit, DenialReason::NeedsManager);
-        expectDisabledWith(controlFor($html, 'delete', "team:{$team->id}"), DenialReason::ArchiveFirst);
+        expectDisabledWith(controlFor($html, 'delete', "team:{$team->id}"), $role === 'owner' ? DenialReason::ArchiveFirst : DenialReason::OwnerOnlyDeletes);
     })->with('roles');
 
     it('shows the archive reason on the write control of an archived team, and hard delete to the owner only', function (string $role) {
@@ -106,7 +106,7 @@ describe('teams page', function () {
 
         expectDisabledWith(controlFor($html, 'update', "team:{$team->id}"), DenialReason::TeamArchived);
         $delete = controlFor($html, 'delete', "team:{$team->id}");
-        $role === 'owner' ? expectEnabled($delete) : expectDisabledWith($delete, DenialReason::OwnerOnly);
+        $role === 'owner' ? expectEnabled($delete) : expectDisabledWith($delete, DenialReason::OwnerOnlyDeletes);
     })->with('roles');
 });
 
@@ -119,7 +119,7 @@ describe('projects page', function () {
 
         $edit = controlFor($html, 'update', "project:{$project->id}");
         $manager ? expectEnabled($edit) : expectDisabledWith($edit, DenialReason::NeedsManager);
-        expectDisabledWith(controlFor($html, 'delete', "project:{$project->id}"), DenialReason::ArchiveFirst);
+        expectDisabledWith(controlFor($html, 'delete', "project:{$project->id}"), $manager ? DenialReason::ArchiveFirst : DenialReason::NeedsManager);
     })->with('roles');
 
     it('shows the archive reason on every write control of an archived project', function (string $role) {

@@ -53,7 +53,7 @@ describe('control', function () {
         foreach ([route('teams.index'), route('teams.show', $team)] as $url) {
             $html = $this->actingAs($user)->get($url)->assertOk()->getContent();
 
-            expectDisabledWith(controlFor($html, 'delete', "team:{$team->id}"), DenialReason::ArchiveFirst);
+            expectDisabledWith(controlFor($html, 'delete', "team:{$team->id}"), $role === 'owner' ? DenialReason::ArchiveFirst : DenialReason::OwnerOnlyDeletes);
             expect($html)->toContain('id="archive-team-'.$team->id.'"')->toContain('href="#archive-team-'.$team->id.'"');
         }
     })->with('roles');
@@ -64,7 +64,7 @@ describe('control', function () {
         foreach ([route('projects.index'), route('projects.show', $project)] as $url) {
             $html = $this->actingAs($user)->get($url)->assertOk()->getContent();
 
-            expectDisabledWith(controlFor($html, 'delete', "project:{$project->id}"), DenialReason::ArchiveFirst);
+            expectDisabledWith(controlFor($html, 'delete', "project:{$project->id}"), in_array($role, ['owner', 'admin'], true) ? DenialReason::ArchiveFirst : DenialReason::NeedsManager);
             expect($html)->toContain('id="archive-project-'.$project->id.'"')->toContain('href="#archive-project-'.$project->id.'"');
         }
     })->with('roles');
@@ -81,8 +81,8 @@ describe('control', function () {
 
             match ($role) {
                 'owner' => expectEnabled($control),
-                'admin' => expectDisabledWith($control, DenialReason::OwnerOnly),
-                default => expectDisabledWith($control, DenialReason::OwnerOnly),
+                'admin' => expectDisabledWith($control, DenialReason::OwnerOnlyDeletes),
+                default => expectDisabledWith($control, DenialReason::OwnerOnlyDeletes),
             };
         }
     })->with('roles');

@@ -59,7 +59,7 @@ describe('team', function () {
         $team->forceFill(['archived_at' => now()])->save();
         [, $admin] = teamWithMember('admin', $team->fresh());
 
-        expect(inspectAbility($admin, 'delete', $team->fresh())->message())->toBe(DenialReason::OwnerOnly->message())
+        expect(inspectAbility($admin, 'delete', $team->fresh())->message())->toBe(DenialReason::OwnerOnlyDeletes->message())
             ->and(inspectAbility($owner, 'delete', $team->fresh())->allowed())->toBeTrue();
     });
 

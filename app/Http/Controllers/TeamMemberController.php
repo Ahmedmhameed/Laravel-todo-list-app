@@ -45,7 +45,9 @@ class TeamMemberController extends Controller
             throw ValidationException::withMessages(['role' => $exception->getMessage()]);
         }
 
-        return back()->with('status', "{$target->name} is now ".$data['role'].'.');
+        $article = $data['role'] === 'admin' ? 'an' : 'a';
+
+        return back()->with('status', "{$target->name} is now {$article} {$data['role']}.");
     }
 
     /**

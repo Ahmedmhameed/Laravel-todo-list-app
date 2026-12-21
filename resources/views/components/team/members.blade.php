@@ -42,10 +42,6 @@ the reason (Q26). Adding people is not here: it goes through invitations (P2-04)
         <p role="alert" class="mb-md rounded-lg bg-error/10 px-md py-sm text-sm text-error">{{ $errors->first() }}</p>
     @endif
 
-    @if (session('status'))
-        <p role="status" class="mb-md rounded-lg bg-primary/10 px-md py-sm text-sm text-primary">{{ session('status') }}</p>
-    @endif
-
     <ul class="divide-y divide-outline-variant/20 rounded-xl border border-outline-variant/20 bg-surface-container-low">
         @foreach ($rows as $row)
             @php
@@ -68,8 +64,11 @@ the reason (Q26). Adding people is not here: it goes through invitations (P2-04)
                     <form method="POST" action="{{ route('teams.members.update', [$team, $member->id]) }}" class="flex items-start gap-xs">
                         @csrf
                         @method('PATCH')
-                        <select name="role" aria-label="Role of {{ $member->name }}"
+                        <select name="role" aria-label="Role of {{ $member->name }}" @disabled($row['role'] === 'owner')
                             class="h-9 rounded-lg border border-outline/20 bg-surface-container px-2 text-xs text-on-surface">
+                            @if ($row['role'] === 'owner')
+                                <option value="owner" selected>Owner</option>
+                            @endif
                             <option value="admin" @disabled(! $isOwner) @selected($row['role'] === 'admin')>Admin</option>
                             <option value="member" @selected($row['role'] === 'member')>Member</option>
                             <option value="viewer" @selected($row['role'] === 'viewer')>Viewer</option>
