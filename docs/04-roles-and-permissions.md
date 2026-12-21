@@ -113,6 +113,8 @@ Team role is the default on every project in the team. A project role **override
 
 **Subtasks (P2-09, G17):** at most three levels (task, subtask, sub-subtask). A task with live subtasks shows the share of completed direct subtasks as its progress, before checklist items (G14) and the manual value. Project and team progress stay G11.
 
+**Subtask routes (P2-09):** `GET tasks/{task}/subtasks` (the fragment) and `POST tasks/{task}/subtasks` (`title`, optional `due_date`; project, status and priority come from the parent). `TaskPolicy::addSubtask` returns the reason (viewer, archive, or "Subtasks go three levels deep at most…"). A parent chosen through `tasks.store` or `tasks.update` is checked for the same depth, counting the levels below the task being moved.
+
 **Progress (G14):** with checklist items a task's progress is the share of completed items, and the manual progress field is ignored. Without items the manual field is used. A checklist is part of its task: it follows the task into the Trash and comes back on restore, and an archived project or team refuses every checklist write (Q27).
 
 ## Rules every policy must keep

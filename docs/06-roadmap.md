@@ -39,7 +39,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P2-06 | **Done.** Checklists with progress roll-up (G14: items replace the manual progress field while they exist; project progress stays G11) | P1-03 | M | F15 |
 | P2-07 | **Done.** Labels and categories per team (G15): management page, task tagging, filters | P1-09 | M | F16 |
 | P2-08 | **Done.** Quick status change and board drag-and-drop (G16: status-and-progress rule, status only, stale cards refused) | P1-04 | M | F09 |
-| P2-09 | Subtask UI (G17: three levels, progress from direct subtasks first) | P1-05 | M | F11 |
+| P2-09 | **Done.** Subtask UI (G17: three levels, progress from direct subtasks first) | P1-05 | M | F11 |
 | P2-10 | Activity log: observers write entries, page reads them | P1-09 | L | F27 |
 | P2-11 | Notifications (database + mail), badge, mark as read | P2-05, P2-04 | L | F28, F17 |
 | P2-12 | Watchers relation and follow/unfollow | P2-11 | S | F17 |
