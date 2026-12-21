@@ -106,7 +106,7 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
-        return view('dashboard.index', compact('stats', 'weeklyCompletion', 'monthlyProductivity', 'recentTasks', 'monthlySvgPath', 'invitations'));
+        return view('dashboard.index', compact('stats', 'weeklyCompletion', 'monthlyProductivity', 'recentTasks', 'monthlySvgPath', 'invitations', 'overdueTasks'));
     }
 
     /**

@@ -7,6 +7,14 @@
 @section('page')
     <main class="ml-60 mt-16 p-lg h-[calc(100vh-64px)] overflow-y-auto custom-scrollbar">
         <div class="max-w-container-max mx-auto space-y-lg">
+            {{-- Overdue banner (G20): stands in for due-date reminders until a scheduler exists --}}
+            @if ($overdueTasks > 0)
+                <a href="{{ route('dashboard.tasks') }}" data-overdue-banner class="glass-card flex items-center gap-sm rounded-2xl p-md border border-error/30 text-error">
+                    <span class="material-symbols-outlined">warning</span>
+                    <span class="font-bold">You have {{ $overdueTasks }} overdue {{ \Illuminate\Support\Str::plural('task', $overdueTasks) }}.</span>
+                </a>
+            @endif
+
             {{-- Pending team invitations for this account (P2-04, Q6) --}}
             @if ($invitations->isNotEmpty())
                 <section data-invitation-banner class="glass-card rounded-2xl p-lg space-y-sm border border-primary/30" aria-label="Team invitations">

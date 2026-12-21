@@ -176,6 +176,7 @@ class TaskService
 
         if (array_key_exists('status', $changes)) {
             $recorder->task('task.status_changed', $task, ['from' => $statusBefore, 'to' => $task->status->value]);
+            app(NotificationDispatcher::class)->taskStatusChanged($task, $statusBefore, $task->status->value);
         }
     }
 
@@ -507,6 +508,7 @@ class TaskService
         ]);
 
         app(ActivityRecorder::class)->task('task.assigned', $task, ['assignee' => $user->name], $assignedBy);
+        app(NotificationDispatcher::class)->taskAssigned($task, $user, $assignedBy);
     }
 
     public function unassignUser(Task $task, User $user): void

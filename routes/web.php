@@ -4,6 +4,7 @@ use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\SettingsController;
@@ -39,11 +40,14 @@ Route::group([
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::get('/activity', [ActivityController::class, 'index'])->name('activity');
     Route::view('/search', 'dashboard.search')->name('search');
-    Route::view('/notifications', 'dashboard.notifications')->name('notifications');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
 });
 
 Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::get('trash', [TrashController::class, 'index'])->name('trash.index');
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::get('notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
+    Route::patch('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::post('tasks/{task}/restore', [TaskController::class, 'restore'])->withTrashed()->name('tasks.restore');
     Route::get('tasks/{task}/move-preview', [TaskController::class, 'movePreview'])->name('tasks.move-preview');
     Route::get('tasks/{task}/comments', [TaskCommentController::class, 'index'])->name('tasks.comments.index');

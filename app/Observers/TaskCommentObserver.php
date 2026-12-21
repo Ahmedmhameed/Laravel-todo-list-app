@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\TaskComment;
 use App\Services\ActivityRecorder;
+use App\Services\NotificationDispatcher;
 
 /**
  * A comment is written straight on the model, so an observer records it (P2-10, G19). The
@@ -17,6 +18,7 @@ class TaskCommentObserver
     {
         if ($comment->task !== null) {
             $this->activity->task('comment.created', $comment->task, [], $comment->user);
+            app(NotificationDispatcher::class)->taskCommented($comment->task, $comment->user);
         }
     }
 }

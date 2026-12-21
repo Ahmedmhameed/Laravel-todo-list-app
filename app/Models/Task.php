@@ -140,6 +140,11 @@ class Task extends Model
             ->withTimestamps();
     }
 
+    public function watchers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'task_watchers')->withTimestamps();
+    }
+
     public function comments(): HasMany
     {
         return $this->hasMany(TaskComment::class);

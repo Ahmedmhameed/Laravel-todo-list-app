@@ -535,6 +535,7 @@ class TeamService
 
         $invitation->plainToken = $plainToken;
         app(ActivityRecorder::class)->team('invitation.sent', $team, ['email' => $email, 'role' => $role], $invitedBy);
+        app(NotificationDispatcher::class)->invitationSent($email, $team->id, $team->name, $invitedBy);
 
         return $invitation;
     }
