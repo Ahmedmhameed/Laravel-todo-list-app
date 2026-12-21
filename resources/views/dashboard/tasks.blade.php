@@ -178,7 +178,6 @@
                         </div>
                     @endforeach
                 </div>
-            </div>
 
             {{-- ────────────────────────────────────────────
             BOARD VIEW — Kanban columns by status
