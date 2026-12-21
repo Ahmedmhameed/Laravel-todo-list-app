@@ -34,6 +34,10 @@ enum DenialReason: string
     case TransferToSelf = 'transfer-to-self';
     case TransferNeedsMember = 'transfer-needs-member';
     case TargetNotMember = 'target-not-member';
+    case OwnProjectRole = 'own-project-role';
+    case ProjectOwnerKeepsRole = 'project-owner-keeps-role';
+    case OnlyProjectOwnerSetsAdmins = 'only-project-owner-sets-admins';
+    case NotTeamMember = 'not-team-member';
 
     public function message(): string
     {
@@ -62,6 +66,10 @@ enum DenialReason: string
             self::TransferToSelf => 'Ownership must go to someone else.',
             self::TransferNeedsMember => 'Ownership can only go to an existing member of the team.',
             self::TargetNotMember => 'That person is not a member of this team.',
+            self::OwnProjectRole => 'You cannot change your own project role.',
+            self::ProjectOwnerKeepsRole => 'The project owner keeps the owner role.',
+            self::OnlyProjectOwnerSetsAdmins => 'Only the project owner can set or change project admins.',
+            self::NotTeamMember => 'Only members of the team can be project members. Invite them to the team first.',
         };
     }
 

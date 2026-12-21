@@ -79,6 +79,42 @@ class ProjectPolicy
         return $this->manage($user, $project);
     }
 
+    /**
+     * Set a project role override (G12): admin, member or viewer, for a team member. Owner and
+     * admin of the project manage; only the project owner sets or changes an admin. Nobody
+     * changes their own role or the owner's. Pass `$role` to check the role being set.
+     */
+    public function setMemberRole(User $user, Project $project, User $target, MemberRole|string|null $role = null): Response
+    {
+        return $this->manageOverride($user, $project, $target, $role === null ? null : ($role instanceof MemberRole ? $role : MemberRole::tryFrom($role)), $role !== null);
+    }
+
+    public function removeMemberOverride(User $user, Project $project, User $target): Response
+    {
+        return $this->manageOverride($user, $project, $target, null, false);
+    }
+
+    private function manageOverride(User $user, Project $project, User $target, ?MemberRole $role, bool $roleGiven): Response
+    {
+        $manage = $this->manage($user, $project);
+
+        if ($manage->denied()) {
+            return $manage;
+        }
+
+        $actorRole = $project->roleFor($user);
+        $targetRole = $project->roleFor($target);
+
+        return match (true) {
+            $user->is($target) => DenialReason::OwnProjectRole->deny(),
+            $targetRole === MemberRole::Owner => DenialReason::ProjectOwnerKeepsRole->deny(),
+            $project->team?->roleFor($target) === null => DenialReason::NotTeamMember->deny(),
+            $roleGiven && ($role === null || $role === MemberRole::Owner) => DenialReason::ProjectOwnerKeepsRole->deny(),
+            ($role === MemberRole::Admin || $targetRole === MemberRole::Admin) && $actorRole !== MemberRole::Owner => DenialReason::OnlyProjectOwnerSetsAdmins->deny(),
+            default => Response::allow(),
+        };
+    }
+
     public function createTask(User $user, Project $project): Response
     {
         if ($reason = $this->archivedReason($project)) {

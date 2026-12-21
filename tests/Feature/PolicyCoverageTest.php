@@ -15,7 +15,7 @@ dataset('policy abilities', [
         'createProject', 'transferOwnership', 'leave', 'removeMember', 'changeRole', 'resendInvitation', 'revokeInvitation',
     ]],
     'project' => [ProjectPolicy::class, [
-        'viewAny', 'view', 'update', 'archive', 'restore', 'delete', 'manageMembers', 'createTask',
+        'viewAny', 'view', 'update', 'archive', 'restore', 'delete', 'manageMembers', 'createTask', 'setMemberRole', 'removeMemberOverride',
     ]],
     'task' => [TaskPolicy::class, [
         'viewAny', 'create', 'view', 'update', 'updateProgress', 'assign', 'delete', 'restore', 'comment', 'watch',

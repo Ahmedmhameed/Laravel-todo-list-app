@@ -30,7 +30,7 @@ describe('the accept link (Q7)', function () {
         [$invitation, $user, $team] = pendingInvitation();
 
         $this->actingAs($user)->get(route('invitations.show', $invitation->plainToken))->assertOk()
-            ->assertSee($team->name)->assertSee(route('invitations.accept', $invitation), false);
+            ->assertSee(e($team->name), false)->assertSee(route('invitations.accept', $invitation), false);
     });
 
     it('matches the email regardless of case', function () {
@@ -164,7 +164,7 @@ describe('the dashboard banner', function () {
 
         $html = $this->actingAs($user)->get(route('dashboard.index'))->assertOk()->getContent();
 
-        expect($html)->toContain('data-invitation-banner')->toContain($team->name)
+        expect($html)->toContain('data-invitation-banner')->toContain(e($team->name))
             ->and(substr_count($html, 'data-invitation="'))->toBe(1)
             ->and($html)->toContain(route('invitations.accept', $invitation))->toContain(route('invitations.decline', $invitation))
             ->and($html)->not->toContain('other@example.com');

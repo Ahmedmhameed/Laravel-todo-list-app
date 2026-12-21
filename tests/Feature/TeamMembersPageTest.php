@@ -116,14 +116,14 @@ describe('team page', function () {
         expect(MemberRole::Owner->value)->toBe('owner');
     });
 
-    it('offers no way to keep one member out of one project from the team page', function () {
+    it('offers no way to keep one member out of one project from the team page, and the only project member routes are the P2-18 role overrides (G12)', function () {
         $roster = roster();
         $project = Project::factory()->create(['team_id' => $roster['team']->id]);
 
         $html = $this->actingAs($roster['owner'])->get(route('teams.show', $roster['team']))->assertOk()->getContent();
 
         expect($html)->not->toContain('exclude')->not->toContain('Exclude');
-        expect(collect(Route::getRoutes()->getRoutes())->map->uri()->filter(fn (string $uri): bool => str_contains($uri, 'members') && str_contains($uri, 'projects'))->all())
-            ->toBe([]);
+        expect(collect(Route::getRoutes()->getRoutes())->map->uri()->filter(fn (string $uri): bool => str_contains($uri, 'members') && str_contains($uri, 'projects'))->values()->all())
+            ->toBe(['projects/{project}/members/{member}', 'projects/{project}/members/{member}']);
     });
 });

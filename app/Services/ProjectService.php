@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DenialReason;
 use App\Enums\MemberRole;
 use App\Exceptions\UnconfirmedDeletionException;
 use App\Models\Project;
@@ -15,6 +16,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ProjectService
 {
@@ -214,8 +216,15 @@ class ProjectService
         });
     }
 
+    /**
+     * Only team members (and the creator, at creation) can be project members (G12).
+     *
+     * @throws ValidationException
+     */
     public function addMember(Project $project, User $user, string $role = 'member'): void
     {
+        $this->assertTeamMember($project, $user);
+
         if ($project->members()->where('users.id', $user->id)->exists()) {
             $project->members()->updateExistingPivot($user->id, ['role' => $role]);
 
@@ -228,6 +237,50 @@ class ProjectService
     public function removeMember(Project $project, User $user): void
     {
         $project->members()->detach($user->id);
+        $project->refresh();
+    }
+
+    /**
+     * Set a project role override on the team default (Q3, G12). Authorized through
+     * ProjectPolicy::setMemberRole when an actor is given.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function setMemberRole(Project $project, User $target, string $role, ?User $actor = null): void
+    {
+        if ($actor !== null) {
+            Gate::forUser($actor)->authorize('setMemberRole', [$project, $target, $role]);
+        }
+
+        $this->addMember($project, $target, $role);
+        $project->refresh();
+    }
+
+    /**
+     * Remove the override: the person goes back to the team default (Q3).
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function removeMemberOverride(Project $project, User $target, ?User $actor = null): void
+    {
+        if ($actor !== null) {
+            Gate::forUser($actor)->authorize('removeMemberOverride', [$project, $target]);
+        }
+
+        if (! $project->members()->where('users.id', $target->id)->exists()) {
+            throw ValidationException::withMessages(['member' => "{$target->name} already has the team role on this project."]);
+        }
+
+        $this->removeMember($project, $target);
+    }
+
+    private function assertTeamMember(Project $project, User $user): void
+    {
+        if ($project->created_by !== $user->id && $project->team?->roleFor($user) === null) {
+            throw ValidationException::withMessages(['member' => DenialReason::NotTeamMember->message()]);
+        }
     }
 
     public function updateMemberRole(Project $project, User $user, string $role): void

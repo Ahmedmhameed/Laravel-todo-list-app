@@ -146,9 +146,16 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                     <h3 id="project-members-title" class="mb-sm font-headline-sm text-headline-sm text-on-surface">
                         Members <span class="font-normal text-on-surface-variant">({{ $members->count() }})</span>
                     </h3>
+                    @if ($errors->has('member') || $errors->has('role'))
+                        <p role="alert" class="mb-sm rounded-lg bg-error/10 px-md py-sm text-sm text-error">{{ $errors->first('member') ?: $errors->first('role') }}</p>
+                    @endif
+                    @php
+                        $myProjectRole = $project->roleFor(auth()->user());
+                        $canManageMembers = $myProjectRole?->canManage() ?? false;
+                    @endphp
                     <ul class="divide-y divide-outline-variant/20 rounded-xl border border-outline-variant/20 bg-surface-container-low">
                         @foreach ($members as $member)
-                            <li class="flex items-center justify-between gap-sm p-md" data-member-row="{{ $member['user']->id }}"
+                            <li class="flex flex-wrap items-center justify-between gap-sm p-md" data-member-row="{{ $member['user']->id }}"
                                 data-member-role="{{ $member['role']->value }}" data-role-source="{{ $member['source'] }}">
                                 <div class="min-w-0">
                                     <p class="truncate text-label-md font-medium text-on-surface">{{ $member['user']->name }}</p>
@@ -158,8 +165,39 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                                     <x-ui.badge color="{{ $member['role']->value === 'owner' ? 'primary' : 'surface' }}">{{ ucfirst($member['role']->value) }}</x-ui.badge>
                                     @if ($member['source'] === 'team')
                                         <p class="mt-0.5 text-[11px] text-on-surface-variant">from team</p>
+                                    @elseif ($member['role']->value !== 'owner')
+                                        <p class="mt-0.5 text-[11px] text-on-surface-variant">overridden</p>
                                     @endif
                                 </div>
+                                @if ($canManageMembers)
+                                    <div class="flex w-full flex-wrap items-start gap-xs" data-project-role-controls>
+                                        <form method="POST" action="{{ route('projects.members.update', [$project, $member['user']->id]) }}" class="flex items-start gap-xs">
+                                            @csrf
+                                            @method('PATCH')
+                                            <select name="role" aria-label="Project role of {{ $member['user']->name }}"
+                                                class="h-8 rounded-lg border border-outline/20 bg-surface-container px-2 text-xs text-on-surface">
+                                                @if ($member['role']->value === 'owner')
+                                                    <option value="owner" selected>Owner</option>
+                                                @endif
+                                                @if ($myProjectRole === \App\Enums\MemberRole::Owner || $member['role']->value === 'admin')
+                                                    <option value="admin" data-project-role-option="admin" @selected($member['role']->value === 'admin')>Admin</option>
+                                                @endif
+                                                <option value="member" data-project-role-option="member" @selected($member['role']->value === 'member')>Member</option>
+                                                <option value="viewer" data-project-role-option="viewer" @selected($member['role']->value === 'viewer')>Viewer</option>
+                                            </select>
+                                            <x-ability-button ability="setMemberRole" :model="$project" :arguments="[$member['user']]" :targetOverride="'member:'.$member['user']->id"
+                                                type="submit" icon="manage_accounts" variant="secondary">Set role</x-ability-button>
+                                        </form>
+                                        @if ($member['source'] === 'project' && $member['role']->value !== 'owner')
+                                            <form method="POST" action="{{ route('projects.members.destroy', [$project, $member['user']->id]) }}">
+                                                @csrf
+                                                @method('DELETE')
+                                                <x-ability-button ability="removeMemberOverride" :model="$project" :arguments="[$member['user']]" :targetOverride="'member:'.$member['user']->id"
+                                                    type="submit" icon="undo" variant="ghost">Use team role</x-ability-button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                @endif
                             </li>
                         @endforeach
                     </ul>

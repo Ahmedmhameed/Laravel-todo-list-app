@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
@@ -43,6 +44,8 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::get('projects/{project}/deletion-impact', [ProjectController::class, 'deletionImpact'])->name('projects.deletion-impact');
     Route::post('projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
     Route::post('projects/{project}/restore', [ProjectController::class, 'restore'])->name('projects.restore');
+    Route::patch('projects/{project}/members/{member}', [ProjectMemberController::class, 'update'])->whereNumber('member')->name('projects.members.update');
+    Route::delete('projects/{project}/members/{member}', [ProjectMemberController::class, 'destroy'])->whereNumber('member')->name('projects.members.destroy');
     Route::resource('projects', ProjectController::class);
     Route::get('teams/{team}/deletion-impact', [TeamController::class, 'deletionImpact'])->name('teams.deletion-impact');
     Route::patch('teams/{team}/members/{member}', [TeamMemberController::class, 'update'])->whereNumber('member')->name('teams.members.update');
