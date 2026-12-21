@@ -66,6 +66,21 @@ class TaskPolicy
         return $update->allowed() || $this->isAssignee($user, $task) ? Response::allow() : $update;
     }
 
+    /**
+     * Add a subtask (G17): the field-edit rule on the parent, and the parent must be at most at
+     * level two, so the tree stays three levels deep.
+     */
+    public function addSubtask(User $user, Task $task): Response
+    {
+        $update = $this->update($user, $task);
+
+        if ($update->denied()) {
+            return $update;
+        }
+
+        return $task->depth() >= Task::MAX_DEPTH ? DenialReason::SubtaskDepthLimit->deny() : Response::allow();
+    }
+
     public function assign(User $user, Task $task): Response
     {
         return $this->update($user, $task);

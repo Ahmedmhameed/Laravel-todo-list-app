@@ -131,8 +131,8 @@ class TaskService
      */
     public function update(Task $task, array $data): Task
     {
-        // G14: while a checklist exists the manual field is ignored and keeps its value.
-        if (array_key_exists('progress_percentage', $data) && ($data['progress_percentage'] === null || $task->checklist()->exists())) {
+        // G14, G17: while subtasks or a checklist exist the manual field is ignored and keeps its value.
+        if (array_key_exists('progress_percentage', $data) && ($data['progress_percentage'] === null || $task->checklist()->exists() || $task->subtasks()->exists())) {
             unset($data['progress_percentage']);
         }
 

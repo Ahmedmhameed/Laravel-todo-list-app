@@ -20,7 +20,7 @@ dataset('policy abilities', [
     ]],
     'taskComment' => [TaskCommentPolicy::class, ['update', 'delete']],
     'task' => [TaskPolicy::class, [
-        'viewAny', 'create', 'view', 'update', 'updateProgress', 'assign', 'delete', 'restore', 'comment', 'watch',
+        'viewAny', 'create', 'view', 'update', 'updateProgress', 'addSubtask', 'assign', 'delete', 'restore', 'comment', 'watch',
     ]],
 ]);
 

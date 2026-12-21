@@ -133,6 +133,13 @@ Task Details Dialog
                 </div>
             </section>
 
+            <!-- Subtasks (P2-09) -->
+            <section data-task-subtasks class="space-y-2" x-data="{ html: '' }"
+                x-effect="if (detailsOpen && detailsTask.id) { fetch('{{ url('tasks') }}/' + detailsTask.id + '/subtasks', { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(r => r.ok ? r.text() : '').then(t => html = t); } else { html = ''; }">
+                <h3 class="text-xs font-semibold text-outline uppercase tracking-widest">Subtasks</h3>
+                <div x-html="html"></div>
+            </section>
+
             <!-- Checklist (P2-06) -->
             <section data-task-checklist class="space-y-2" x-data="{ html: '' }"
                 x-effect="if (detailsOpen && detailsTask.id) { fetch('{{ url('tasks') }}/' + detailsTask.id + '/checklist', { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(r => r.ok ? r.text() : '').then(t => html = t); } else { html = ''; }">

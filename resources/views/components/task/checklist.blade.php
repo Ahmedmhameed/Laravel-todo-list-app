@@ -12,7 +12,14 @@ so a denied action shows its reason. Items are not subtasks.
 
 <div data-checklist-of="{{ $task->id }}" class="space-y-sm">
     @if ($items->isNotEmpty())
-        <p class="text-xs text-on-surface-variant">{{ $summary['completed'] }} of {{ $summary['total'] }} done · Progress follows the checklist ({{ $summary['percent'] }}%)</p>
+        @php $done = $items->where('completed', true)->count(); @endphp
+        <p class="text-xs text-on-surface-variant">{{ $done }} of {{ $items->count() }} done ·
+            @if ($summary['source'] === 'subtasks')
+                Progress follows the subtasks ({{ $summary['percent'] }}%), not the checklist
+            @else
+                Progress follows the checklist ({{ $summary['percent'] }}%)
+            @endif
+        </p>
     @endif
 
     @foreach ($items as $item)

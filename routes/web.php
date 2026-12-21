@@ -6,6 +6,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SubtaskController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskStatusController;
@@ -48,6 +49,8 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::post('tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
     Route::patch('tasks/{task}/comments/{comment}', [TaskCommentController::class, 'update'])->whereNumber('comment')->name('tasks.comments.update');
     Route::delete('tasks/{task}/comments/{comment}', [TaskCommentController::class, 'destroy'])->whereNumber('comment')->name('tasks.comments.destroy');
+    Route::get('tasks/{task}/subtasks', [SubtaskController::class, 'index'])->name('tasks.subtasks.index');
+    Route::post('tasks/{task}/subtasks', [SubtaskController::class, 'store'])->name('tasks.subtasks.store');
     Route::get('tasks/{task}/checklist', [ChecklistController::class, 'index'])->name('tasks.checklist.index');
     Route::post('tasks/{task}/checklist', [ChecklistController::class, 'store'])->name('tasks.checklist.store');
     Route::patch('tasks/{task}/checklist/{item}', [ChecklistController::class, 'update'])->whereNumber('item')->name('tasks.checklist.update');

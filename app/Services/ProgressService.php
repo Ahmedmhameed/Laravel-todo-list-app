@@ -54,7 +54,7 @@ class ProgressService
     }
 
     /**
-     * One task (G14): checklist items decide when there are any, else the manual value.
+     * One task: live direct subtasks decide when there are any (G17), else checklist items (G14), else the manual value.
      *
      * @return array{completed: int, total: int, percent: int, source: string}
      */
@@ -62,6 +62,21 @@ class ProgressService
     {
         $manual ??= (int) $task->getRawOriginal('progress_percentage');
         $attributes = $task->getAttributes();
+
+        // G17: live direct subtasks come first.
+        if (array_key_exists('subtasks_count', $attributes) && array_key_exists('subtasks_done_count', $attributes)) {
+            $subtasks = (int) $attributes['subtasks_count'];
+            $subtasksDone = (int) $attributes['subtasks_done_count'];
+        } elseif ($task->exists) {
+            $subtasks = $task->subtasks()->count();
+            $subtasksDone = $subtasks > 0 ? $task->subtasks()->where('status', TaskStatus::Completed)->count() : 0;
+        } else {
+            $subtasks = $subtasksDone = 0;
+        }
+
+        if ($subtasks > 0) {
+            return ['completed' => $subtasksDone, 'total' => $subtasks, 'percent' => $this->percent($subtasksDone, $subtasks), 'source' => 'subtasks'];
+        }
 
         if (array_key_exists('checklist_count', $attributes)) {
             $total = (int) $attributes['checklist_count'];

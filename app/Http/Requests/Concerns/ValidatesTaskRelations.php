@@ -99,6 +99,13 @@ trait ValidatesTaskRelations
             || $parent->project_id !== $projectId
             || $this->isSelfOrDescendant($parent, $current)) {
             $validator->errors()->add('parent_task_id', 'This task cannot be used as a parent.');
+
+            return;
+        }
+
+        // G17: the new parent's level, this task, and everything below it must fit in three levels.
+        if ($parent->depth() + 1 + ($current?->levelsBelow() ?? 0) > Task::MAX_DEPTH) {
+            $validator->errors()->add('parent_task_id', 'Subtasks go three levels deep at most: task, subtask, sub-subtask.');
         }
     }
 

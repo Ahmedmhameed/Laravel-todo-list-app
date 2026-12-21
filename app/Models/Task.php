@@ -86,6 +86,41 @@ class Task extends Model
         return $this->belongsTo(Task::class, 'parent_task_id');
     }
 
+    /** The deepest level a subtask may sit at: task, subtask, sub-subtask (G17). */
+    public const MAX_DEPTH = 3;
+
+    /**
+     * 1 for a top-level task, 2 for its subtask, 3 for a sub-subtask.
+     */
+    public function depth(): int
+    {
+        $depth = 1;
+        $parentId = $this->parent_task_id;
+
+        while ($parentId !== null && $depth < 50) {
+            $depth++;
+            $parentId = static::withTrashed()->whereKey($parentId)->value('parent_task_id');
+        }
+
+        return $depth;
+    }
+
+    /**
+     * How many levels sit below this task (0 without subtasks), trashed ones included.
+     */
+    public function levelsBelow(): int
+    {
+        $levels = 0;
+        $ids = [$this->id];
+
+        while ($ids !== [] && $levels < 50) {
+            $ids = static::withTrashed()->whereIn('parent_task_id', $ids)->pluck('id')->all();
+            $levels += $ids === [] ? 0 : 1;
+        }
+
+        return $levels;
+    }
+
     public function subtasks(): HasMany
     {
         return $this->hasMany(Task::class, 'parent_task_id');
@@ -111,14 +146,19 @@ class Task extends Model
     }
 
     /**
-     * Loads the checklist counts that the progress roll-up (G14) reads, so lists need no
+     * Loads the checklist and subtask counts that the progress roll-up (G14, G17) reads, so lists need no
      * query per task.
      *
      * @param  Builder<Task>  $query
      */
     public function scopeWithChecklistCounts(Builder $query): void
     {
-        $query->withCount(['checklist', 'checklist as checklist_done_count' => fn (Builder $items) => $items->where('completed', true)]);
+        $query->withCount([
+            'checklist',
+            'checklist as checklist_done_count' => fn (Builder $items) => $items->where('completed', true),
+            'subtasks',
+            'subtasks as subtasks_done_count' => fn (Builder $subtasks) => $subtasks->where('status', TaskStatus::Completed),
+        ]);
     }
 
     public function checklist(): HasMany

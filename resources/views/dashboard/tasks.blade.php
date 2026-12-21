@@ -179,6 +179,7 @@
                                             </p>
                                             <div class="flex flex-wrap items-center gap-3 mt-1">
                                                 <x-task.chips :task="$task" />
+                                                <x-task.subtask-count :task="$task" />
                                                 @if ($isCompleted)
                                                     <span
                                                         class="text-[11px] text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full uppercase font-bold">Completed</span>
@@ -315,6 +316,8 @@
                                             {{ $task->title }}
                                         </p>
 
+                                        <div class="mb-2"><x-task.subtask-count :task="$task" /></div>
+
                                         {{-- Move without dragging: the same menu as the list rows (P2-08) --}}
                                         <div class="mb-3"><x-task.status-menu :task="$task" layout="board" /></div>
 
@@ -442,7 +445,7 @@
                                         data-task="{{ json_encode($taskPayload) }}">
                                         {{-- Title --}}
                                         <td class="p-4 font-body-md text-body-md text-on-surface font-medium max-w-xs truncate">
-                                            {{ $task->title }}
+                                            {{ $task->title }} <x-task.subtask-count :task="$task" />
                                         </td>
 
                                         {{-- Project --}}
@@ -561,6 +564,7 @@
                 detailsOpen: false,
                 init() {
                     const openId = {{ (int) session('open_task') }};
+                    const openPayload = @js(session('open_task_payload'));
                     if (! openId) {
                         return;
                     }
@@ -573,6 +577,9 @@
                     });
                     if (row) {
                         this.openDetails(row);
+                    } else if (openPayload) {
+                        this.detailsTask = openPayload;
+                        this.detailsOpen = true;
                     }
                 },
                 editOpen: false,

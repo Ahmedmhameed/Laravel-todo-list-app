@@ -221,6 +221,7 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                 detailsOpen: false,
                 init() {
                     const openId = {{ (int) session('open_task') }};
+                    const openPayload = @js(session('open_task_payload'));
                     if (! openId) {
                         return;
                     }
@@ -233,6 +234,9 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                     });
                     if (row) {
                         this.openDetails(row);
+                    } else if (openPayload) {
+                        this.detailsTask = openPayload;
+                        this.detailsOpen = true;
                     }
                 },
                 editOpen: false,

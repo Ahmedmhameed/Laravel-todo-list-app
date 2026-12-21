@@ -38,6 +38,7 @@ enum DenialReason: string
     case ProjectOwnerKeepsRole = 'project-owner-keeps-role';
     case OnlyProjectOwnerSetsAdmins = 'only-project-owner-sets-admins';
     case NotTeamMember = 'not-team-member';
+    case SubtaskDepthLimit = 'subtask-depth-limit';
     case CommentAuthorOnly = 'comment-author-only';
     case CommentAuthorOrManager = 'comment-author-or-manager';
 
@@ -71,6 +72,7 @@ enum DenialReason: string
             self::OwnProjectRole => 'You cannot change your own project role.',
             self::ProjectOwnerKeepsRole => 'The project owner keeps the owner role.',
             self::OnlyProjectOwnerSetsAdmins => 'Only the project owner can set or change project admins.',
+            self::SubtaskDepthLimit => 'Subtasks go three levels deep at most: task, subtask, sub-subtask.',
             self::CommentAuthorOnly => 'Only the author can edit this comment.',
             self::CommentAuthorOrManager => 'Only the author, or an owner or admin of the project, can delete this comment.',
             self::NotTeamMember => 'Only members of the team can be project members. Invite them to the team first.',
