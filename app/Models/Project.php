@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Enums\MemberRole;
+use App\Enums\TaskStatus;
 use App\Services\ProjectService;
 use Database\Factories\ProjectFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -85,6 +87,22 @@ class Project extends Model
     public function isArchived(): bool
     {
         return $this->isArchivedItself() || ($this->team?->isArchived() ?? false);
+    }
+
+    /**
+     * Adds the counts `ProgressService::forListedProject` reads: live top-level tasks, and
+     * how many of them are completed (G11). Soft-deleted tasks never count.
+     *
+     * @param  Builder<Project>  $query
+     */
+    public function scopeWithTaskProgress(Builder $query): void
+    {
+        $query->withCount([
+            'tasks as top_level_tasks_count' => fn (Builder $tasks) => $tasks->whereNull('parent_task_id'),
+            'tasks as completed_top_level_tasks_count' => fn (Builder $tasks) => $tasks
+                ->whereNull('parent_task_id')
+                ->where('status', TaskStatus::Completed),
+        ]);
     }
 
     public function team(): BelongsTo
