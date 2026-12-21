@@ -218,6 +218,52 @@ class TeamService
     }
 
     /**
+     * Take a user out of the team because their account is being deleted (Q23). Unlike
+     * leave() this works on an archived team too, because the account deletion is not a
+     * write by a member and must not be blocked by the read-only rule (Q27, G8). Same
+     * cascade as leave(), without notifications, and the recorded owner is handed to
+     * another owner first. Callers must have dealt with a sole owner already.
+     *
+     * @throws LastOwnerException when the user is the only owner
+     */
+    public function detachForAccountDeletion(Team $team, User $user): void
+    {
+        DB::transaction(function () use ($team, $user): void {
+            Team::query()->whereKey($team->id)->lockForUpdate()->first();
+
+            $this->assertNotLastOwner($team, $user);
+            $this->handOverRecordedOwner($team, $user);
+            $this->removeFromTeamScope($team, $user);
+        });
+
+        $team->forgetRoleCache();
+    }
+
+    /**
+     * Whether the user is the only owner of the team and somebody else is still a member.
+     */
+    public function isSoleOwnerWithOtherMembers(Team $team, User $user): bool
+    {
+        $owners = $this->ownerIds($team);
+
+        return $owners->contains($user->id)
+            && $owners->diff([$user->id])->isEmpty()
+            && $team->memberships()->where('user_id', '<>', $user->id)->exists();
+    }
+
+    /**
+     * Whether the user is the only owner of the team and nobody else is a member (G3).
+     */
+    public function isSoleOwnerAlone(Team $team, User $user): bool
+    {
+        $owners = $this->ownerIds($team);
+
+        return $owners->contains($user->id)
+            && $owners->diff([$user->id])->isEmpty()
+            && ! $team->memberships()->where('user_id', '<>', $user->id)->exists();
+    }
+
+    /**
      * Take the person out of the team and out of everything it grants (Q18): their
      * project memberships in this team's projects and their task assignments there
      * (soft-deleted tasks included) are removed, in one transaction. Tasks, creators
@@ -237,28 +283,7 @@ class TeamService
             $this->assertNotLastOwner($team, $user);
             $this->handOverRecordedOwner($team, $user);
 
-            $projectIds = $team->projects()->pluck('projects.id');
-
-            ProjectMember::query()
-                ->where('user_id', $user->id)
-                ->whereIn('project_id', $projectIds)
-                ->delete();
-
-            $assignedTaskIds = TaskAssignment::query()
-                ->where('user_id', $user->id)
-                ->whereIn('task_id', Task::withTrashed()->whereIn('project_id', $projectIds)->select('id'))
-                ->pluck('task_id');
-
-            $liveTasks = Task::query()->whereIn('id', $assignedTaskIds)->get(['id', 'title', 'user_id']);
-
-            TaskAssignment::query()
-                ->where('user_id', $user->id)
-                ->whereIn('task_id', $assignedTaskIds)
-                ->delete();
-
-            $team->members()->detach($user->id);
-
-            return $liveTasks;
+            return $this->removeFromTeamScope($team, $user);
         });
 
         $team->forgetRoleCache();
@@ -276,6 +301,39 @@ class TeamService
                     tasks: $tasks->map(fn (Task $task): array => ['id' => $task->id, 'title' => $task->title])->values()->all(),
                 ));
             });
+    }
+
+    /**
+     * Remove the user's project memberships and task assignments inside the team's projects
+     * (soft-deleted tasks included) and their team membership. Returns the live tasks that
+     * lost an assignment.
+     *
+     * @return Collection<int, Task>
+     */
+    private function removeFromTeamScope(Team $team, User $user): Collection
+    {
+        $projectIds = $team->projects()->pluck('projects.id');
+
+        ProjectMember::query()
+            ->where('user_id', $user->id)
+            ->whereIn('project_id', $projectIds)
+            ->delete();
+
+        $assignedTaskIds = TaskAssignment::query()
+            ->where('user_id', $user->id)
+            ->whereIn('task_id', Task::withTrashed()->whereIn('project_id', $projectIds)->select('id'))
+            ->pluck('task_id');
+
+        $liveTasks = Task::query()->whereIn('id', $assignedTaskIds)->get(['id', 'title', 'user_id']);
+
+        TaskAssignment::query()
+            ->where('user_id', $user->id)
+            ->whereIn('task_id', $assignedTaskIds)
+            ->delete();
+
+        $team->members()->detach($user->id);
+
+        return $liveTasks;
     }
 
     /**
