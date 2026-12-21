@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 724 passed, 2976 assertions (about 20 s on SQLite, about 56 s on PostgreSQL). Counted after P2-16. History: 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 810 passed, 3937 assertions (about 30 s on SQLite, about 64 s on PostgreSQL). Counted after P2-03. History: 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -27,9 +27,11 @@
 | `AccountDeletionTest` | 49 | Q23, G3 and G9: blocked sole owner, team reassignment, assignments, independent tasks with counted confirmation, solo team archive and delete, archived teams, comments and logs kept, events and invitations reassigned, watchers deleted (P1-14) |
 | `PolicyDenialReasonTest` | 41 | Q26: the denial message of every team, project and task rule comes from `DenialReason` (P1-17) |
 | `DisabledControlsTest` | 128 | Q26: `x-ability-button` for every role and ability, the real team, project and task pages, archive reasons, non-members (P1-17) |
+| `TeamMemberManagementTest` | 64 | P2-03: role change, remove, leave and transfer through the routes per role and action, last-owner guard, archived team, team floor, no add route, 404 (Q5, Q18, Q22, Q29) |
+| `TeamMembersPageTest` | 21 | P2-03: members list with roles, every control enabled or disabled with its reason per role, archived team, no per-project exclusion (Q26, Q29) |
 | `ArchiveRestoreScreensTest` | 38 | P2-16: archive and restore routes per role, banner, archive and restore buttons, team restore keeps projects archived on their own, 404 (Q24, Q27) |
 | `HardDeleteDialogTest` | 33 | P2-16: delete control states, dialog markup, impact route counts, stale count answers 422 and deletes nothing, reload then succeed (Q24, G8) |
-| `TaskTrashTest` | 23 | P2-16: Trash page, cascade-only restore, earlier subtask stays deleted, archived project refusal, roles, 404 (Q20, Q27) |
+| `TaskTrashTest` | 24 | P2-16: Trash page, cascade-only restore, earlier subtask stays deleted, archived project refusal, roles, 404 (Q20, Q27) |
 | `EmailChangeReverificationTest` | 8 | Q25: unverify, one notification, `verified` redirect, unchanged email, invalid or taken email, in the settings form and the Fortify action (P1-16) |
 | `TeamOwnershipTest` | 28 | Ownership transfer, owner_id sync, service-level admin rules (P1-13) |
 | `SubtaskAndMoveRulesTest` | 26 | Q19 subtask project rule, Q20 cascade and restore, Q21 move rule, preview and assignment cancellation, assignee sync on update (P1-12) |
@@ -55,7 +57,7 @@ One line per decision. Write each test before the code (Pest, run on SQLite and 
 
 | Q | Test (Feature unless noted) | Item |
 |---|---|---|
-| Q18 | Removing or leaving a member deletes their `project_members` rows for that team's projects only, cancels their assignments there only (assignments in other teams and on independent tasks stay), and leaves every task in place. Soft-deleted tasks have their assignments cancelled but are not notified about. Each creator of an affected live task is notified once, with all their affected tasks. The leaving person is never notified about their own tasks. No notification is sent when nothing was cancelled. The last owner cannot be removed or leave (`LastOwnerException`, nothing changes). Implemented in `TeamService::removeMember()` and `leave()`, **not reachable from the UI until P2-03 adds the routes** | P1-11 |
+| Q18 | Removing or leaving a member deletes their `project_members` rows for that team's projects only, cancels their assignments there only (assignments in other teams and on independent tasks stay), and leaves every task in place. Soft-deleted tasks have their assignments cancelled but are not notified about. Each creator of an affected live task is notified once, with all their affected tasks. The leaving person is never notified about their own tasks. No notification is sent when nothing was cancelled. The last owner cannot be removed or leave (`LastOwnerException`, nothing changes). Implemented in `TeamService::removeMember()` and `leave()`, reachable from the team page since P2-03 (`TeamMemberController`) | P1-11 |
 | Q19 | Creating or updating a subtask with a parent in another project, or an independent parent with a project, fails validation. An independent parent accepts only independent subtasks. A subtask cannot be moved to another project on its own (validation error on `project_id`, `DomainException` in `TaskService::move()`), but can be detached and moved in one request | P1-12 |
 | Q20 | Soft-deleting a parent soft-deletes all its subtasks (nested levels too), each marked with `deleted_with_task_id`. Restoring the parent restores the marked subtasks together. A subtask deleted earlier is not restored, even in the same second. Restoring a middle task restores only its own cascaded subtasks. Works through the delete route and `TaskService::restore()` **Trash and restore through HTTP in P2-16** (`TaskTrashTest`): a restore of the parent leaves the earlier-deleted subtask in the trash, and a task of an archived project cannot be restored. | P1-12 |
 | Q21 | Moving a task needs `createTask` on the target (viewer and non-member are rejected). `GET tasks/{task}/move-preview?project_id=` returns the warning data (affected task ids, assignees who lose access with their task ids) and saves nothing. After saving, only those lose their assignment, and the redirect carries them in the `removed_assignees` flash. Subtasks, including nested and soft-deleted ones, move with the parent (G2). Moving to "no project" needs no target right, and assignees who are not the actor's teammates lose their assignment | P1-12 |
