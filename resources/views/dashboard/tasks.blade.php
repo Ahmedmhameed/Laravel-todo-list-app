@@ -207,6 +207,9 @@
                                             </div>
                                         </div>
 
+                                        {{-- Quick status change (P2-08) --}}
+                                        <div class="ml-2 shrink-0"><x-task.status-menu :task="$task" /></div>
+
                                         {{-- Assignee Avatar --}}
                                         @if ($task->assignees->first())
                                             <x-ui.avatar :src="$task->assignees->first()->profile_photo_url ?? null" :alt="$task->assignees->first()->name"
@@ -233,6 +236,7 @@
             {{-- ────────────────────────────────────────────
             BOARD VIEW — Kanban columns by status
             ──────────────────────────────────────────── --}}
+            <div data-board-banner role="status" aria-live="polite" class="mb-2 hidden rounded-lg border border-outline-variant/30 bg-surface-container px-3 py-2 text-sm text-on-surface" x-show="view === 'board'"></div>
             <div x-show="view === 'board'" x-transition:enter="transition ease-out duration-200"
                 x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
                 class="h-full flex gap-lg overflow-x-auto pb-4">
@@ -251,7 +255,8 @@
                         $meta = $statusMeta[$status->value] ?? $statusMeta['backlog'];
                     @endphp
 
-                        <div class="w-[320px] shrink-0 flex flex-col h-full" id="board-col-{{ $status->value }}">
+                        <div class="w-[320px] shrink-0 flex flex-col h-full rounded-xl transition-shadow" id="board-col-{{ $status->value }}"
+                            data-board-col="{{ $status->value }}" data-board-label="{{ $meta['label'] }}" data-board-border="{{ $meta['border'] }}">
                             {{-- Column Header --}}
                             <div class="flex items-center justify-between mb-4 px-2">
                                 <div class="flex items-center gap-2">
@@ -268,7 +273,7 @@
                             </div>
 
                             {{-- Column Cards --}}
-                            <div class="flex-1 space-y-3 overflow-y-auto pr-1 custom-scrollbar">
+                            <div class="flex-1 space-y-3 overflow-y-auto pr-1 custom-scrollbar" data-board-cards>
                                 @forelse ($colTasks as $task)
                                     @php
                                         $taskPayload = [
@@ -292,8 +297,10 @@
                                             'canManage' => $task->canBeManagedBy(auth()->user()),
                                         ];
                                     @endphp
-                                    <div class="glass-panel p-4 rounded-xl border-l-4 {{ $meta['border'] }} hover:translate-y-[-2px] transition-all cursor-grab active:cursor-grabbing"
-                                        id="board-task-{{ $task->id }}" @click="openDetails($el)"
+                                    @php $mayDrag = \Illuminate\Support\Facades\Gate::forUser(auth()->user())->allows('updateProgress', $task); @endphp
+                                    <div class="glass-panel p-4 rounded-xl border-l-4 {{ $meta['border'] }} hover:translate-y-[-2px] transition-all {{ $mayDrag ? 'cursor-grab active:cursor-grabbing' : '' }}"
+                                        id="board-task-{{ $task->id }}" data-board-card="{{ $task->id }}" data-board-border="{{ $meta['border'] }}"
+                                        @if ($mayDrag) draggable="true" @endif @click="openDetails($el)"
                                         data-task="{{ json_encode($taskPayload) }}">
                                         {{-- Project Tag (top) --}}
                                         @if ($task->project)
@@ -307,6 +314,9 @@
                                         <p class="font-body-md text-body-md font-semibold text-on-surface mb-3 line-clamp-2">
                                             {{ $task->title }}
                                         </p>
+
+                                        {{-- Move without dragging: the same menu as the list rows (P2-08) --}}
+                                        <div class="mb-3"><x-task.status-menu :task="$task" layout="board" /></div>
 
                                         {{-- Progress Bar --}}
                                         @if ($task->progress_percentage > 0)
@@ -604,5 +614,118 @@
                 },
             };
         }
+    </script>
+
+    <script>
+        /*
+         * Quick status change and board drag (P2-08, G16). Both go through PATCH tasks/{task}/status.
+         * Without JavaScript the menu forms post normally and redirect back. Here they become fetch
+         * calls: the page updates in place, a stale card is put where the server says it is, and a
+         * refusal shows its reason.
+         */
+        (() => {
+            const token = @js(csrf_token());
+            const banner = document.querySelector('[data-board-banner]');
+            const say = (text, tone = 'info') => {
+                if (!banner) return;
+                banner.textContent = text;
+                banner.classList.toggle('hidden', !text);
+                banner.classList.toggle('text-error', tone === 'error');
+            };
+            const labels = {};
+            document.querySelectorAll('[data-board-col]').forEach((col) => labels[col.dataset.boardCol] = col.dataset.boardLabel);
+            const labelOf = (status) => labels[status] || status.replace('_', ' ');
+
+            const refreshCounts = () => document.querySelectorAll('[data-board-col]').forEach((col) => {
+                const count = col.querySelector('.rounded.text-\\[10px\\]');
+                if (count) count.textContent = col.querySelectorAll('[data-board-card]').length;
+            });
+
+            const apply = (id, task) => {
+                document.querySelectorAll(`#list-task-${id}, #board-task-${id}`).forEach((el) => {
+                    el.dataset.task = JSON.stringify(Object.assign(JSON.parse(el.dataset.task), task));
+                });
+                document.querySelectorAll(`[data-status-label="${id}"]`).forEach((el) => el.textContent = labelOf(task.status));
+                document.querySelectorAll(`[data-task-id="${id}"] [data-status-from]`).forEach((el) => el.value = task.status);
+                const listRow = document.getElementById(`list-task-${id}`);
+                if (listRow) listRow.classList.toggle('opacity-70', task.status === 'completed');
+                const card = document.getElementById(`board-task-${id}`);
+                const target = document.querySelector(`[data-board-col="${task.status}"]`);
+                if (card && target && card.closest('[data-board-col]') !== target) {
+                    const oldBorder = card.closest('[data-board-col]')?.dataset.boardBorder;
+                    target.querySelector('[data-board-cards]').prepend(card);
+                    (oldBorder || '').split(' ').filter(Boolean).forEach((c) => card.classList.remove(c));
+                    (target.dataset.boardBorder || '').split(' ').filter(Boolean).forEach((c) => card.classList.add(c));
+                    card.dataset.boardBorder = target.dataset.boardBorder;
+                    refreshCounts();
+                }
+                document.querySelectorAll(`[data-status-menu="${id}"] details`).forEach((d) => d.removeAttribute('open'));
+            };
+
+            const send = async (id, status, from) => {
+                const response = await fetch(@js(url('tasks')) + `/${id}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ status, from }),
+                });
+                const body = await response.json().catch(() => ({}));
+                if (response.ok || response.status === 409) {
+                    apply(id, body.task);
+                    say(response.status === 409
+                        ? `This task was already moved to ${labelOf(body.status)} by someone else. Nothing was changed.`
+                        : (body.changed ? `Moved to ${labelOf(body.status)}.` : ''));
+                    return;
+                }
+                say(body.message || 'The status could not be changed.', 'error');
+            };
+
+            document.addEventListener('submit', (event) => {
+                const form = event.target.closest('[data-status-form]');
+                if (!form) return;
+                event.preventDefault();
+                send(form.dataset.taskId, form.dataset.statusValue, form.querySelector('[data-status-from]').value);
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key !== 'Escape') return;
+                document.querySelectorAll('[data-status-menu] details[open]').forEach((d) => {
+                    d.removeAttribute('open');
+                    d.querySelector('summary')?.focus();
+                });
+            });
+
+            let dragged = null;
+            document.addEventListener('dragstart', (event) => {
+                const card = event.target.closest?.('[data-board-card][draggable="true"]');
+                if (!card) return;
+                dragged = card;
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', card.dataset.boardCard);
+                card.classList.add('opacity-50');
+            });
+            document.addEventListener('dragend', () => {
+                dragged?.classList.remove('opacity-50');
+                dragged = null;
+                document.querySelectorAll('[data-board-col]').forEach((c) => c.classList.remove('ring-2', 'ring-primary'));
+            });
+            document.addEventListener('dragover', (event) => {
+                const col = event.target.closest?.('[data-board-col]');
+                if (!dragged || !col) return;
+                event.preventDefault();
+                document.querySelectorAll('[data-board-col]').forEach((c) => c.classList.toggle('ring-2', c === col));
+                document.querySelectorAll('[data-board-col]').forEach((c) => c.classList.toggle('ring-primary', c === col));
+                const from = JSON.parse(dragged.dataset.task).status;
+                say(from === col.dataset.boardCol ? '' : `Drop to move to ${col.dataset.boardLabel}.`);
+            });
+            document.addEventListener('drop', (event) => {
+                const col = event.target.closest?.('[data-board-col]');
+                if (!dragged || !col) return;
+                event.preventDefault();
+                const id = dragged.dataset.boardCard;
+                const from = JSON.parse(dragged.dataset.task).status;
+                if (from !== col.dataset.boardCol) send(id, col.dataset.boardCol, from);
+                else say('');
+            });
+        })();
     </script>
 @endpush

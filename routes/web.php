@@ -8,6 +8,7 @@ use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TaskStatusController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TeamInvitationController;
 use App\Http\Controllers\TeamMemberController;
@@ -53,6 +54,7 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::post('tasks/{task}/checklist/{item}/toggle', [ChecklistController::class, 'toggle'])->whereNumber('item')->name('tasks.checklist.toggle');
     Route::post('tasks/{task}/checklist/{item}/move', [ChecklistController::class, 'move'])->whereNumber('item')->name('tasks.checklist.move');
     Route::delete('tasks/{task}/checklist/{item}', [ChecklistController::class, 'destroy'])->whereNumber('item')->name('tasks.checklist.destroy');
+    Route::patch('tasks/{task}/status', [TaskStatusController::class, 'update'])->name('tasks.status');
     Route::resource('tasks', TaskController::class);
     Route::get('projects/{project}/deletion-impact', [ProjectController::class, 'deletionImpact'])->name('projects.deletion-impact');
     Route::post('projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
