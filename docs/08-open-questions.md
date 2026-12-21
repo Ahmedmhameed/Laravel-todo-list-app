@@ -44,9 +44,9 @@ Decisions for the project owner. On 2026-12-20 the owner accepted **every recomm
 | Q5 | Phase 1 adds the `leave` and `transferOwnership` abilities. The routes ship with P2-03 |
 | Task creator who is a project viewer | Project role governs project tasks, so the creator cannot edit after being demoted to viewer. Creator rights apply in full only to independent tasks |
 
-## Follow-up readings for Q18 to Q29 (G1 to G9)
+## Follow-up readings for Q18 to Q29 (G1 to G10)
 
-These fall out of Q18 to Q29 but the decisions do not state them. The owner accepted G1 to G5 exactly as written on 2026-12-20. G6 to G8 were added and decided the same day. G9 was decided on 2026-12-21.
+These fall out of Q18 to Q29 but the decisions do not state them. The owner accepted G1 to G5 exactly as written on 2026-12-20. G6 to G8 were added and decided the same day. G9 and G10 were decided on 2026-12-21.
 
 | # | Gap | Decision | Affects | Status |
 |---|---|---|---|---|
@@ -59,3 +59,4 @@ These fall out of Q18 to Q29 but the decisions do not state them. The owner acce
 | G7 | Q22: ownership transfers while the team has other owners | The old owner becomes an admin. The other owners keep their roles, and `teams.owner_id` moves to the new owner. The team keeps at least one owner | P1-13 | **Decided 2026-12-20** |
 | G8 | Q24: when may a team or project be hard deleted? | Only while archived (archive first), never while active. Team: owner only. Project: owner and admin. Both need the counted confirmation. Q8 had the project delete as owner-only. This replaces it | P1-15 | **Decided 2026-12-20** |
 | G9 | Q23: what happens to the other records a deleted user created? | Task comments are kept and show their author as "deleted user" (`task_comments.user_id` is nullable, `SET NULL`). Activity log entries are kept the same way (`activity_logs.user_id` `SET NULL`). Events (`created_by`) and invitations (`invited_by`) of a team are reassigned to the team owner, and pending invitations stay pending. Personal events, which belong to no team, go with the user. Task watchers are deleted with the user | P1-14 | **Decided 2026-12-21** |
+| G10 | Q20: restoring a subtask whose parent is still in the trash | Refused. The parent must be restored first, which brings back the subtasks the cascade deleted. A subtask deleted earlier stays in the trash and can be restored on its own once the parent is back | P2-16 | **Decided 2026-12-21** |

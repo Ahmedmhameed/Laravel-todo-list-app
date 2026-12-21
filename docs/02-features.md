@@ -52,7 +52,7 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 | F27 | Activity log | **UI mockup only** | Page is static. `ActivityLog` is never written. Table requires `team_id` and `project_id`, so personal tasks cannot be logged | Observers write entries, page reads them |
 | F28 | Notifications | **UI mockup only** | Page and navbar dropdown are static. Laravel `notifications` table exists. No Notification classes, jobs or mail beyond Fortify's | Database + mail notifications, unread badge, mark as read |
 | F29 | Global search | **UI mockup only** | `Route::view`, no query handling. Only the task page has its own `q` filter | Search tasks, projects, teams the user can access |
-| F30 | Archive / restore | **Partial** | P2-16: archive and restore buttons, archived banner and the counted hard-delete dialog on team and project cards and pages, and a real Trash page (`trash.index`) with `tasks.restore`. The old static page `dashboard/archive` is still a mockup, with fake data and no route logic, and is not linked from the sidebar | Replace or remove the static archive page. A list of archived teams and projects is not built, archived items stay in the normal lists with an Archived badge |
+| F30 | Archive / restore | **Partial** | P2-16: archive and restore buttons, archived banner and the counted hard-delete dialog on team and project cards and pages, and a real Trash page (`trash.index`) with `tasks.restore`. The old static mockup page `dashboard/archive` (fake data, no logic) is removed, together with its route `dashboard.archive`. The sidebar has a Trash link instead | A list of archived teams and projects is not built: archived items stay in the normal lists with an Archived badge |
 
 ## E. Platform
 
