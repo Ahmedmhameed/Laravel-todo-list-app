@@ -48,9 +48,11 @@ Team role is the default on every project in the team. A project role **override
 | Archive team (Q24, Q27) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Restore an archived team | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Hard delete team: only while archived, with the counted confirmation (Q24, G8). Disabled reason: owner "Archive it first…", everyone else "Only the owner can delete." (walkthrough 19) | ✓ | ✗ | ✗ | ✗ | ✗ |
-| Invite members as member or viewer | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Invite members as member or viewer (P2-04: `TeamPolicy::invite` returns the reason; a member or viewer sees the form disabled with "Only owners and admins can do this.") | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Invite as admin (Q22) | ✓ | ✗ | ✗ | ✗ | ✗ |
-| Resend or revoke a pending invitation (Q28) | ✓ | ✓ (member and viewer invitations) | ✗ | ✗ | ✗ |
+| Resend or revoke a pending or expired invitation (Q28, G4; `resendInvitation`, `revokeInvitation`; an admin on an admin invitation sees "Only the owner can change or remove admins."; accepted, declined and revoked ones cannot be resent or revoked) | ✓ | ✓ (member and viewer invitations) | ✗ | ✗ | ✗ |
+| Accept or decline an invitation (Q6, Q7): only the account whose email equals the invited email, verified, invitation pending and team not archived. Others get a message on the link and 404 on the id routes | invited person | | | | |
+| See the invitation list of a team | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Change roles of members and viewers (admins only between member and viewer) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Add, remove or change an **admin** (Q22, P1-13) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Remove a member or viewer | ✓ | ✓ | ✗ | ✗ | ✗ |

@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 1008 passed, 4665 assertions (about 97 s on SQLite, about 192 s on PostgreSQL). Counted after walkthrough group 4. History: 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 1077 passed, 4929 assertions (about 41 s on SQLite, about 91 s on PostgreSQL). Counted after P2-04. History: 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -16,6 +16,9 @@
 | `ProjectScopeTest` | 5 | `project_id` / `project_slug` scoping |
 | `EmailVerificationGateTest` | 21 | `verified` middleware on app routes |
 | `MassAssignmentTest` | 5 | Forged `user_id`, `owner_id`, `created_by`, `completed_at` |
+| `InvitationSendingTest` | 23 | P2-04: who may invite which role, mail recipient and URL, hash only in the database, unique token, duplicate pending, invite form per role |
+| `InvitationAcceptTest` | 23 | P2-04: email match (Q7), single use, expired, revoked, declined, archived, no downgrade, banner |
+| `InvitationManageTest` | 23 | P2-04: resend (new token, expiry, old link dead), revoke, admin on admin invitation, 404, archived, pending list |
 | `SchemaFixesTest` | 22 | D1 to D5 (pivot, nullable scopes, role cast, hashed tokens, legacy upgrade, full seed) |
 | `LegacyAssigneeRemovalTest` | 7 | `assignee_id` removal and data move |
 | `MemberRemovalCascadeTest` | 12 | Q18: memberships and assignments cancelled on leave or removal, creators notified (P1-11) |
