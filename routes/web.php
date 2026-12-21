@@ -30,7 +30,6 @@ Route::group([
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::view('/activity', 'dashboard.activity')->name('activity');
-    Route::view('/archive', 'dashboard.archive')->name('archive');
     Route::view('/search', 'dashboard.search')->name('search');
     Route::view('/notifications', 'dashboard.notifications')->name('notifications');
 });

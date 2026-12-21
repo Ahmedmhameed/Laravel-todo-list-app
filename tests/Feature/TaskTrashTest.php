@@ -6,6 +6,7 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 
 /**
  * P2-16 (Q20, Q27): the Trash page and task restore. Restoring a parent restores only the
@@ -236,4 +237,15 @@ describe('trash page', function () {
         $this->get(route('trash.index'))->assertRedirect();
         $this->actingAs(User::factory()->unverified()->create())->get(route('trash.index'))->assertRedirect(route('verification.notice'));
     });
+});
+
+it('no longer has the static archive mockup page or a link to it (P2-16)', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get('/dashboard/archive')->assertNotFound();
+    expect(Route::has('dashboard.archive'))->toBeFalse();
+
+    $html = $this->actingAs($user)->get(route('trash.index'))->getContent();
+
+    expect($html)->not->toContain('dashboard/archive')->toContain(route('trash.index', [], false));
 });
