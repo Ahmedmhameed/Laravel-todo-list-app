@@ -47,7 +47,7 @@ Team role is the default on every project in the team. A project role **override
 | Edit name, description, color | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Archive team (Q24, Q27) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Restore an archived team | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Hard delete team: only while archived, with the counted confirmation (Q24, G8) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Hard delete team: only while archived, with the counted confirmation (Q24, G8). Disabled reason: owner "Archive it first…", everyone else "Only the owner can delete." (walkthrough 19) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Invite members as member or viewer | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Invite as admin (Q22) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Resend or revoke a pending invitation (Q28) | ✓ | ✓ (member and viewer invitations) | ✗ | ✗ | ✗ |
@@ -67,7 +67,7 @@ Team role is the default on every project in the team. A project role **override
 | Edit project details, status | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Archive project (Q24, Q27) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Restore an archived project (not while its team is archived) | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Hard delete project: only while archived, with the counted confirmation (Q24, G8) | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Hard delete project: only while archived, with the counted confirmation (Q24, G8). Disabled reason: owner and admin "Archive it first…", member and viewer "Only owners and admins can do this." (walkthrough 19) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Change anything while the project is archived, including its tasks (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ |
 | Manage project members (never removes team members' viewer floor, Q29) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Create tasks (creator must hold at least Member) | ✓ | ✓ | ✓ | ✗ | ✗ |
@@ -109,6 +109,7 @@ Team role is the default on every project in the team. A project role **override
 | **Admin management:** only the owner adds, removes or changes admins. Admins manage plain members only | Q22 | P1-13 (done) |
 | **Progress (G11):** the progress of a project and of a team is `completed / total` of its **live top-level tasks** (not in the trash, no parent), rounded to a whole percent. Subtasks never count. Tasks have no archive state of their own, so today "archived tasks" means the tasks of an archived project: a team's progress leaves them out, while an archived project still shows its own frozen progress. No tasks gives 0%, never a division error. One calculation, `ProgressService`, feeds both pages | G11 | P2-01, P2-02 |
 | **Workspace pages (P2-01, P2-02):** `GET teams/{team}` and `GET projects/{project}` (and their `dashboard/...` twins) are the real pages. Both resolve through the visibility scope, so a non-member gets 404. The team page lists the projects of `ProjectService::queryForUser` for that team, archived ones with a badge. The project page lists the live top-level tasks of `TaskService::queryForUser` grouped by status and the members with their effective role (`Project::roleFor`): a project role overrides and is shown as is, an inherited team role is marked "from team". New task, edit, delete, archive and New project are ability buttons with the policy reason when denied | Q3, Q26, Q29 | P2-01, P2-02 (done) |
+| **Disabled control reason (walkthrough 12):** the reason is a tooltip (`role="tooltip"`, shown on hover or focus, above a fixed control), still tied to the button by `aria-describedby` and its `title`. It no longer sits in the row, so titles are not cut off | all | walkthrough 12 |
 | **Top-bar Create Task (walkthrough 7):** an ability button on every dashboard page. On a project page it is `ProjectPolicy::createTask` (viewer: "Viewers have read-only access. Ask an owner or admin for the Member role."; archived: the archive reason). Elsewhere it is `TaskPolicy::create` (open to everyone, independent tasks). Pages with a create dialog open it, every other page goes to `/tasks?create=1`. `controlsIn()` in tests ignores the top bar | viewer disabled on project pages | walkthrough 7 |
 | **Dashboard scope (walkthrough 6):** counts, recent tasks and charts use `TaskService::queryForUser`, so they match `/tasks` for assigned, project and team tasks | all | walkthrough 6 |
 | **Form input rules (walkthrough groups 1 and 2):** settings toggles are booleans (a checked box sends "on", an unchecked one sends 0) and are converted before validation. An empty task Progress means 0 (`StoreTaskRequest`, `TaskService::create`), and an empty progress on update keeps the stored value | n/a | walkthrough 1, 2 |

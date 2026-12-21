@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 966 passed, 4574 assertions (about 78 s on SQLite, about 176 s on PostgreSQL). Counted after walkthrough group 3. History: 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 1008 passed, 4665 assertions (about 97 s on SQLite, about 192 s on PostgreSQL). Counted after walkthrough group 4. History: 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -35,6 +35,7 @@
 | `ArchiveRestoreScreensTest` | 38 | P2-16: archive and restore routes per role, banner, archive and restore buttons, team restore keeps projects archived on their own, 404 (Q24, Q27) |
 | `HardDeleteDialogTest` | 33 | P2-16: delete control states, dialog markup, impact route counts, stale count answers 422 and deletes nothing, reload then succeed (Q24, G8) |
 | `TaskTrashTest` | 24 | P2-16: Trash page, cascade-only restore, earlier subtask stays deleted, archived project refusal, roles, 404 (Q20, Q27) |
+| `WalkthroughPolishTest` | 42 | walkthrough 12 to 20: tooltip reason, one badge, csrf meta, gradient button, titles, flash text and position, owner select, delete reasons, icon font |
 | `DashboardVisibilityTest` | 7 | walkthrough 6: visible-scope counts, recent tasks, labels, weekly and monthly charts |
 | `ProjectListProgressTest` | 3 | walkthrough 5: list and page show the same G11 percentage |
 | `CreateEntryPointsTest` | 17 | walkthrough 7, 9, 11: top-bar button per role, `?create=1`, project and team preselect, team error |
