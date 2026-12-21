@@ -96,6 +96,7 @@ class ProjectController extends Controller
             ->where('project_id', $project->id)
             ->whereNull('parent_task_id')
             ->with(['assignees', 'project'])
+            ->withChecklistCounts()
             ->withCount('subtasks')
             ->orderByRaw('due_date IS NULL')
             ->orderBy('due_date')

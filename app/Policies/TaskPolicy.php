@@ -55,9 +55,15 @@ class TaskPolicy
     /**
      * Change status and progress only.
      */
-    public function updateProgress(User $user, Task $task): bool
+    public function updateProgress(User $user, Task $task): Response
     {
-        return $this->frozenReason($task) === null && ($this->update($user, $task)->allowed() || $this->isAssignee($user, $task));
+        if ($reason = $this->frozenReason($task)) {
+            return $reason->deny();
+        }
+
+        $update = $this->update($user, $task);
+
+        return $update->allowed() || $this->isAssignee($user, $task) ? Response::allow() : $update;
     }
 
     public function assign(User $user, Task $task): Response

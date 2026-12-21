@@ -56,7 +56,7 @@ class TaskController extends Controller
         $view = $this->resolveView($request);
 
         // Defensive base query: only tasks the user is allowed to see.
-        $query = $this->tasks->queryForUser($user);
+        $query = $this->tasks->queryForUser($user)->withChecklistCounts();
 
         // Scope to a single project when one was requested.
         if ($project instanceof Project) {

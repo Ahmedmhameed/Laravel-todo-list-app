@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\ProjectController;
@@ -45,6 +46,12 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::post('tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
     Route::patch('tasks/{task}/comments/{comment}', [TaskCommentController::class, 'update'])->whereNumber('comment')->name('tasks.comments.update');
     Route::delete('tasks/{task}/comments/{comment}', [TaskCommentController::class, 'destroy'])->whereNumber('comment')->name('tasks.comments.destroy');
+    Route::get('tasks/{task}/checklist', [ChecklistController::class, 'index'])->name('tasks.checklist.index');
+    Route::post('tasks/{task}/checklist', [ChecklistController::class, 'store'])->name('tasks.checklist.store');
+    Route::patch('tasks/{task}/checklist/{item}', [ChecklistController::class, 'update'])->whereNumber('item')->name('tasks.checklist.update');
+    Route::post('tasks/{task}/checklist/{item}/toggle', [ChecklistController::class, 'toggle'])->whereNumber('item')->name('tasks.checklist.toggle');
+    Route::post('tasks/{task}/checklist/{item}/move', [ChecklistController::class, 'move'])->whereNumber('item')->name('tasks.checklist.move');
+    Route::delete('tasks/{task}/checklist/{item}', [ChecklistController::class, 'destroy'])->whereNumber('item')->name('tasks.checklist.destroy');
     Route::resource('tasks', TaskController::class);
     Route::get('projects/{project}/deletion-impact', [ProjectController::class, 'deletionImpact'])->name('projects.deletion-impact');
     Route::post('projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');

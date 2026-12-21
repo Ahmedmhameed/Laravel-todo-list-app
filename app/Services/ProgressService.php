@@ -53,6 +53,31 @@ class ProgressService
         );
     }
 
+    /**
+     * One task (G14): checklist items decide when there are any, else the manual value.
+     *
+     * @return array{completed: int, total: int, percent: int, source: string}
+     */
+    public function forTask(Task $task, ?int $manual = null): array
+    {
+        $manual ??= (int) $task->getRawOriginal('progress_percentage');
+        $attributes = $task->getAttributes();
+
+        if (array_key_exists('checklist_count', $attributes)) {
+            $total = (int) $attributes['checklist_count'];
+            $completed = (int) ($attributes['checklist_done_count'] ?? 0);
+        } elseif ($task->exists) {
+            $total = $task->checklist()->count();
+            $completed = $total > 0 ? $task->checklist()->where('completed', true)->count() : 0;
+        } else {
+            $total = $completed = 0;
+        }
+
+        return $total > 0
+            ? ['completed' => $completed, 'total' => $total, 'percent' => $this->percent($completed, $total), 'source' => 'checklist']
+            : ['completed' => 0, 'total' => 0, 'percent' => max(0, min(100, $manual)), 'source' => 'manual'];
+    }
+
     public function percent(int $completed, int $total): int
     {
         return $total > 0 ? (int) round($completed / $total * 100) : 0;

@@ -4,8 +4,11 @@ namespace App\Models;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Services\ProgressService;
 use App\Services\TaskService;
 use Database\Factories\TaskFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -107,9 +110,36 @@ class Task extends Model
         return $this->hasMany(TaskComment::class);
     }
 
+    /**
+     * Loads the checklist counts that the progress roll-up (G14) reads, so lists need no
+     * query per task.
+     *
+     * @param  Builder<Task>  $query
+     */
+    public function scopeWithChecklistCounts(Builder $query): void
+    {
+        $query->withCount(['checklist', 'checklist as checklist_done_count' => fn (Builder $items) => $items->where('completed', true)]);
+    }
+
     public function checklist(): HasMany
     {
-        return $this->hasMany(Checklist::class);
+        return $this->hasMany(Checklist::class)->orderBy('order')->orderBy('id');
+    }
+
+    /**
+     * G14: with checklist items the progress is the share of completed items and the stored
+     * manual value is ignored (never overwritten). Without items the stored value is used.
+     * The counts come from `withCount` when the list loaded them, else from one query.
+     *
+     * @return Attribute<int, int>
+     */
+    protected function progressPercentage(): Attribute
+    {
+        return Attribute::get(function ($value): int {
+            $totals = app(ProgressService::class)->forTask($this, (int) $value);
+
+            return $totals['percent'];
+        });
     }
 
     public function labels(): BelongsToMany
