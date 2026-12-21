@@ -21,7 +21,8 @@ use Illuminate\View\Component;
  * `$model` is the record the ability applies to, a class name for abilities without a
  * record (`create`), or a list of records meaning "allowed if it is allowed for any of them".
  * `$reasonHref` (an element id such as `#archive-team-5`) turns the reason into a link that
- * moves focus to the control that removes the reason.
+ * moves focus to the control that removes the reason. `$targetOverride` replaces the default
+ * `data-target` (for several controls with one ability on the same record, such as one per member).
  */
 class AbilityButton extends Component
 {
@@ -47,10 +48,11 @@ class AbilityButton extends Component
         public string $wrapperClass = '',
         public bool $iconOnly = false,
         public ?string $reasonHref = null,
+        ?string $targetOverride = null,
     ) {
         $this->response = $this->decide();
         $this->reasonId = 'ability-reason-'.Str::lower(Str::random(10));
-        $this->target = $this->describeTarget();
+        $this->target = $targetOverride ?? $this->describeTarget();
     }
 
     public function allowed(): bool
