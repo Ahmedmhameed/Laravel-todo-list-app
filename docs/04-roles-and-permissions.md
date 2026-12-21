@@ -98,6 +98,7 @@ Team role is the default on every project in the team. A project role **override
 | Post, edit, delete or reply while the project or its team is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | Watch | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Move to another project (actor must be a member of the target, with a warning listing assignees who lose their assignment, Q21, P1-12) | ✓ | ✓ | ✗ | ✗ | ✗ (independent: creator) | ✗ |
+| Add a subtask (P2-09, G17): the same people as edit all fields, on a parent that is at most at level two, in the parent's project. Edit, tick and delete a subtask follow the normal task rules, because it opens the same details dialog | ✓ | ✓ | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Soft delete parent: subtasks go with it, restore brings back only the subtasks the cascade deleted (Q20, P1-12) | ✓ | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Restore a task from the Trash (Q20, P2-16): same people as delete, never while the project or its team is archived (Q27), never while the parent is still in the trash (G10) | ✓ | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Any change while the project is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
@@ -109,6 +110,8 @@ Team role is the default on every project in the team. A project role **override
 **Labels and categories (P2-07, G15):** `GET teams/{team}/tags` (everyone in the team), `POST teams/{team}/labels` and `/categories`, `PATCH` and `DELETE …/labels/{label}` and `…/categories/{category}` (`TeamPolicy::manageTags`: owner and admin, never on an archived team). A label or category of another team answers 404. Tagging goes through `tasks.store` and `tasks.update` (`label_ids[]`, `category_id`), checked against the project's team; assignees who cannot edit fields have them dropped, as for every field.
 
 **Status change (P2-08, G16):** `PATCH tasks/{task}/status` with `status` and an optional `from`. It uses `TaskPolicy::updateProgress`, so a viewer gets 403 with the reason and a non-member 404. A `from` that is no longer the task's status returns 409 with the current card (JSON) or a redirect with an error message (form), and nothing is written. It never touches the project, assignees or other fields.
+
+**Subtasks (P2-09, G17):** at most three levels (task, subtask, sub-subtask). A task with live subtasks shows the share of completed direct subtasks as its progress, before checklist items (G14) and the manual value. Project and team progress stay G11.
 
 **Progress (G14):** with checklist items a task's progress is the share of completed items, and the manual progress field is ignored. Without items the manual field is used. A checklist is part of its task: it follows the task into the Trash and comes back on restore, and an archived project or team refuses every checklist write (Q27).
 
