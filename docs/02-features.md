@@ -2,7 +2,7 @@
 
 Status labels are defined in [README.md](README.md). "Target" is the behaviour v1 should reach.
 
-**Tally (after P2-05):** Done 7 · Partial 19 · UI mockup only 5 · Missing 2 · Dead code 3 · Removed 1 (37 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
+**Tally (after P2-06):** Done 8 · Partial 18 · UI mockup only 5 · Missing 2 · Dead code 3 · Removed 1 (37 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
 
 ## A. Account and security
 
@@ -27,7 +27,7 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 | F12 | Categories | **Partial** | Read-only: the task form lists them, seeded by `CategorySeeder`. Global, not per user or team. No CRUD | Decide scope (global vs team) and add management |
 | F13 | Assignees | **Partial** | Many-to-many via `task_assignments`, set on create and `sync` on update. `assignableUsers()` limits choices to people sharing a team. Not validated server-side (see F31). Legacy `assignee_id` still exists (F36) | Validate that assignees are project/team members, notify them |
 | F14 | Comments | **Done** | P2-05: post, reply, edit and delete on the task details dialog (`TaskCommentController`, `TaskCommentPolicy`, fragment `tasks.comments.index` loaded into the dialog, every action an `x-ability-button`). Viewers can comment (Q10), the author edits and deletes their own, owner and admin delete any comment on a project task, replies are one level deep, edited comments show "edited" with the time, archived projects and teams are read-only (Q27), a deleted author shows as "deleted user" (G9). Visibility scope on every route | Mentions and watcher alerts come with notifications (P2-11) |
-| F15 | Checklists | **Partial** | Table, model, `Task::checklist()`. No endpoint or UI | Add, tick, reorder items. Feed `progress_percentage` |
+| F15 | Checklists | **Done** | P2-06: add, edit, delete, reorder (move up and down) and tick on the task details dialog (`ChecklistController`, fragment `tasks.checklist.index`, every action an `x-ability-button`). Ticking follows status-and-progress rights, the other writes follow field-edit rights. While a task has items its progress is the share of done items (G14, `ProgressService::forTask`); without items the manual field is used. Items are not subtasks. They stay with a trashed task and return on restore. Archived projects and teams refuse every write (Q27) | None |
 | F16 | Labels | **Partial** | `Label` (team scoped) and seeder exist, but the `task_labels` pivot table has the wrong columns (see 05), so `Task::labels()` fails at query time. No UI | Fix the migration, then label CRUD and task tagging |
 | F17 | Watchers | **Partial** | `task_watchers` table, model, seeder. `Task` and `User` have **no** watchers relation. No UI | Follow/unfollow, notify watchers |
 

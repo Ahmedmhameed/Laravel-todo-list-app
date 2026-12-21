@@ -2,12 +2,13 @@
 
 ## Test coverage
 
-`php artisan test` → 1171 passed, 5351 assertions (about 62 s on SQLite, about 123 s on PostgreSQL). Counted after P2-05. History: 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 1215 passed, 5649 assertions (about 70 s on SQLite, about 129 s on PostgreSQL). Counted after P2-06. History: 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
 | `AuthenticationFlowsTest` | 15 | Login, register, logout, reset, verification, confirm password, 2FA screen |
 | `TaskManagerTest` | 2 | Task create/update/complete/delete, team + project creation |
+| `TaskChecklistTest` | 44 | P2-06: tick and edit rights per role, G14 progress roll-up, order, archive, trash and restore, 404, panel and ability buttons |
 | `TaskCommentsTest` | 52 | P2-05: post, edit, delete, reply per role, one-level replies, archive, independent tasks, deleted author, 404, panel and ability buttons |
 | `TeamPolicyTest`, `ProjectPolicyTest`, `TaskPolicyTest` | 24 + 22 + 22 | Every ability per role, effective role, project-over-team override |
 | `MemberManagementPolicyTest` | 21 | Actor role × target role for remove and re-role |
