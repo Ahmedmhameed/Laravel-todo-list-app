@@ -74,11 +74,11 @@ D1 to D5 were fixed in Phase 1 (P1-09, migrations dated 2026-12-20). D6 and D7 r
 
 ## Cascade behaviour
 
-**Today** (verified in the migrations at `05e9809`, except the Team and Project rows, which P1-15 changed). The **Target** column for User and Task is not implemented yet: it describes P1-14 (Q23) and P1-12 (done).
+**Today** (verified in the migrations at `05e9809`, except the User, Team and Project rows, which P1-14 and P1-15 changed). The **Target** column for Task is P1-12 (done).
 
 | Parent deleted | Today | Target (P1-14, P1-15) |
 |---|---|---|
-| User | Own tasks, teams, memberships, comments, assignments, settings, passkeys are removed (cascade) | Blocked while the user is the only owner of a team with other members. Tasks they created inside team projects are reassigned to the team owner. Their independent tasks are listed in the confirmation, then deleted. Their assignments are removed (Q23) |
+| User | **Implemented (P1-14).** `tasks.user_id` and `teams.owner_id` are `RESTRICT` (migration `restrict_user_delete_on_tasks_and_teams`, outside a transaction on SQLite), so the database refuses to delete a user who still created a task or is the recorded owner of a team. `UserService::deleteAccount` clears the way first: blocked for a sole owner of a team with other members, tasks and projects created in team projects go to the team owner, independent tasks and their subtasks are deleted after a counted confirmation, assignments are removed, a team owned alone is archived and hard deleted (G3). Comments, activity logs, events, invitations, watchers, settings, passkeys and memberships still cascade | Same |
 | Team | **Implemented (P1-15).** Only an archived team can be deleted, by its owner, after confirming the exact task and subtask counts (trashed included). `TeamService::delete` removes all tasks of its projects first, then the team with projects, members, labels, events, invitations and activity logs (cascade) | Same |
 | Project | **Implemented (P1-15).** `tasks.project_id` is `RESTRICT`, so the database refuses a delete while a task, trashed or not, still points at the project. `ProjectService::delete` deletes the tasks first (after the counted confirmation, archived project only), then the project. Members and events cascade | Same |
 | Task | Soft deleted. Comments, checklists, assignments stay until force delete | Soft-deleting a parent soft-deletes its subtasks. Restoring the parent restores them together (Q20) |
