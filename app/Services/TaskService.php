@@ -195,12 +195,54 @@ class TaskService
      */
     public function tasksRemovedWithProjects(array $projectIds): Collection
     {
-        $rows = DB::table('tasks')->whereIn('project_id', $projectIds)->get(['id', 'parent_task_id', 'deleted_at'])->keyBy('id');
+        return $this->withDescendants(
+            DB::table('tasks')->whereIn('project_id', $projectIds)->get(['id', 'title', 'parent_task_id', 'deleted_at'])
+        );
+    }
+
+    /**
+     * Every task an account deletion removes (Q23): the user's independent tasks, trashed
+     * ones included, plus all their descendants, whoever created them.
+     *
+     * @return Collection<int, object{id: int, title: string, parent_task_id: int|null, deleted_at: string|null}>
+     */
+    public function independentTasksOf(User $user): Collection
+    {
+        return $this->withDescendants(
+            DB::table('tasks')->where('user_id', $user->id)->whereNull('project_id')->get(['id', 'title', 'parent_task_id', 'deleted_at'])
+        );
+    }
+
+    /**
+     * @return DeletionImpact the counts of independentTasksOf()
+     */
+    public function deletionImpactForIndependentTasksOf(User $user): DeletionImpact
+    {
+        return $this->impactOf($this->independentTasksOf($user));
+    }
+
+    /**
+     * Permanently delete the user's independent tasks with their subtasks (trashed ones too).
+     */
+    public function purgeIndependentTasksOf(User $user): void
+    {
+        $this->purge($this->independentTasksOf($user));
+    }
+
+    /**
+     * Add every descendant (trashed ones too) of the given task rows.
+     *
+     * @param  Collection<int, object{id: int, title: string, parent_task_id: int|null, deleted_at: string|null}>  $roots
+     * @return Collection<int, object{id: int, title: string, parent_task_id: int|null, deleted_at: string|null}>
+     */
+    private function withDescendants(Collection $roots): Collection
+    {
+        $rows = $roots->keyBy('id');
         $frontier = $rows->keys()->all();
 
         while ($frontier !== []) {
             $children = collect($frontier)->chunk(500)->flatMap(
-                fn (Collection $ids) => DB::table('tasks')->whereIn('parent_task_id', $ids->all())->get(['id', 'parent_task_id', 'deleted_at'])
+                fn (Collection $ids) => DB::table('tasks')->whereIn('parent_task_id', $ids->all())->get(['id', 'title', 'parent_task_id', 'deleted_at'])
             )->reject(fn (object $row): bool => $rows->has($row->id));
 
             $frontier = $children->pluck('id')->all();
@@ -214,17 +256,33 @@ class TaskService
     }
 
     /**
-     * @param  array<int, int>  $projectIds
+     * @param  Collection<int, object{id: int, parent_task_id: int|null, deleted_at: string|null}>  $rows
      */
-    public function deletionImpactForProjects(array $projectIds): DeletionImpact
+    private function impactOf(Collection $rows): DeletionImpact
     {
-        $rows = $this->tasksRemovedWithProjects($projectIds);
-
         return new DeletionImpact(
             tasks: $rows->whereNull('parent_task_id')->count(),
             subtasks: $rows->whereNotNull('parent_task_id')->count(),
             trashed: $rows->whereNotNull('deleted_at')->count(),
         );
+    }
+
+    /**
+     * @param  Collection<int, object{id: int}>  $rows
+     */
+    private function purge(Collection $rows): void
+    {
+        $rows->pluck('id')
+            ->chunk(500)
+            ->each(fn (Collection $ids) => DB::table('tasks')->whereIn('id', $ids->all())->delete());
+    }
+
+    /**
+     * @param  array<int, int>  $projectIds
+     */
+    public function deletionImpactForProjects(array $projectIds): DeletionImpact
+    {
+        return $this->impactOf($this->tasksRemovedWithProjects($projectIds));
     }
 
     /**
@@ -235,10 +293,7 @@ class TaskService
      */
     public function purgeTasksOfProjects(array $projectIds): void
     {
-        $this->tasksRemovedWithProjects($projectIds)
-            ->pluck('id')
-            ->chunk(500)
-            ->each(fn (Collection $ids) => DB::table('tasks')->whereIn('id', $ids->all())->delete());
+        $this->purge($this->tasksRemovedWithProjects($projectIds));
     }
 
     /**

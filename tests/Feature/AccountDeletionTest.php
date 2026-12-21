@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\AccountDeletionBlockedException;
+use App\Exceptions\UnconfirmedAccountDeletionException;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\Team;
@@ -8,6 +9,16 @@ use App\Models\User;
 use App\Services\TeamService;
 use App\Services\UserService;
 use Illuminate\Support\Facades\DB;
+
+/**
+ * Delete the account with the confirmation the user would be shown.
+ */
+function deleteAccountConfirmed(User $user): void
+{
+    $service = app(UserService::class);
+
+    $service->deleteAccount($user, $service->deletionImpact($user)->asConfirmation());
+}
 
 /**
  * A team owned by someone else with the user as a plain member.
@@ -33,7 +44,7 @@ describe('blocked case (Q23)', function () {
         $task = projectTask($project, $user);
         $task->assignees()->attach($user->id, ['assigned_by' => $user->id, 'assigned_at' => now()]);
 
-        expect(fn () => app(UserService::class)->deleteAccount($user))
+        expect(fn () => app(UserService::class)->deleteAccount($user, []))
             ->toThrow(AccountDeletionBlockedException::class, $team->name);
 
         expect(User::find($user->id))->not->toBeNull()
@@ -54,7 +65,7 @@ describe('blocked case (Q23)', function () {
         $exception = null;
 
         try {
-            app(UserService::class)->deleteAccount($user);
+            app(UserService::class)->deleteAccount($user, []);
         } catch (AccountDeletionBlockedException $caught) {
             $exception = $caught;
         }
@@ -68,7 +79,7 @@ describe('blocked case (Q23)', function () {
         [$team] = teamWithMember('owner', Team::factory()->create(['owner_id' => $user->id, 'archived_at' => now()]), $user);
         teamWithMember('member', $team);
 
-        expect(fn () => app(UserService::class)->deleteAccount($user))->toThrow(AccountDeletionBlockedException::class);
+        expect(fn () => app(UserService::class)->deleteAccount($user, []))->toThrow(AccountDeletionBlockedException::class);
     });
 
     it('succeeds after the ownership was transferred', function () {
@@ -79,7 +90,7 @@ describe('blocked case (Q23)', function () {
         $task = projectTask($project, $user);
 
         app(TeamService::class)->transferOwnership($team, $successor, $user);
-        app(UserService::class)->deleteAccount($user);
+        deleteAccountConfirmed($user);
 
         expect(User::find($user->id))->toBeNull()
             ->and($team->fresh()->owner_id)->toBe($successor->id)
@@ -93,7 +104,7 @@ describe('blocked case (Q23)', function () {
         [, $coOwner] = teamWithMember('owner', $team);
         $task = projectTask(Project::factory()->create(['team_id' => $team->id]), $user);
 
-        app(UserService::class)->deleteAccount($user);
+        deleteAccountConfirmed($user);
 
         expect(User::find($user->id))->toBeNull()
             ->and($team->fresh()->owner_id)->toBe($coOwner->id)
@@ -111,7 +122,7 @@ describe('team reassignment (Q23)', function () {
         $trashed->delete();
         $someoneElses = projectTask($project, $owner);
 
-        app(UserService::class)->deleteAccount($user);
+        deleteAccountConfirmed($user);
 
         expect(Task::withTrashed()->whereKey([$task->id, $sub->id, $trashed->id])->pluck('user_id')->unique()->all())->toBe([$owner->id])
             ->and($sub->fresh()->parent_task_id)->toBe($task->id)
@@ -126,7 +137,7 @@ describe('team reassignment (Q23)', function () {
         $first = projectTask($firstProject, $user);
         $second = projectTask($secondProject, $user);
 
-        app(UserService::class)->deleteAccount($user);
+        deleteAccountConfirmed($user);
 
         expect($first->fresh()->user_id)->toBe($firstOwner->id)
             ->and($second->fresh()->user_id)->toBe($secondOwner->id);
@@ -140,7 +151,7 @@ describe('team reassignment (Q23)', function () {
         $task = projectTask($project, $user);
         $task->assignees()->attach($colleague->id, ['assigned_by' => $user->id, 'assigned_at' => now()]);
 
-        app(UserService::class)->deleteAccount($user);
+        deleteAccountConfirmed($user);
 
         $assignment = DB::table('task_assignments')->where('task_id', $task->id)->first();
 
@@ -155,7 +166,7 @@ describe('team reassignment (Q23)', function () {
         $project = Project::factory()->create(['team_id' => $team->id, 'created_by' => $user->id]);
         $task = projectTask($project, $owner);
 
-        app(UserService::class)->deleteAccount($user);
+        deleteAccountConfirmed($user);
 
         expect($project->fresh()->created_by)->toBe($owner->id)
             ->and($task->fresh())->not->toBeNull();
@@ -167,7 +178,7 @@ describe('team reassignment (Q23)', function () {
         $task = projectTask($project, $user);
         app(TeamService::class)->archive($team);
 
-        app(UserService::class)->deleteAccount($user);
+        deleteAccountConfirmed($user);
 
         expect($task->fresh()->user_id)->toBe($owner->id)
             ->and($team->fresh()->isArchived())->toBeTrue();
@@ -190,7 +201,7 @@ describe('assignments (Q23)', function () {
 
         $other->assignees()->attach($owner->id, ['assigned_by' => $owner->id, 'assigned_at' => now()]);
 
-        app(UserService::class)->deleteAccount($user);
+        deleteAccountConfirmed($user);
 
         expect(DB::table('task_assignments')->where('user_id', $user->id)->count())->toBe(0)
             ->and(DB::table('task_assignments')->where('user_id', $owner->id)->count())->toBe(1)
@@ -202,9 +213,128 @@ describe('assignments (Q23)', function () {
         [$team, $project] = teamWithProjectAndMember($user);
         projectWithMember('member', $project, $user);
 
-        app(UserService::class)->deleteAccount($user);
+        deleteAccountConfirmed($user);
 
         expect(DB::table('team_members')->where('user_id', $user->id)->count())->toBe(0)
             ->and(DB::table('project_members')->where('user_id', $user->id)->count())->toBe(0);
+    });
+});
+
+/**
+ * Independent tasks of the user: 2 tasks, 3 subtasks (one nested, one by someone else, one trashed)
+ * and a trashed task. Counts: 3 tasks, 3 subtasks, 2 of them trashed.
+ *
+ * @return array{user: User, tasks: array<int, Task>, other: Task}
+ */
+function userWithIndependentTasks(): array
+{
+    $user = User::factory()->create();
+    $first = Task::factory()->personal()->create(['user_id' => $user->id, 'title' => 'Buy milk']);
+    $second = Task::factory()->personal()->create(['user_id' => $user->id, 'title' => 'Tax return']);
+    $trashed = Task::factory()->personal()->create(['user_id' => $user->id, 'title' => 'Old idea']);
+    $sub = Task::factory()->personal()->create(['user_id' => $user->id, 'parent_task_id' => $first->id]);
+    Task::factory()->personal()->create(['user_id' => $user->id, 'parent_task_id' => $sub->id]);
+    $trashedSub = Task::factory()->personal()->create(['user_id' => User::factory()->create()->id, 'parent_task_id' => $second->id]);
+    $trashedSub->delete();
+    $trashed->delete();
+    $other = Task::factory()->personal()->create();
+
+    return ['user' => $user, 'tasks' => [$first, $second, $trashed, $sub, $trashedSub], 'other' => $other];
+}
+
+describe('independent tasks (Q23)', function () {
+    it('lists them with their counts, trashed ones included', function () {
+        ['user' => $user] = userWithIndependentTasks();
+
+        $impact = app(UserService::class)->deletionImpact($user);
+
+        expect($impact->independent->tasks)->toBe(3)
+            ->and($impact->independent->subtasks)->toBe(3)
+            ->and($impact->independent->trashed)->toBe(2)
+            ->and($impact->independentTaskTitles)->toEqualCanonicalizing(['Buy milk', 'Tax return', 'Old idea'])
+            ->and($impact->message())->toContain('3 independent tasks')->toContain('3 subtasks')->toContain('Buy milk');
+    });
+
+    it('does not count team tasks, other people\'s tasks or its own team tasks', function () {
+        $user = User::factory()->create();
+        [, $project] = teamWithProjectAndMember($user);
+        projectTask($project, $user);
+        Task::factory()->personal()->create();
+
+        $impact = app(UserService::class)->deletionImpact($user);
+
+        expect($impact->independent->total())->toBe(0)->and($impact->independentTaskTitles)->toBe([]);
+    });
+
+    it('deletes them with their subtasks, trashed ones too, after the counts are confirmed', function () {
+        ['user' => $user, 'tasks' => $tasks, 'other' => $other] = userWithIndependentTasks();
+        $assigned = $tasks[0];
+        $assigned->assignees()->attach($other->user_id, ['assigned_by' => $user->id, 'assigned_at' => now()]);
+
+        deleteAccountConfirmed($user);
+
+        expect(User::find($user->id))->toBeNull()
+            ->and(Task::withTrashed()->whereKey(collect($tasks)->pluck('id'))->count())->toBe(0)
+            ->and(Task::withTrashed()->where('user_id', $user->id)->count())->toBe(0)
+            ->and(Task::find($other->id))->not->toBeNull()
+            ->and(DB::table('task_assignments')->where('task_id', $assigned->id)->count())->toBe(0);
+    });
+
+    it('refuses without counts and changes nothing', function () {
+        ['user' => $user, 'tasks' => $tasks] = userWithIndependentTasks();
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, []))->toThrow(UnconfirmedAccountDeletionException::class);
+
+        expect(User::find($user->id))->not->toBeNull()
+            ->and(Task::withTrashed()->whereKey(collect($tasks)->pluck('id'))->count())->toBe(5);
+    });
+
+    it('refuses wrong, partial or non-numeric counts', function (array $confirmation) {
+        ['user' => $user, 'tasks' => $tasks] = userWithIndependentTasks();
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, $confirmation))->toThrow(UnconfirmedAccountDeletionException::class);
+
+        expect(User::find($user->id))->not->toBeNull()
+            ->and(Task::withTrashed()->whereKey(collect($tasks)->pluck('id'))->count())->toBe(5);
+    })->with([
+        'wrong tasks' => [['independent' => ['tasks' => 2, 'subtasks' => 3]]],
+        'wrong subtasks' => [['independent' => ['tasks' => 3, 'subtasks' => 2]]],
+        'missing subtasks' => [['independent' => ['tasks' => 3]]],
+        'not numbers' => [['independent' => ['tasks' => 'three', 'subtasks' => 'three']]],
+        'flat shape' => [['tasks' => 3, 'subtasks' => 3]],
+    ]);
+
+    it('refuses stale counts after a task was added', function () {
+        ['user' => $user] = userWithIndependentTasks();
+        $confirmation = app(UserService::class)->deletionImpact($user)->asConfirmation();
+        Task::factory()->personal()->create(['user_id' => $user->id]);
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, $confirmation))
+            ->toThrow(UnconfirmedAccountDeletionException::class, '4 independent tasks');
+
+        expect(User::find($user->id))->not->toBeNull();
+    });
+
+    it('still asks for the zero counts when there is nothing to delete', function () {
+        $user = User::factory()->create();
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, []))->toThrow(UnconfirmedAccountDeletionException::class);
+
+        deleteAccountConfirmed($user);
+
+        expect(User::find($user->id))->toBeNull();
+    });
+
+    it('rolls everything back when the confirmation is wrong, team tasks included', function () {
+        $user = User::factory()->create();
+        [$team, $project] = teamWithProjectAndMember($user);
+        $teamTask = projectTask($project, $user);
+        Task::factory()->personal()->create(['user_id' => $user->id]);
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, ['independent' => ['tasks' => 0, 'subtasks' => 0]]))
+            ->toThrow(UnconfirmedAccountDeletionException::class);
+
+        expect($teamTask->fresh()->user_id)->toBe($user->id)
+            ->and($team->members()->where('users.id', $user->id)->exists())->toBeTrue();
     });
 });
