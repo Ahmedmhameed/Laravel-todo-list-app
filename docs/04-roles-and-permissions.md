@@ -37,7 +37,7 @@ Verified at commit `05e9809` (after P1-10).
 | Creator | Task | `tasks.user_id` |
 | Non-member | none | no row |
 
-Team role is the default on every project in the team. A project role **overrides** it, whether it raises or narrows it (Q3). Nothing narrows below viewer: a team member always has at least viewer access to every project in the team, and v1 has no per-project exclusion (Q29).
+Team role is the default on every project in the team. A project role **overrides** it, whether it raises or narrows it (Q3). Nothing narrows below viewer: a team member always has at least viewer access to every project in the team, and v1 has no per-project exclusion (Q29). **G12:** a project role is admin, member or viewer. The owner role is not assignable at project level: the project creator keeps it and the team owner is owner on every project. Only team members can have a project role. Removing the override returns the person to the team default. The project owner (creator or team owner) sets and changes project admins; a project admin manages members and viewers only. Nobody changes their own project role or the owner's, and an archived project or team refuses every change (Q27).
 
 ## Team permissions
 
@@ -71,7 +71,8 @@ Team role is the default on every project in the team. A project role **override
 | Restore an archived project (not while its team is archived) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Hard delete project: only while archived, with the counted confirmation (Q24, G8). Disabled reason: owner and admin "Archive it first…", member and viewer "Only owners and admins can do this." (walkthrough 19) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Change anything while the project is archived, including its tasks (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Manage project members (never removes team members' viewer floor, Q29) | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Set or remove a project role override (G12, P2-18): admin, member or viewer, only for team members. Never removes a team member's viewer floor (Q29) | ✓ | ✓ (member and viewer overrides only) | ✗ | ✗ | ✗ |
+| Set or change a **project admin** override (G12) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Create tasks (creator must hold at least Member) | ✓ | ✓ | ✓ | ✗ | ✗ |
 
 ## Task permissions
