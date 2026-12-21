@@ -84,6 +84,7 @@ Team role is the default on every project in the team. A project role **override
 | View | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Edit all fields | ✓ | ✓ | ✗ | ✗ | ✓ (independent tasks; on project tasks the role decides) | ✗ |
 | Change status / progress only | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
+| Change status from a list row or by dragging a board card (G16, P2-08): the same rule as the line above. A drag changes the status only, never the project, assignees or order. A stale card (status already changed by someone else) gets the current status back and nothing is overwritten | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
 | Assign / unassign | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ |
 | Add or remove a task's labels and set its category (G15): the same people as edit all fields, and only from the task's own team | ✓ | ✓ | ✗ | ✗ | ✗ (independent tasks have none) | ✗ |
 | Tick or untick a checklist item (P2-06): the same people as status and progress | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
