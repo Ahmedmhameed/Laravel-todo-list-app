@@ -120,6 +120,13 @@ Task Details Dialog
                 </div>
             </section>
 
+            <!-- Comments (P2-05) -->
+            <section data-task-comments class="space-y-2" x-data="{ html: '' }"
+                x-effect="if (detailsOpen && detailsTask.id) { fetch('{{ url('tasks') }}/' + detailsTask.id + '/comments', { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(r => r.ok ? r.text() : '').then(t => html = t); } else { html = ''; }">
+                <h3 class="text-xs font-semibold text-outline uppercase tracking-widest">Comments</h3>
+                <div x-html="html"></div>
+            </section>
+
             <!-- Progress -->
             <section class="space-y-2">
                 <div class="flex items-center justify-between">

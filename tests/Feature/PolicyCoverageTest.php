@@ -1,6 +1,7 @@
 <?php
 
 use App\Policies\ProjectPolicy;
+use App\Policies\TaskCommentPolicy;
 use App\Policies\TaskPolicy;
 use App\Policies\TeamPolicy;
 
@@ -17,6 +18,7 @@ dataset('policy abilities', [
     'project' => [ProjectPolicy::class, [
         'viewAny', 'view', 'update', 'archive', 'restore', 'delete', 'manageMembers', 'createTask', 'setMemberRole', 'removeMemberOverride',
     ]],
+    'taskComment' => [TaskCommentPolicy::class, ['update', 'delete']],
     'task' => [TaskPolicy::class, [
         'viewAny', 'create', 'view', 'update', 'updateProgress', 'assign', 'delete', 'restore', 'comment', 'watch',
     ]],

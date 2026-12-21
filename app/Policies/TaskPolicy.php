@@ -109,9 +109,17 @@ class TaskPolicy
         return $this->delete($user, $task);
     }
 
-    public function comment(User $user, Task $task): bool
+    /**
+     * Post or reply (Q10, G13): everyone who can see the task, viewers included, unless the
+     * project or its team is archived (Q27).
+     */
+    public function comment(User $user, Task $task): Response
     {
-        return $this->frozenReason($task) === null && $this->view($user, $task);
+        if (! $this->view($user, $task)) {
+            return DenialReason::NotAMember->deny();
+        }
+
+        return ($reason = $this->frozenReason($task)) ? $reason->deny() : Response::allow();
     }
 
     public function watch(User $user, Task $task): bool

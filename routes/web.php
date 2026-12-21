@@ -5,6 +5,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TeamInvitationController;
@@ -40,6 +41,10 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::get('trash', [TrashController::class, 'index'])->name('trash.index');
     Route::post('tasks/{task}/restore', [TaskController::class, 'restore'])->withTrashed()->name('tasks.restore');
     Route::get('tasks/{task}/move-preview', [TaskController::class, 'movePreview'])->name('tasks.move-preview');
+    Route::get('tasks/{task}/comments', [TaskCommentController::class, 'index'])->name('tasks.comments.index');
+    Route::post('tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
+    Route::patch('tasks/{task}/comments/{comment}', [TaskCommentController::class, 'update'])->whereNumber('comment')->name('tasks.comments.update');
+    Route::delete('tasks/{task}/comments/{comment}', [TaskCommentController::class, 'destroy'])->whereNumber('comment')->name('tasks.comments.destroy');
     Route::resource('tasks', TaskController::class);
     Route::get('projects/{project}/deletion-impact', [ProjectController::class, 'deletionImpact'])->name('projects.deletion-impact');
     Route::post('projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');

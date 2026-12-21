@@ -21,6 +21,14 @@ class TaskComment extends Model
         'edited_at',
     ];
 
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['edited_at' => 'datetime'];
+    }
+
     public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class);

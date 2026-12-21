@@ -218,6 +218,22 @@ button. The existing task dialogs are reused. No board and no drag and drop here
             return {
                 createOpen: false,
                 detailsOpen: false,
+                init() {
+                    const openId = {{ (int) session('open_task') }};
+                    if (! openId) {
+                        return;
+                    }
+                    const row = [...document.querySelectorAll('[data-task]')].find((el) => {
+                        try {
+                            return JSON.parse(el.dataset.task).id === openId;
+                        } catch (e) {
+                            return false;
+                        }
+                    });
+                    if (row) {
+                        this.openDetails(row);
+                    }
+                },
                 editOpen: false,
                 deleteOpen: false,
                 detailsTask: {},

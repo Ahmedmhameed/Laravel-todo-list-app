@@ -531,6 +531,22 @@
                 },
                 createOpen: {{ request()->boolean('create') ? 'true' : 'false' }},
                 detailsOpen: false,
+                init() {
+                    const openId = {{ (int) session('open_task') }};
+                    if (! openId) {
+                        return;
+                    }
+                    const row = [...document.querySelectorAll('[data-task]')].find((el) => {
+                        try {
+                            return JSON.parse(el.dataset.task).id === openId;
+                        } catch (e) {
+                            return false;
+                        }
+                    });
+                    if (row) {
+                        this.openDetails(row);
+                    }
+                },
                 editOpen: false,
                 deleteOpen: false,
                 detailsTask: {},
