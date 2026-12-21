@@ -192,3 +192,71 @@ describe('queries', function () {
         expect($large)->toBe($small)->and($large)->toBeLessThanOrEqual(12);
     });
 });
+
+describe('the Completed card trend (G18)', function () {
+    function completedTrend(User $user): string
+    {
+        return collect(test()->actingAs($user)->get(route('dashboard.index'))->viewData('stats'))->firstWhere('label', 'Completed')['trend'];
+    }
+
+    function completedOn(User $user, $at, array $state = []): Task
+    {
+        return Task::factory()->create(['user_id' => $user->id, 'project_id' => null, 'parent_task_id' => null, 'status' => 'completed', 'completed_at' => $at, 'updated_at' => $at, ...$state]);
+    }
+
+    it('shows no change for a week with no completions on either side', function () {
+        $user = User::factory()->create();
+        Task::factory()->create(['user_id' => $user->id, 'project_id' => null, 'parent_task_id' => null, 'status' => 'backlog']);
+
+        expect(completedTrend($user))->toBe('No change vs last week');
+    });
+
+    it('shows the gain against the previous 7 days', function () {
+        $user = User::factory()->create();
+        foreach ([0, 1, 6] as $days) {
+            completedOn($user, now()->subDays($days));
+        }
+        completedOn($user, now()->subDays(8));
+
+        expect(completedTrend($user))->toBe('+2 completed vs last week');
+    });
+
+    it('shows a drop with a minus sign', function () {
+        $user = User::factory()->create();
+        completedOn($user, now()->subDay());
+        foreach ([7, 9, 12] as $days) {
+            completedOn($user, now()->subDays($days));
+        }
+
+        expect(completedTrend($user))->toBe('-2 completed vs last week');
+    });
+
+    it('shows no change when both weeks match, and ignores older completions', function () {
+        $user = User::factory()->create();
+        completedOn($user, now()->subDays(2));
+        completedOn($user, now()->subDays(10));
+        completedOn($user, now()->subDays(30));
+
+        expect(completedTrend($user))->toBe('No change vs last week');
+    });
+
+    it('counts like the chart: updated_at when completed_at is missing, no subtasks, no trashed', function () {
+        $user = User::factory()->create();
+        completedOn($user, null, ['updated_at' => now()->subDay()]);
+        $parent = completedOn($user, now());
+        completedOn($user, now(), ['parent_task_id' => $parent->id]);
+        completedOn($user, now())->delete();
+
+        expect(completedTrend($user))->toBe('+2 completed vs last week');
+    });
+
+    it('still shows the completion ratio in the productivity figure', function () {
+        $user = User::factory()->create();
+        completedOn($user, now());
+        Task::factory()->create(['user_id' => $user->id, 'project_id' => null, 'parent_task_id' => null, 'status' => 'backlog']);
+
+        $stats = $this->actingAs($user)->get(route('dashboard.index'))->viewData('stats');
+
+        expect(collect($stats)->firstWhere('label', 'Productivity')['value'])->toBe('50%');
+    });
+});

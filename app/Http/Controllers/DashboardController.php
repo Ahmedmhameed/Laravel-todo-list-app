@@ -29,8 +29,14 @@ class DashboardController extends Controller
             'count(*) as total,'
             .' coalesce(sum(case when status = ? then 1 else 0 end), 0) as completed,'
             .' coalesce(sum(case when status = ? then 1 else 0 end), 0) as in_progress,'
-            .' coalesce(sum(case when status <> ? and due_date < ? then 1 else 0 end), 0) as overdue',
-            ['completed', 'in_progress', 'completed', now()]
+            .' coalesce(sum(case when status <> ? and due_date < ? then 1 else 0 end), 0) as overdue,'
+            .' coalesce(sum(case when status = ? and coalesce(completed_at, updated_at) >= ? then 1 else 0 end), 0) as this_week,'
+            .' coalesce(sum(case when status = ? and coalesce(completed_at, updated_at) >= ? and coalesce(completed_at, updated_at) < ? then 1 else 0 end), 0) as last_week',
+            [
+                'completed', 'in_progress', 'completed', now(),
+                'completed', $thisWeek = now()->subDays(6)->startOfDay(),
+                'completed', now()->subDays(13)->startOfDay(), $thisWeek,
+            ]
         )->first();
 
         $totalTasks = (int) $figures->total;
@@ -54,7 +60,7 @@ class DashboardController extends Controller
                 'value' => (string) $completedTasks,
                 'icon' => 'task_alt',
                 'iconColor' => 'text-secondary',
-                'trend' => $totalTasks > 0 ? '+'.$productivity.'%' : '0%',
+                'trend' => $this->weekTrend((int) $figures->this_week - (int) $figures->last_week),
                 'trendColor' => 'text-secondary',
             ],
             [
@@ -188,6 +194,14 @@ class DashboardController extends Controller
         }
 
         return $months;
+    }
+
+    /**
+     * G18: the Completed card compares the last 7 days with the 7 days before.
+     */
+    private function weekTrend(int $change): string
+    {
+        return $change === 0 ? 'No change vs last week' : sprintf('%+d completed vs last week', $change);
     }
 
     private function buildMonthlySvgPath(array $monthlyProductivity): string
