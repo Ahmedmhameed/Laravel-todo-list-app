@@ -31,8 +31,8 @@ Order follows the preliminary report (Security → Real features → Polish → 
 
 | ID | Item | Depends on | Effort | Features |
 |---|---|---|---|---|
-| P2-01 | Project workspace: real tasks, members, progress (progress is the G11 share of completed live top-level tasks) | P1-04 | L | F22 |
-| P2-02 | Team workspace: real projects and members (progress follows G11: subtasks, archived and trashed tasks are left out, a team without tasks shows 0%) | P1-04 | L | F23 |
+| P2-01 | **Done.** Project workspace: real tasks grouped by status, members with effective roles, G11 progress, archived banner. Board and drag and drop stay in P2-08 | P1-04 | L | F22 |
+| P2-02 | **Done.** Team workspace: real projects, members and G11 progress (subtasks, trashed tasks and archived projects are left out, a team without tasks shows 0%) | P1-04 | L | F23 |
 | P2-03 | **Done.** Member management routes: role change, remove, leave and ownership transfer on the team page (Q5, Q18, Q22, Q29). **Add moved to P2-04**: people join through invitations (Q6), so there is no direct add route | P1-03, P1-11, P1-13 | M | F20 |
 | P2-04 | Invitations (also the only way to add a member, moved here from P2-03): send mail, accept page, expiry, resend (new token, reset expiry), admin revoke (Q28) | P2-03, P1-09 | L | F21 |
 | P2-05 | Task comments (post, edit, delete, reply) | P1-03 | M | F14 |

@@ -2,7 +2,7 @@
 
 Status labels are defined in [README.md](README.md). "Target" is the behaviour v1 should reach.
 
-**Tally (after Phase 1):** Done 5 · Partial 19 · UI mockup only 7 · Missing 2 · Dead code 3 (36 items; F36 was removed in P1-10)
+**Tally (after P2-02):** Done 5 · Partial 21 · UI mockup only 5 · Missing 2 · Dead code 3 · Removed 1 (37 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
 
 ## A. Account and security
 
@@ -39,8 +39,8 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 | F19 | Teams CRUD | **Partial** | Same shape as projects. Creator becomes `owner` member. Only create is tested. Any member can update or delete the team. Hard delete cascades to projects | Owner-only delete, tested, confirm cascade |
 | F20 | Members and roles | **Partial** | P2-03: the team page lists every member with their role and has role change, remove, make owner and leave (`TeamMemberController`, `x-team.members`, every action an `x-ability-button`). Adding people moves to invitations (P2-04): there is no direct add route. Project members still have no routes or UI (P2-01 and P2-02). The old remove-member dialog is unused | Project member screens (P2-02), invitations (P2-04) |
 | F21 | Invitations | **Partial** | `Invitation` model, `TeamService::invite()` (random token, no expiry set), invite dialog (form has no action). No route, no email, no accept flow. Role enum differs from members (`reviewer` vs `viewer`) | Email invite, expiring hashed token, accept page |
-| F22 | Project workspace page | **UI mockup only** | `ProjectController::show` and `Route::view('/projects/{project}')` return the same static view. The view uses no variable, so every project looks the same | Real tasks, members, progress, activity per project |
-| F23 | Team workspace page | **UI mockup only** | Same pattern as F22. `team.blade.php` is a third, unused variant | Real projects, members, invitations per team |
+| F22 | Project workspace page | **Partial** | P2-01: `ProjectController::show` renders the real page: live top-level tasks the user can see, grouped by status (assignees, due date, priority, progress, subtask count), the G11 progress, members with their effective role ("from team" when inherited), the archived banner and archive/restore, and ability buttons for create, edit and delete with the existing task dialogs. The static `Route::view` and its alias are gone. Not built: board and drag and drop (P2-08), project member management (P2-02 in the roadmap covers the team page only), activity feed (F27) | Board (P2-08), project members screen, activity |
+| F23 | Team workspace page | **Partial** | P2-02: `TeamController::show` renders the real page: projects from the visibility scope with status, archived badge, task counts and G11 progress, the team's G11 progress, the members list with roles and actions (P2-03), New project as an ability button, archived banner. The static `Route::view`, its alias and the unused `dashboard/team.blade.php` are gone. Not built: invitations list (P2-04), team activity (F27) | Invitations (P2-04), activity |
 
 ## D. Insight and navigation
 

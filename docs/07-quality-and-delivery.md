@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 810 passed, 3937 assertions (about 30 s on SQLite, about 64 s on PostgreSQL). Counted after P2-03. History: 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 903 passed, 4364 assertions (about 34 s on SQLite, about 73 s on PostgreSQL). Counted after P2-01. History: 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -28,6 +28,9 @@
 | `PolicyDenialReasonTest` | 41 | Q26: the denial message of every team, project and task rule comes from `DenialReason` (P1-17) |
 | `DisabledControlsTest` | 128 | Q26: `x-ability-button` for every role and ability, the real team, project and task pages, archive reasons, non-members (P1-17) |
 | `TeamMemberManagementTest` | 64 | P2-03: role change, remove, leave and transfer through the routes per role and action, last-owner guard, archived team, team floor, no add route, 404 (Q5, Q18, Q22, Q29) |
+| `ProgressServiceTest` | 17 | G11: percent rounding, subtasks, trashed tasks and archived projects left out, 0% without tasks, list scope equals the direct count |
+| `TeamWorkspacePageTest` | 30 | P2-02: real projects through the visibility scope, archived badges, task counts, G11 team progress, members, New project control per role, 404 (Q26, Q29) |
+| `ProjectWorkspacePageTest` | 46 | P2-01: tasks grouped by status, subtask and trash exclusions, visibility scope, effective member roles with "from team", archived banner, create, edit, delete and archive controls per role, 404 (Q3, Q26, Q27, Q29) |
 | `TeamMembersPageTest` | 21 | P2-03: members list with roles, every control enabled or disabled with its reason per role, archived team, no per-project exclusion (Q26, Q29) |
 | `ArchiveRestoreScreensTest` | 38 | P2-16: archive and restore routes per role, banner, archive and restore buttons, team restore keeps projects archived on their own, 404 (Q24, Q27) |
 | `HardDeleteDialogTest` | 33 | P2-16: delete control states, dialog markup, impact route counts, stale count answers 422 and deletes nothing, reload then succeed (Q24, G8) |
