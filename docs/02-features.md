@@ -2,7 +2,7 @@
 
 Status labels are defined in [README.md](README.md). "Target" is the behaviour v1 should reach.
 
-**Tally (after P2-07):** Done 10 · Partial 16 · UI mockup only 5 · Missing 2 · Dead code 3 · Removed 1 (37 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
+**Tally (after P2-08):** Done 11 · Partial 15 · UI mockup only 5 · Missing 2 · Dead code 3 · Removed 1 (37 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
 
 ## A. Account and security
 
@@ -21,7 +21,7 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 | ID | Feature | Status | Current state in code | Target |
 |---|---|---|---|---|
 | F08 | Task create / edit / delete | **Done** | `TaskController` + `TaskService`, `StoreTaskRequest`/`UpdateTaskRequest`, soft delete, `completed_at` set and cleared by status. Lifecycle test passes. **No permission checks beyond visibility** (see F31) | Keep, add policies |
-| F09 | List, board, table views | **Partial** | `?view=list|board|table`. List buckets by due date, board has one column per status, table paginates. Index renders (tested empty). No drag-and-drop, no status change from the board, layouts untested. `tasks.create`/`edit`/`show` just re-render the list | Quick status change, drag between columns, tested layouts | **Walkthrough fix (group 2):** the list view closed the `taskPage()` root one `div` early, so the create, edit, delete and details dialogs and the floating button were outside the Alpine scope and did nothing. They are inside the root again.
+| F09 | List, board, table views | **Done** | `?view=list|board|table`. List buckets by due date, board has one column per status, table paginates. P2-08 (G16): a status menu on every list row and board card (`x-task.status-menu`, ability buttons, keyboard and no-JavaScript friendly) and drag-and-drop between board columns, both through `PATCH tasks/{task}/status` (`TaskStatusController`). The table layout is unchanged | Within-column order is not stored (G16) |
 | F10 | Search, filter, sort | **Partial** | Free text `q`, `status[]`, `priority[]`, `sort=due_desc`. `TaskService::listForUser` also supports category and assignee, but the controller does not pass them. Untested | Project, category and label filters are in the filter bar (P2-07); assignee is still open. Escape `LIKE` wildcards. Tests | **Walkthrough fix (group 3):** `/tasks` now shows the filter bar (search, status, priority, project) as a GET form; the query already applied them.
 | F11 | Subtasks | **Partial** | `parent_task_id`, `parent()`/`subtasks()` relations, validated and loaded in `findForUser`. The dialogs carry the id only. No create-subtask UI, no progress roll-up | UI to add and nest subtasks, parent progress from children |
 | F12 | Categories | **Done** | P2-07 (Q9, G15): scoped to a team, with a colour. A new team is seeded with a default set. Owners and admins create, rename, recolour and delete them on the team's labels and categories page (`TeamTagController`, `TeamPolicy::manageTags`, ability buttons). A task takes one category of its own team, chosen in the task dialog. Deleting a category leaves its tasks in place with no category. Filter by `category_id` on the tasks list | None |

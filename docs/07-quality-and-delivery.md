@@ -2,12 +2,13 @@
 
 ## Test coverage
 
-`php artisan test` → 1258 passed, 5987 assertions (about 101 s on SQLite, about 206 s on PostgreSQL, measured back to back on a busy machine). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 1287 passed, 6112 assertions (about 113 s on SQLite, about 237 s on PostgreSQL on a busy machine; the earlier back-to-back figures are 101 s and 206 s). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
 | `AuthenticationFlowsTest` | 15 | Login, register, logout, reset, verification, confirm password, 2FA screen |
 | `TaskManagerTest` | 2 | Task create/update/complete/delete, team + project creation |
+| `TaskStatusChangeTest` | 29 | P2-08: status change per role, stale card, completed_at, G14 progress, archive, 404, row menu and board cards |
 | `TeamTagsTest` | 41 | P2-07: default categories, manage rights per role, tagging rules, detach on delete, filters, chips, archive, 404 |
 | `TaskChecklistTest` | 44 | P2-06: tick and edit rights per role, G14 progress roll-up, order, archive, trash and restore, 404, panel and ability buttons |
 | `TaskCommentsTest` | 52 | P2-05: post, edit, delete, reply per role, one-level replies, archive, independent tasks, deleted author, 404, panel and ability buttons |

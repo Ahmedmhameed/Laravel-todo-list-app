@@ -108,6 +108,8 @@ Team role is the default on every project in the team. A project role **override
 
 **Labels and categories (P2-07, G15):** `GET teams/{team}/tags` (everyone in the team), `POST teams/{team}/labels` and `/categories`, `PATCH` and `DELETE …/labels/{label}` and `…/categories/{category}` (`TeamPolicy::manageTags`: owner and admin, never on an archived team). A label or category of another team answers 404. Tagging goes through `tasks.store` and `tasks.update` (`label_ids[]`, `category_id`), checked against the project's team; assignees who cannot edit fields have them dropped, as for every field.
 
+**Status change (P2-08, G16):** `PATCH tasks/{task}/status` with `status` and an optional `from`. It uses `TaskPolicy::updateProgress`, so a viewer gets 403 with the reason and a non-member 404. A `from` that is no longer the task's status returns 409 with the current card (JSON) or a redirect with an error message (form), and nothing is written. It never touches the project, assignees or other fields.
+
 **Progress (G14):** with checklist items a task's progress is the share of completed items, and the manual progress field is ignored. Without items the manual field is used. A checklist is part of its task: it follows the task into the Trash and comes back on restore, and an archived project or team refuses every checklist write (Q27).
 
 ## Rules every policy must keep
