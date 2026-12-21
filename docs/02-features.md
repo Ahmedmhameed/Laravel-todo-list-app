@@ -2,7 +2,7 @@
 
 Status labels are defined in [README.md](README.md). "Target" is the behaviour v1 should reach.
 
-**Tally (after P2-09):** Done 12 · Partial 14 · UI mockup only 5 · Missing 2 · Dead code 3 · Removed 1 (37 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
+**Tally (after P2-17):** Done 13 · Partial 13 · UI mockup only 5 · Missing 2 · Dead code 3 · Removed 1 (37 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
 
 ## A. Account and security
 
@@ -46,7 +46,7 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 
 | ID | Feature | Status | Current state in code | Target |
 |---|---|---|---|---|
-| F24 | Dashboard | **Partial** | Real per-user stats (total, completed, in progress, overdue, productivity), 7-day bars, 6-month SVG trend, recent tasks. Counts only tasks the user **owns**, so assigned and project tasks are excluded. The "+X%" trend is only the completion ratio. About 19 queries per load. Untested | Use `TaskService::queryForUser`, aggregate queries, real trend, tests | **Walkthrough fix (group 3):** the stats, recent tasks and both charts use `TaskService::queryForUser` (the same scope as `/tasks`), dates are formatted ("No due date" when empty), statuses use `TaskStatus::label()`, and a completed task without `completed_at` counts on its `updated_at` day. Calendar, Reports, Activity, Notifications and Search stay static mockups; only their two script errors were fixed.
+| F24 | Dashboard | **Done** | P2-17: stats, recent tasks and both charts read `TaskService::queryForUser`, top-level tasks only (subtasks count on their parent, G17; trashed tasks are out), so the numbers match `/tasks` and the project and team pages. Percentages use `ProgressService::percent` (G11). One aggregate query for the stats, one grouped query per chart series (a completed task counts on its `completed_at` day, or on `updated_at` when that is missing), 6 queries per load whatever the number of tasks. Recent tasks show formatted dates and human status labels | The "+X%" trend is still only the completion ratio |
 | F25 | Calendar | **UI mockup only** | `Route::view`. `events` table/model exist, unused | Show task due dates and events, create events |
 | F26 | Reports | **UI mockup only** | `Route::view`, fixed numbers | Completion, workload and overdue reports with filters | Group 3: the script error on this page is fixed, content unchanged.
 | F27 | Activity log | **UI mockup only** | Page is static. `ActivityLog` is never written. Table requires `team_id` and `project_id`, so personal tasks cannot be logged | Observers write entries, page reads them |
