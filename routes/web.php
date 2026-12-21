@@ -5,6 +5,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TeamMemberController;
 use App\Http\Controllers\TrashController;
 use Illuminate\Support\Facades\Route;
 
@@ -44,6 +45,10 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::post('projects/{project}/restore', [ProjectController::class, 'restore'])->name('projects.restore');
     Route::resource('projects', ProjectController::class);
     Route::get('teams/{team}/deletion-impact', [TeamController::class, 'deletionImpact'])->name('teams.deletion-impact');
+    Route::patch('teams/{team}/members/{member}', [TeamMemberController::class, 'update'])->whereNumber('member')->name('teams.members.update');
+    Route::delete('teams/{team}/members/{member}', [TeamMemberController::class, 'destroy'])->whereNumber('member')->name('teams.members.destroy');
+    Route::post('teams/{team}/leave', [TeamMemberController::class, 'leave'])->name('teams.leave');
+    Route::post('teams/{team}/transfer-ownership', [TeamMemberController::class, 'transfer'])->name('teams.transfer');
     Route::post('teams/{team}/archive', [TeamController::class, 'archive'])->name('teams.archive');
     Route::post('teams/{team}/restore', [TeamController::class, 'restore'])->name('teams.restore');
     Route::resource('teams', TeamController::class);

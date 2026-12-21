@@ -6,6 +6,7 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
@@ -108,3 +109,29 @@ function expectDisabledWith(array $control, DenialReason $reason): void
 }
 
 dataset('roles', ['owner', 'admin', 'member', 'viewer']);
+
+/**
+ * A team roster for the member management tests (P2-03): one user per role, plus a second admin and member.
+ *
+ * One user per role, plus a second admin and a second member, in one team.
+ *
+ * @return array{team: Team, owner: User, admin: User, admin2: User, member: User, member2: User, viewer: User}
+ */
+function roster(bool $archived = false): array
+{
+    $roster = ['team' => Team::factory()->create(['archived_at' => $archived ? now() : null])];
+    $roster['owner'] = $roster['team']->owner;
+
+    teamWithMember('owner', $roster['team'], $roster['owner']);
+
+    foreach (['admin' => 'admin', 'admin2' => 'admin', 'member' => 'member', 'member2' => 'member', 'viewer' => 'viewer'] as $key => $role) {
+        [, $roster[$key]] = teamWithMember($role, $roster['team']);
+    }
+
+    return $roster;
+}
+
+function roleOf(Team $team, User $user): ?string
+{
+    return DB::table('team_members')->where('team_id', $team->id)->where('user_id', $user->id)->value('role');
+}

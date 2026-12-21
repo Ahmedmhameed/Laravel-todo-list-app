@@ -24,6 +24,15 @@ enum DenialReason: string
     case NoTeam = 'no-team';
     case ParentInTrash = 'parent-in-trash';
     case NotInTrash = 'not-in-trash';
+    case OwnerMustTransfer = 'owner-must-transfer';
+    case CannotActOnSelf = 'cannot-act-on-self';
+    case AdminsManagedByOwner = 'admins-managed-by-owner';
+    case OwnerIsProtected = 'owner-is-protected';
+    case OnlyOwnerMakesAdmins = 'only-owner-makes-admins';
+    case OwnerRoleByTransfer = 'owner-role-by-transfer';
+    case TransferToSelf = 'transfer-to-self';
+    case TransferNeedsMember = 'transfer-needs-member';
+    case TargetNotMember = 'target-not-member';
 
     public function message(): string
     {
@@ -42,6 +51,15 @@ enum DenialReason: string
             self::NoTeam => 'You need to belong to a team first.',
             self::ParentInTrash => 'Restore the parent task first.',
             self::NotInTrash => 'It is not in the trash.',
+            self::OwnerMustTransfer => 'The owner cannot leave. Transfer ownership first.',
+            self::CannotActOnSelf => 'You cannot do this to yourself. Leave the team instead, or transfer ownership if you are the owner.',
+            self::AdminsManagedByOwner => 'Only the owner can change or remove admins.',
+            self::OwnerIsProtected => 'The owner can only be changed by transferring ownership.',
+            self::OnlyOwnerMakesAdmins => 'Only the owner can make someone an admin.',
+            self::OwnerRoleByTransfer => 'The owner role is only handed over by transferring ownership.',
+            self::TransferToSelf => 'Ownership must go to someone else.',
+            self::TransferNeedsMember => 'Ownership can only go to an existing member of the team.',
+            self::TargetNotMember => 'That person is not a member of this team.',
         };
     }
 

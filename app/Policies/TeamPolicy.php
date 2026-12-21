@@ -109,48 +109,67 @@ class TeamPolicy
      * Only an owner hands the team over, and only to someone who already belongs to it.
      * Without a target this asks whether the user may transfer at all.
      */
-    public function transferOwnership(User $user, Team $team, ?User $target = null): bool
+    public function transferOwnership(User $user, Team $team, ?User $target = null): Response
     {
-        if ($team->isArchived() || $team->roleFor($user) !== MemberRole::Owner) {
-            return false;
+        if ($team->isArchived()) {
+            return DenialReason::TeamArchived->deny();
         }
 
-        return $target === null || (! $user->is($target) && $team->roleFor($target) !== null);
+        $role = $team->roleFor($user);
+
+        if ($role === null) {
+            return DenialReason::NotAMember->deny();
+        }
+
+        if ($role !== MemberRole::Owner) {
+            return DenialReason::OwnerOnly->deny();
+        }
+
+        return match (true) {
+            $target === null => Response::allow(),
+            $user->is($target) => DenialReason::TransferToSelf->deny(),
+            $team->roleFor($target) === null => DenialReason::TransferNeedsMember->deny(),
+            default => Response::allow(),
+        };
     }
 
     /**
      * Any non-owner member may leave. An owner must transfer ownership or delete the team first.
      */
-    public function leave(User $user, Team $team): bool
+    public function leave(User $user, Team $team): Response
     {
-        $role = $team->roleFor($user);
+        if ($team->isArchived()) {
+            return DenialReason::TeamArchived->deny();
+        }
 
-        return ! $team->isArchived() && $role !== null && $role !== MemberRole::Owner;
+        return match ($team->roleFor($user)) {
+            null => DenialReason::NotAMember->deny(),
+            MemberRole::Owner => DenialReason::OwnerMustTransfer->deny(),
+            default => Response::allow(),
+        };
     }
 
-    public function removeMember(User $user, Team $team, User $target): bool
+    public function removeMember(User $user, Team $team, User $target): Response
     {
-        return $this->canActOnMember($user, $team, $target);
+        return $this->actOnMember($user, $team, $target);
     }
 
     /**
      * Change a member's role. With a new role the result also depends on it: nobody
      * sets the owner role this way (use a transfer) and an admin cannot make admins.
      */
-    public function changeRole(User $user, Team $team, User $target, MemberRole|string|null $newRole = null): bool
+    public function changeRole(User $user, Team $team, User $target, MemberRole|string|null $newRole = null): Response
     {
-        if (! $this->canActOnMember($user, $team, $target)) {
-            return false;
-        }
+        $response = $this->actOnMember($user, $team, $target);
 
-        if ($newRole === null) {
-            return true;
+        if ($response->denied() || $newRole === null) {
+            return $response;
         }
 
         return match ($this->asRole($newRole)) {
-            MemberRole::Admin => $team->roleFor($user) === MemberRole::Owner,
-            MemberRole::Member, MemberRole::Viewer => true,
-            default => false,
+            MemberRole::Admin => $team->roleFor($user) === MemberRole::Owner ? Response::allow() : DenialReason::OnlyOwnerMakesAdmins->deny(),
+            MemberRole::Member, MemberRole::Viewer => Response::allow(),
+            default => DenialReason::OwnerRoleByTransfer->deny(),
         };
     }
 
@@ -159,19 +178,24 @@ class TeamPolicy
      * admins or owners (Q22). Nobody acts on themself, so the last owner stays in place
      * (they must transfer ownership instead).
      */
-    private function canActOnMember(User $user, Team $team, User $target): bool
+    private function actOnMember(User $user, Team $team, User $target): Response
     {
+        if ($team->isArchived()) {
+            return DenialReason::TeamArchived->deny();
+        }
+
         $actorRole = $team->roleFor($user);
         $targetRole = $team->roleFor($target);
 
-        if ($team->isArchived() || $actorRole === null || $targetRole === null || $user->is($target)) {
-            return false;
-        }
-
-        return match ($actorRole) {
-            MemberRole::Owner => true,
-            MemberRole::Admin => in_array($targetRole, [MemberRole::Member, MemberRole::Viewer], true),
-            default => false,
+        return match (true) {
+            $actorRole === null => DenialReason::NotAMember->deny(),
+            ! $actorRole->canManage() => DenialReason::NeedsManager->deny(),
+            $targetRole === null => DenialReason::TargetNotMember->deny(),
+            $user->is($target) => DenialReason::CannotActOnSelf->deny(),
+            $actorRole === MemberRole::Owner => Response::allow(),
+            in_array($targetRole, [MemberRole::Member, MemberRole::Viewer], true) => Response::allow(),
+            $targetRole === MemberRole::Owner => DenialReason::OwnerIsProtected->deny(),
+            default => DenialReason::AdminsManagedByOwner->deny(),
         };
     }
 
