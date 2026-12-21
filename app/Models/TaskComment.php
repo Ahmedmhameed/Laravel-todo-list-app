@@ -31,6 +31,14 @@ class TaskComment extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * The author's name, or "deleted user" once the account is gone (G9).
+     */
+    public function authorName(): string
+    {
+        return $this->user?->name ?? 'deleted user';
+    }
+
     public function parent(): BelongsTo
     {
         return $this->belongsTo(TaskComment::class, 'parent_id');

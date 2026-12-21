@@ -2,8 +2,13 @@
 
 use App\Exceptions\AccountDeletionBlockedException;
 use App\Exceptions\UnconfirmedAccountDeletionException;
+use App\Models\ActivityLog;
+use App\Models\Event;
+use App\Models\Invitation;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\TaskComment;
+use App\Models\TaskWatcher;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\TeamService;
@@ -548,5 +553,116 @@ describe('archived teams (G8, P1-15)', function () {
         expect(fn () => app(UserService::class)->deleteAccount($user, []))->toThrow(UnconfirmedAccountDeletionException::class);
 
         expect($team->members()->where('users.id', $user->id)->exists())->toBeTrue();
+    });
+});
+
+describe('records created by the user (G9)', function () {
+    it('keeps task comments and shows the author as deleted user', function () {
+        $user = User::factory()->create();
+        [, $project, $owner] = teamWithProjectAndMember($user);
+        $task = projectTask($project, $owner);
+        $comment = TaskComment::factory()->create(['task_id' => $task->id, 'user_id' => $user->id]);
+        $reply = TaskComment::factory()->create(['task_id' => $task->id, 'user_id' => $owner->id, 'parent_id' => $comment->id]);
+
+        deleteAccountConfirmed($user);
+
+        expect(TaskComment::find($comment->id))->not->toBeNull()
+            ->and($comment->fresh()->user_id)->toBeNull()
+            ->and($comment->fresh()->user)->toBeNull()
+            ->and($comment->fresh()->authorName())->toBe('deleted user')
+            ->and($reply->fresh()->parent_id)->toBe($comment->id)
+            ->and($reply->fresh()->authorName())->toBe($owner->name);
+    });
+
+    it('keeps activity log entries with a null user', function () {
+        $user = User::factory()->create();
+        [$team, $project, $owner] = teamWithProjectAndMember($user);
+        $log = ActivityLog::factory()->create(['user_id' => $user->id, 'team_id' => $team->id, 'project_id' => $project->id, 'task_id' => null]);
+
+        deleteAccountConfirmed($user);
+
+        expect(ActivityLog::find($log->id))->not->toBeNull()
+            ->and($log->fresh()->user_id)->toBeNull()
+            ->and($log->fresh()->actorName())->toBe('deleted user');
+    });
+
+    it('reassigns team events to the team owner and deletes personal events', function () {
+        $user = User::factory()->create();
+        [$team, $project, $owner] = teamWithProjectAndMember($user);
+        $teamEvent = Event::factory()->create(['created_by' => $user->id, 'team_id' => $team->id, 'project_id' => $project->id]);
+        $personal = Event::factory()->create(['created_by' => $user->id, 'team_id' => null, 'project_id' => null]);
+        $others = Event::factory()->create(['team_id' => $team->id, 'project_id' => $project->id, 'created_by' => $owner->id]);
+
+        deleteAccountConfirmed($user);
+
+        expect($teamEvent->fresh()->created_by)->toBe($owner->id)
+            ->and(Event::find($personal->id))->toBeNull()
+            ->and($others->fresh()->created_by)->toBe($owner->id);
+    });
+
+    it('reassigns invitations to the team owner and keeps pending ones pending', function () {
+        $user = User::factory()->create();
+        [$team, , $owner] = teamWithProjectAndMember($user);
+        $pending = Invitation::factory()->create(['team_id' => $team->id, 'invited_by' => $user->id]);
+        $accepted = Invitation::factory()->accepted()->create(['team_id' => $team->id, 'invited_by' => $user->id]);
+        $token = $pending->token;
+
+        deleteAccountConfirmed($user);
+
+        expect($pending->fresh()->invited_by)->toBe($owner->id)
+            ->and($pending->fresh()->accepted_at)->toBeNull()
+            ->and($pending->fresh()->expires_at->isFuture())->toBeTrue()
+            ->and($pending->fresh()->token)->toBe($token)
+            ->and($accepted->fresh()->invited_by)->toBe($owner->id);
+    });
+
+    it('hands events and invitations of a co-owned team to the remaining owner', function () {
+        $user = User::factory()->create();
+        [$team] = teamWithMember('owner', Team::factory()->create(['owner_id' => $user->id]), $user);
+        [, $coOwner] = teamWithMember('owner', $team);
+        $event = Event::factory()->create(['created_by' => $user->id, 'team_id' => $team->id, 'project_id' => null]);
+        $invitation = Invitation::factory()->create(['team_id' => $team->id, 'invited_by' => $user->id]);
+
+        deleteAccountConfirmed($user);
+
+        expect($event->fresh()->created_by)->toBe($coOwner->id)
+            ->and($invitation->fresh()->invited_by)->toBe($coOwner->id);
+    });
+
+    it('deletes the user\'s task watchers and keeps other watchers', function () {
+        $user = User::factory()->create();
+        [, $project, $owner] = teamWithProjectAndMember($user);
+        $task = projectTask($project, $owner);
+        $mine = TaskWatcher::factory()->create(['task_id' => $task->id, 'user_id' => $user->id]);
+        $theirs = TaskWatcher::factory()->create(['task_id' => $task->id, 'user_id' => $owner->id]);
+
+        deleteAccountConfirmed($user);
+
+        expect(TaskWatcher::find($mine->id))->toBeNull()
+            ->and(TaskWatcher::find($theirs->id))->not->toBeNull()
+            ->and(Task::find($task->id))->not->toBeNull();
+    });
+
+    it('does not touch these records when the deletion is refused', function () {
+        $user = User::factory()->create();
+        [, $project, $owner] = teamWithProjectAndMember($user);
+        $comment = TaskComment::factory()->create(['task_id' => projectTask($project, $owner)->id, 'user_id' => $user->id]);
+
+        expect(fn () => app(UserService::class)->deleteAccount($user, ['independent' => ['tasks' => 9, 'subtasks' => 9]]))
+            ->toThrow(UnconfirmedAccountDeletionException::class);
+
+        expect($comment->fresh()->user_id)->toBe($user->id);
+    });
+});
+
+describe('foreign keys (G9)', function () {
+    it('lets the database null the author of comments and log entries on its own', function () {
+        $user = User::factory()->create();
+        $comment = TaskComment::factory()->create(['user_id' => $user->id]);
+        $log = ActivityLog::factory()->create(['user_id' => $user->id]);
+
+        DB::table('users')->where('id', $user->id)->delete();
+
+        expect($comment->fresh()->user_id)->toBeNull()->and($log->fresh()->user_id)->toBeNull();
     });
 });

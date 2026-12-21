@@ -26,6 +26,14 @@ class ActivityLog extends Model
         'properties' => 'array',
     ];
 
+    /**
+     * Who did it, or "deleted user" once the account is gone (G9).
+     */
+    public function actorName(): string
+    {
+        return $this->user?->name ?? 'deleted user';
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

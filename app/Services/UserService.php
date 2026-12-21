@@ -49,7 +49,9 @@ class UserService
      * - they leave every other team, archived ones included, and the recorded owner of
      *   teams they co-own passes to another owner,
      * - tasks and projects they created inside team projects go to the team owner,
-     * - their assignments are removed everywhere, the tasks stay.
+     * - their assignments are removed everywhere, the tasks stay,
+     * - comments and log entries stay without an author, team events and invitations go
+     *   to the team owner, personal events and watchers are deleted with the user (G9).
      *
      * The database refuses the final delete while a task or team still points at the user.
      *
@@ -113,8 +115,10 @@ class UserService
     }
 
     /**
-     * Tasks (trashed ones too) and projects the user created inside a team go to the
-     * team's recorded owner. Assignments made by the user stay, credited to the task's
+     * Tasks (trashed ones too), projects, team events and invitations the user created go
+     * to the team's recorded owner (G9). Pending invitations stay pending. Personal events,
+     * comments and activity log entries are not handled here: the first go with the user,
+     * the others keep a NULL author through their foreign key. Assignments made by the user stay, credited to the task's
      * creator.
      */
     private function reassignToTeamOwners(User $user): void
@@ -127,6 +131,15 @@ class UserService
         DB::table('projects')
             ->where('created_by', $user->id)
             ->update(['created_by' => DB::raw('(select teams.owner_id from teams where teams.id = projects.team_id)')]);
+
+        DB::table('events')
+            ->where('created_by', $user->id)
+            ->whereNotNull('team_id')
+            ->update(['created_by' => DB::raw('(select teams.owner_id from teams where teams.id = events.team_id)')]);
+
+        DB::table('invitations')
+            ->where('invited_by', $user->id)
+            ->update(['invited_by' => DB::raw('(select teams.owner_id from teams where teams.id = invitations.team_id)')]);
 
         DB::table('task_assignments')
             ->where('assigned_by', $user->id)

@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 445 passed, 1265 assertions (about 18 s on SQLite, about 38 s on PostgreSQL). Counted after P1-14. History: 398 after P1-15. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 453 passed, 1291 assertions (about 18 s on SQLite, about 40 s on PostgreSQL). Counted after the G9 fix. History: 398 after P1-15, 445 after P1-14. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -24,7 +24,7 @@
 | `ArchiveServiceTest` | 14 | `archive` and `restore` in the team and project services (P1-15) |
 | `HardDeleteTest` | 40 | Foreign key refusal, impact counts, counted confirmation, team and project hard delete (P1-15) |
 | `AccountDeletionForeignKeyTest` | 6 | `tasks.user_id` and `teams.owner_id` refuse a user delete, trashed tasks included (P1-14) |
-| `AccountDeletionTest` | 41 | Q23 and G3: blocked sole owner, team reassignment, assignments, independent tasks with counted confirmation, solo team archive and delete, archived teams (P1-14) |
+| `AccountDeletionTest` | 49 | Q23, G3 and G9: blocked sole owner, team reassignment, assignments, independent tasks with counted confirmation, solo team archive and delete, archived teams, comments and logs kept, events and invitations reassigned, watchers deleted (P1-14) |
 | `TeamOwnershipTest` | 28 | Ownership transfer, owner_id sync, service-level admin rules (P1-13) |
 | `SubtaskAndMoveRulesTest` | 26 | Q19 subtask project rule, Q20 cascade and restore, Q21 move rule, preview and assignment cancellation, assignee sync on update (P1-12) |
 | `ExampleTest` (Feature, Unit) | 1 + 1 | Skeleton placeholders |
