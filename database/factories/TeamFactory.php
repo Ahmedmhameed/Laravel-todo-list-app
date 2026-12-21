@@ -24,6 +24,15 @@ class TeamFactory extends Factory
         ];
     }
 
+    /**
+     * Gives the team the default categories (G15), as a team made through TeamService has.
+     * Off by default: five inserts per team add up over a thousand tests.
+     */
+    public function withDefaultCategories(): static
+    {
+        return $this->afterCreating(fn (Team $team) => $team->seedDefaultCategories());
+    }
+
     public function personal(): static
     {
         return $this->state([

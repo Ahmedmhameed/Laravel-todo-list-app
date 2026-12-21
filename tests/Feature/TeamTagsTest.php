@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  */
 function tagWorld(): array
 {
-    $team = Team::factory()->create();
+    $team = Team::factory()->withDefaultCategories()->create();
     $owner = $team->owner;
     [, $admin] = teamWithMember('admin', $team);
     [, $member] = teamWithMember('member', $team);
@@ -36,8 +36,13 @@ function tagForm(Task $task, array $extra = []): array
 }
 
 describe('default categories (G15)', function () {
-    it('seeds the default set when a team is created', function () {
-        $team = Team::factory()->create();
+    it('does not seed them through the factory unless asked', function () {
+        expect(Team::factory()->create()->categories()->count())->toBe(0)
+            ->and(Team::factory()->withDefaultCategories()->create()->categories()->count())->toBe(count(Category::DEFAULT_SET));
+    });
+
+    it('seeds the default set for a team made with the state', function () {
+        $team = Team::factory()->withDefaultCategories()->create();
 
         expect($team->categories()->pluck('name')->sort()->values()->all())->toBe(collect(Category::DEFAULT_SET)->keys()->sort()->values()->all());
     });
@@ -50,9 +55,18 @@ describe('default categories (G15)', function () {
         expect($team->categories()->count())->toBe(count(Category::DEFAULT_SET));
     });
 
+    it('seeds the five defaults for a team created through the app', function () {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('teams.store'), ['name' => 'Created in the app'])->assertSessionHasNoErrors();
+
+        expect(Team::where('name', 'Created in the app')->firstOrFail()->categories()->pluck('name')->sort()->values()->all())
+            ->toBe(collect(Category::DEFAULT_SET)->keys()->sort()->values()->all());
+    });
+
     it('keeps categories of different teams apart, with the same names allowed', function () {
-        $a = Team::factory()->create();
-        $b = Team::factory()->create();
+        $a = Team::factory()->withDefaultCategories()->create();
+        $b = Team::factory()->withDefaultCategories()->create();
 
         expect($a->categories->pluck('id')->intersect($b->categories->pluck('id')))->toBeEmpty()
             ->and($a->categories->pluck('name')->all())->toEqualCanonicalizing($b->categories->pluck('name')->all());

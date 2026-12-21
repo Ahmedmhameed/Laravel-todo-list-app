@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 1256 passed, 5983 assertions (about 141 s on SQLite, about 274 s on PostgreSQL: every new team now seeds its default categories). Counted after P2-07. History: 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 1258 passed, 5987 assertions (about 101 s on SQLite, about 206 s on PostgreSQL, measured back to back on a busy machine). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|

@@ -79,6 +79,7 @@ class TeamService
         $team = Team::create($data);
 
         $this->addMember($team, $user, 'owner');
+        $team->seedDefaultCategories();
 
         return $team;
     }
