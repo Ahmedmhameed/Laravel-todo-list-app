@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 1077 passed, 4929 assertions (about 41 s on SQLite, about 91 s on PostgreSQL). Counted after P2-04. History: 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 1118 passed, 5104 assertions (about 65 s on SQLite, about 129 s on PostgreSQL). Counted after P2-18. History: 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -33,6 +33,7 @@
 | `TeamMemberManagementTest` | 64 | P2-03: role change, remove, leave and transfer through the routes per role and action, last-owner guard, archived team, team floor, no add route, 404 (Q5, Q18, Q22, Q29) |
 | `ProgressServiceTest` | 17 | G11: percent rounding, subtasks, trashed tasks and archived projects left out, 0% without tasks, list scope equals the direct count |
 | `TeamWorkspacePageTest` | 30 | P2-02: real projects through the visibility scope, archived badges, task counts, G11 team progress, members, New project control per role, 404 (Q26, Q29) |
+| `ProjectRoleOverrideTest` | 41 | P2-18: who sets which role, owner and self protection, the viewer floor, team members only, removal, archive, 404, members list and controls |
 | `ProjectWorkspacePageTest` | 46 | P2-01: tasks grouped by status, subtask and trash exclusions, visibility scope, effective member roles with "from team", archived banner, create, edit, delete and archive controls per role, 404 (Q3, Q26, Q27, Q29) |
 | `TeamMembersPageTest` | 21 | P2-03: members list with roles, every control enabled or disabled with its reason per role, archived team, no per-project exclusion (Q26, Q29) |
 | `ArchiveRestoreScreensTest` | 38 | P2-16: archive and restore routes per role, banner, archive and restore buttons, team restore keeps projects archived on their own, 404 (Q24, Q27) |
