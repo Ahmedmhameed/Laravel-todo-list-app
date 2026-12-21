@@ -73,6 +73,31 @@ class TeamController extends Controller
     }
 
     /**
+     * Archive is the default way to remove a team from use: read-only for everyone until
+     * restored (Q24, Q27). Owners and admins only, through TeamPolicy::archive.
+     */
+    public function archive(Request $request, Team $team): RedirectResponse
+    {
+        $this->authorize('archive', $team);
+
+        $this->teams->archive($team);
+
+        return back()->with('status', 'Team archived.');
+    }
+
+    /**
+     * Bring an archived team back. Projects archived on their own stay archived.
+     */
+    public function restore(Request $request, Team $team): RedirectResponse
+    {
+        $this->authorize('restore', $team);
+
+        $this->teams->restore($team);
+
+        return back()->with('status', 'Team restored.');
+    }
+
+    /**
      * Hard delete of an archived team. The request must carry the exact counts of tasks and
      * subtasks, trashed ones included (see deletionImpact). Wrong or missing counts change nothing.
      */

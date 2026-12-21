@@ -13,65 +13,6 @@ use Illuminate\Support\Facades\Gate;
  * Every control carries `data-ability` (the policy ability), `data-target` (the record) and
  * `data-allowed`, so the markup can be inspected without depending on the styling.
  */
-
-/**
- * @return list<array{target: string|null, allowed: bool, disabled: bool, reason: string|null, described: bool}>
- */
-function controlsIn(string $html, string $ability): array
-{
-    libxml_use_internal_errors(true);
-    $dom = new DOMDocument;
-    $dom->loadHTML('<?xml encoding="utf-8" ?>'.$html);
-    $xpath = new DOMXPath($dom);
-
-    $controls = [];
-
-    foreach ($xpath->query('//*[@data-ability="'.$ability.'"]') as $wrapper) {
-        $control = $xpath->query('.//*[@data-ability-control]', $wrapper)->item(0);
-        $describedBy = $control?->getAttribute('aria-describedby');
-        $reason = $describedBy ? $xpath->query('.//*[@id="'.$describedBy.'"]', $wrapper)->item(0) : null;
-
-        $controls[] = [
-            'target' => $wrapper->getAttribute('data-target'),
-            'allowed' => $wrapper->getAttribute('data-allowed') === 'true',
-            'disabled' => $control !== null && ($control->hasAttribute('disabled') || $control->getAttribute('aria-disabled') === 'true'),
-            'reason' => $reason !== null ? trim(preg_replace('/\s+/', ' ', $reason->textContent)) : null,
-            'described' => $control !== null && $describedBy !== '' && $reason !== null,
-        ];
-    }
-
-    return $controls;
-}
-
-/**
- * @return array{target: string|null, allowed: bool, disabled: bool, reason: string|null, described: bool}
- */
-function controlFor(string $html, string $ability, string $target): array
-{
-    $matches = collect(controlsIn($html, $ability))->where('target', $target)->values();
-
-    expect($matches)->toHaveCount(1, "expected exactly one {$ability} control for {$target}");
-
-    return $matches->first();
-}
-
-function expectEnabled(array $control): void
-{
-    expect($control['allowed'])->toBeTrue()
-        ->and($control['disabled'])->toBeFalse()
-        ->and($control['reason'])->toBeNull();
-}
-
-function expectDisabledWith(array $control, DenialReason $reason): void
-{
-    expect($control['allowed'])->toBeFalse()
-        ->and($control['disabled'])->toBeTrue()
-        ->and($control['described'])->toBeTrue()
-        ->and($control['reason'])->toBe($reason->message());
-}
-
-dataset('roles', ['owner', 'admin', 'member', 'viewer']);
-
 describe('x-ability-button', function () {
     function renderAbility(User $user, string $ability, mixed $model): string
     {

@@ -13,6 +13,9 @@
 
         <!-- Main Scrollable Canvas -->
         <div class="flex-1 overflow-y-auto scroll-smooth">
+            @isset($project)
+                <x-lifecycle.panel :model="$project" />
+            @endisset
             <!-- Project Header Banner Section -->
             <div class="relative h-48 w-full overflow-hidden">
                 <div class="absolute inset-0 bg-gradient-to-r from-indigo-600 to-purple-700"></div>

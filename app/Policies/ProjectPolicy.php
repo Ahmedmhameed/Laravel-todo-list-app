@@ -40,12 +40,12 @@ class ProjectPolicy
      */
     public function restore(User $user, Project $project): Response
     {
-        if (! $project->isArchivedItself()) {
-            return DenialReason::NotArchived->deny();
-        }
-
         if ($project->team?->isArchived()) {
             return DenialReason::ProjectTeamArchived->deny();
+        }
+
+        if (! $project->isArchivedItself()) {
+            return DenialReason::NotArchived->deny();
         }
 
         return $this->requireManager($project->roleFor($user));

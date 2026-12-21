@@ -76,6 +76,7 @@
             <div x-show="menu" x-cloak
                 class="absolute right-0 top-9 z-30 w-64 rounded-xl border border-outline-variant/30 bg-surface-container-high shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
                 <div class="flex flex-col items-stretch p-xs">
+                    <x-lifecycle.actions :model="$team" variant="ghost" wrapperClass="w-full items-stretch" class="w-full !justify-start" />
                     <x-ability-button ability="update" :model="$team" icon="edit" wrapperClass="w-full items-stretch"
                         class="w-full !justify-start" @click="$parent.openEdit($el); menu = false"
                         data-id="{{ $team->id }}" data-name="{{ $team->name }}"
@@ -102,6 +103,9 @@
     <p class="text-on-surface-variant text-body-md mb-lg line-clamp-2">{{ $team->description }}</p>
 
     <div class="flex flex-wrap gap-xs mb-lg">
+        @if ($team->isArchived())
+            <x-ui.badge color="surface">Archived</x-ui.badge>
+        @endif
         <x-ui.badge color="surface">{{ $memberCount }}
             {{ \Illuminate\Support\Str::plural('Member', $memberCount) }}</x-ui.badge>
         <x-ui.badge color="{{ $accentClasses['badge'] }}">{{ ucfirst($accent) }}</x-ui.badge>

@@ -85,6 +85,10 @@
                                 <div class="flex items-center gap-2">
                                     <span
                                         class="h-fit {{ $statusColor }} px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">{{ $statusLabel }}</span>
+                                    @if ($project->isArchived())
+                                        <span class="h-fit bg-surface-variant text-on-surface-variant px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">Archived</span>
+                                    @endif
+                                    <x-lifecycle.actions :model="$project" variant="ghost" />
                                     <x-ability-button ability="update" :model="$project" icon="edit" iconOnly
                                         @click="openEdit($el)">Edit project</x-ability-button>
                                     <x-ability-button ability="delete" :model="$project" icon="delete" variant="danger-ghost" iconOnly

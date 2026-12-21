@@ -13,6 +13,9 @@
 
         <!-- Main Content Area -->
         <main class="mt-16 flex-1 overflow-y-auto custom-scrollbar bg-background">
+            @isset($team)
+                <x-lifecycle.panel :model="$team" />
+            @endisset
             <!-- Hero Header Section -->
             <section class="relative">
                 <div class="h-48 w-full relative overflow-hidden">

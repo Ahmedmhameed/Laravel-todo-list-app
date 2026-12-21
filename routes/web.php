@@ -38,7 +38,11 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::get('tasks/{task}/move-preview', [TaskController::class, 'movePreview'])->name('tasks.move-preview');
     Route::resource('tasks', TaskController::class);
     Route::get('projects/{project}/deletion-impact', [ProjectController::class, 'deletionImpact'])->name('projects.deletion-impact');
+    Route::post('projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
+    Route::post('projects/{project}/restore', [ProjectController::class, 'restore'])->name('projects.restore');
     Route::resource('projects', ProjectController::class);
     Route::get('teams/{team}/deletion-impact', [TeamController::class, 'deletionImpact'])->name('teams.deletion-impact');
+    Route::post('teams/{team}/archive', [TeamController::class, 'archive'])->name('teams.archive');
+    Route::post('teams/{team}/restore', [TeamController::class, 'restore'])->name('teams.restore');
     Route::resource('teams', TeamController::class);
 });

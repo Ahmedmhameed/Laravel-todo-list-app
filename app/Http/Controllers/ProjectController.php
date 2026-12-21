@@ -97,6 +97,31 @@ class ProjectController extends Controller
     }
 
     /**
+     * Archive the project: read-only for everyone until restored (Q24, Q27). Owners and
+     * admins only, through ProjectPolicy::archive.
+     */
+    public function archive(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorize('archive', $project);
+
+        $this->projects->archive($project);
+
+        return back()->with('status', 'Project archived.');
+    }
+
+    /**
+     * Bring an archived project back. Refused while its team is archived.
+     */
+    public function restore(Request $request, Project $project): RedirectResponse
+    {
+        $this->authorize('restore', $project);
+
+        $this->projects->restore($project);
+
+        return back()->with('status', 'Project restored.');
+    }
+
+    /**
      * Hard delete of an archived project. The request must carry the exact counts of tasks and
      * subtasks, trashed ones included (see deletionImpact). Wrong or missing counts change nothing.
      */
