@@ -24,7 +24,7 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 | `users` / `User` | name, email, password, 2FA columns, `email_verified_at` | Used |
 | `passkeys` | user_id, credential_id, credential, name | Used by Passkeys package, no app UI |
 | `notifications` | standard Laravel | Unused |
-| `categories` / `Category` | name (unique), description | Used (read only) |
+| `categories` / `Category` | team_id, name (unique per team), description, color | Used (P2-07, G15): team scoped, seeded per team |
 | `teams` / `Team` | name, slug (unique), owner_id, color, `is_personal`, `archived_at` (P1-15, set by `TeamService::archive`, not mass assignable) | Used. `is_personal` is never set or read |
 | `team_members` / `TeamMember` | team_id, user_id, role enum(owner, admin, member, viewer), joined_at | Written on create. Role never read. Model is not used for access, the pivot relation is |
 | `projects` / `Project` | team_id, slug (unique), status enum(planning, active, on_hold, completed), dates, created_by, `archived_at` | Used. `archived_at` is set by `ProjectService::archive`, no longer mass assignable (P1-15). `completed_at`, `icon` never set |
@@ -33,8 +33,8 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 | `task_assignments` / `TaskAssignment` | task_id, user_id, assigned_by, assigned_at | Used through `Task::assignees()` |
 | `task_comments` / `TaskComment` | task_id, user_id, parent_id, comment, edited_at | Data only |
 | `checklists` / `Checklist` | task_id, title, completed, order | Data only |
-| `labels` / `Label` | team_id, name, color | Data only |
-| `task_labels` / `TaskLabel` | task_id, label_id (unique pair) | Pivot, fixed in P1-09 (D1). No UI yet |
+| `labels` / `Label` | team_id, name, color | Used (P2-07): managed per team, tagged on tasks |
+| `task_labels` / `TaskLabel` | task_id, label_id (unique pair) | Pivot, fixed in P1-09 (D1). Used by task tagging (P2-07) |
 | `task_watchers` / `TaskWatcher` | task_id, user_id | Data only. No relation on `Task` or `User` |
 | `events` / `Event` | team_id, project_id, created_by, title, start, end, all_day | Data only. `team_id` and `project_id` are nullable since P1-09 (D3) |
 | `activity_logs` / `ActivityLog` | user_id, team_id, project_id, task_id?, action, properties json | Data only. Never written by app code. `team_id` and `project_id` are nullable since P1-09 (D2) |

@@ -37,7 +37,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P2-04 | **Done.** Invitations (also the only way to add a member, moved here from P2-03): send mail, accept page, expiry, resend (new token, reset expiry), admin revoke (Q28) | P2-03, P1-09 | L | F21 |
 | P2-05 | **Done.** Task comments (post, edit, delete, reply) | P1-03 | M | F14 |
 | P2-06 | **Done.** Checklists with progress roll-up (G14: items replace the manual progress field while they exist; project progress stays G11) | P1-03 | M | F15 |
-| P2-07 | Labels and categories per team (G15): management page, task tagging, filters | P1-09 | M | F16 |
+| P2-07 | **Done.** Labels and categories per team (G15): management page, task tagging, filters | P1-09 | M | F16 |
 | P2-08 | Quick status change and board drag-and-drop | P1-04 | M | F09 |
 | P2-09 | Subtask UI | P1-05 | M | F11 |
 | P2-10 | Activity log: observers write entries, page reads them | P1-09 | L | F27 |

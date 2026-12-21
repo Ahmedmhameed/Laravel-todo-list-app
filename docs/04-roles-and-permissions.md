@@ -105,6 +105,8 @@ Team role is the default on every project in the team. A project role **override
 
 **Checklist routes (P2-06):** `GET tasks/{task}/checklist` (the fragment), `POST` (add), `PATCH tasks/{task}/checklist/{item}` (edit), `POST …/{item}/toggle` (tick, `updateProgress`), `POST …/{item}/move` (`direction` up or down), `DELETE …/{item}`. All but the tick use `update`. `TaskPolicy::updateProgress` now returns the denial reason like the other task abilities. Non-members get 404 through the task binding.
 
+**Labels and categories (P2-07, G15):** `GET teams/{team}/tags` (everyone in the team), `POST teams/{team}/labels` and `/categories`, `PATCH` and `DELETE …/labels/{label}` and `…/categories/{category}` (`TeamPolicy::manageTags`: owner and admin, never on an archived team). A label or category of another team answers 404. Tagging goes through `tasks.store` and `tasks.update` (`label_ids[]`, `category_id`), checked against the project's team; assignees who cannot edit fields have them dropped, as for every field.
+
 **Progress (G14):** with checklist items a task's progress is the share of completed items, and the manual progress field is ignored. Without items the manual field is used. A checklist is part of its task: it follows the task into the Trash and comes back on restore, and an archived project or team refuses every checklist write (Q27).
 
 ## Rules every policy must keep
