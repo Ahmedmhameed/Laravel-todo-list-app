@@ -261,6 +261,20 @@ class TaskController extends Controller
         ]);
     }
 
+    /**
+     * Bring a task back from the trash with the subtasks that were deleted with it (Q20).
+     * Refused while its project or team is archived (Q27).
+     */
+    public function restore(Request $request, Task $task): RedirectResponse
+    {
+        $this->authorize('restore', $task);
+
+        $this->tasks->restore($task->id);
+
+        return redirect()->route('trash.index')
+            ->with('status', 'Task restored.');
+    }
+
     public function destroy(Request $request, Task $task): RedirectResponse
     {
         $this->authorize('delete', $task);

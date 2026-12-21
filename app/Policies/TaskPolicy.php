@@ -86,6 +86,29 @@ class TaskPolicy
         };
     }
 
+    /**
+     * Bring a task back from the trash (Q20). The delete rules apply, so owners and admins
+     * restore any task, members their own, and an independent task only its creator. A
+     * task of an archived project or team stays in the trash (Q27), and so does a subtask
+     * whose parent is still there: restore the parent first.
+     */
+    public function restore(User $user, Task $task): Response
+    {
+        if (! $task->trashed()) {
+            return DenialReason::NotInTrash->deny();
+        }
+
+        if ($reason = $this->frozenReason($task)) {
+            return $reason->deny();
+        }
+
+        if ($task->parent_task_id !== null && Task::onlyTrashed()->whereKey($task->parent_task_id)->exists()) {
+            return DenialReason::ParentInTrash->deny();
+        }
+
+        return $this->delete($user, $task);
+    }
+
     public function comment(User $user, Task $task): bool
     {
         return $this->frozenReason($task) === null && $this->view($user, $task);

@@ -5,6 +5,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TrashController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -35,6 +36,8 @@ Route::group([
 });
 
 Route::group(['middleware' => ['auth', 'verified']], function () {
+    Route::get('trash', [TrashController::class, 'index'])->name('trash.index');
+    Route::post('tasks/{task}/restore', [TaskController::class, 'restore'])->withTrashed()->name('tasks.restore');
     Route::get('tasks/{task}/move-preview', [TaskController::class, 'movePreview'])->name('tasks.move-preview');
     Route::resource('tasks', TaskController::class);
     Route::get('projects/{project}/deletion-impact', [ProjectController::class, 'deletionImpact'])->name('projects.deletion-impact');

@@ -18,7 +18,7 @@ dataset('policy abilities', [
         'viewAny', 'view', 'update', 'archive', 'restore', 'delete', 'manageMembers', 'createTask',
     ]],
     'task' => [TaskPolicy::class, [
-        'viewAny', 'create', 'view', 'update', 'updateProgress', 'assign', 'delete', 'comment', 'watch',
+        'viewAny', 'create', 'view', 'update', 'updateProgress', 'assign', 'delete', 'restore', 'comment', 'watch',
     ]],
 ]);
 

@@ -165,6 +165,25 @@ class Task extends Model
     }
 
     /**
+     * Same visibility scope for routes that bind trashed tasks (`->withTrashed()`).
+     *
+     * @param  mixed  $value
+     * @param  string|null  $field
+     */
+    public function resolveSoftDeletableRouteBinding($value, $field = null): ?Model
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User) {
+            return null;
+        }
+
+        return app(TaskService::class)->queryForUser($user)->withTrashed()
+            ->where($field ?? $this->getRouteKeyName(), $value)
+            ->first();
+    }
+
+    /**
      * Resolve route bindings through the visibility scope so records the user
      * cannot access answer 404 instead of leaking their existence.
      *

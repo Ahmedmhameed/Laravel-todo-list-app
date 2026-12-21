@@ -146,6 +146,50 @@ class TaskService
         $task->delete();
     }
 
+    /**
+     * Trashed tasks the user can see, newest deletion first. Subtasks that were deleted with
+     * a parent that is still in the trash are left out: they come back with the parent.
+     *
+     * @return Builder<Task>
+     */
+    public function trashedForUser(User $user): Builder
+    {
+        return $this->queryForUser($user)
+            ->onlyTrashed()
+            ->where(fn (Builder $query) => $query
+                ->whereNull('deleted_with_task_id')
+                ->orWhereNotIn('deleted_with_task_id', Task::onlyTrashed()->select('id')))
+            ->orderByDesc('deleted_at')
+            ->orderByDesc('id');
+    }
+
+    /**
+     * How many subtasks (nested ones too) come back when each of these trashed tasks is
+     * restored: the ones deleted by the cascade from that task, not the ones deleted earlier.
+     *
+     * @param  Collection<int, Task>  $tasks
+     * @return array<int, int>
+     */
+    public function cascadedSubtaskCounts(Collection $tasks): array
+    {
+        $counts = [];
+
+        foreach ($tasks as $task) {
+            $frontier = [$task->id];
+            $total = 0;
+
+            while ($frontier !== []) {
+                $ids = Task::onlyTrashed()->whereIn('deleted_with_task_id', $frontier)->pluck('id')->all();
+                $total += count($ids);
+                $frontier = $ids;
+            }
+
+            $counts[$task->id] = $total;
+        }
+
+        return $counts;
+    }
+
     public function restore(int $id): Task
     {
         $task = Task::withTrashed()->findOrFail($id);

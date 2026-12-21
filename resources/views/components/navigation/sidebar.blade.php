@@ -4,6 +4,7 @@
         ['key' => 'tasks', 'icon' => 'checklist', 'label' => 'Tasks', 'route' => 'dashboard.tasks'],
         ['key' => 'projects', 'icon' => 'folder_special', 'label' => 'Projects', 'route' => 'dashboard.projects'],
         ['key' => 'teams', 'icon' => 'groups', 'label' => 'Teams', 'route' => 'dashboard.teams'],
+        ['key' => 'trash', 'icon' => 'delete', 'label' => 'Trash', 'route' => 'trash.index'],
         ['key' => 'settings', 'icon' => 'settings', 'label' => 'Settings', 'route' => 'dashboard.settings'],
     ];
 @endphp
