@@ -41,7 +41,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P2-08 | **Done.** Quick status change and board drag-and-drop (G16: status-and-progress rule, status only, stale cards refused) | P1-04 | M | F09 |
 | P2-09 | **Done.** Subtask UI (G17: three levels, progress from direct subtasks first) | P1-05 | M | F11 |
 | P2-10 | **Done.** Activity log: the services write entries, the page reads them (G18 trend card, G19) | P1-09 | L | F27 |
-| P2-11 | Notifications (database + mail), badge, mark as read (G20; mentions and reminders excluded, overdue banner instead) | P2-05, P2-04 | L | F28, F17 |
+| P2-11 | **Done.** Notifications (database + mail), badge, mark as read (G20; mentions and reminders excluded, overdue banner instead) | P2-05, P2-04 | L | F28, F17 |
 | P2-12 | Watchers relation and follow/unfollow | P2-11 | S | F17 |
 | P2-13 | Calendar from task due dates and events | P1-09 | L | F25 |
 | P2-14 | Global search across tasks, projects, teams | P1-04 | M | F29 |

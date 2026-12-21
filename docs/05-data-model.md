@@ -23,7 +23,7 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 |---|---|---|
 | `users` / `User` | name, email, password, 2FA columns, `email_verified_at` | Used |
 | `passkeys` | user_id, credential_id, credential, name | Used by Passkeys package, no app UI |
-| `notifications` | standard Laravel | Unused |
+| `notifications` | standard Laravel | Used (P2-11): `data` carries `kind` (task, invitation), `task_id` or `team_id`, `message`. `task_watchers` is read for recipients; no UI to watch yet (P2-12) |
 | `categories` / `Category` | team_id, name (unique per team), description, color | Used (P2-07, G15): team scoped, seeded per team |
 | `teams` / `Team` | name, slug (unique), owner_id, color, `is_personal`, `archived_at` (P1-15, set by `TeamService::archive`, not mass assignable) | Used. `is_personal` is never set or read |
 | `team_members` / `TeamMember` | team_id, user_id, role enum(owner, admin, member, viewer), joined_at | Written on create. Role never read. Model is not used for access, the pivot relation is |
