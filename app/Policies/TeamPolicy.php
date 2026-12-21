@@ -74,22 +74,30 @@ class TeamPolicy
      * only the owner invites admins, admins invite members and viewers, and nobody
      * invites an owner (ownership changes by transfer only, Q22).
      */
-    public function invite(User $user, Team $team, MemberRole|string|null $role = null): bool
+    public function invite(User $user, Team $team, MemberRole|string|null $role = null): Response
     {
         $actorRole = $team->roleFor($user);
 
-        if ($team->isArchived() || ! $actorRole?->canManage()) {
-            return false;
+        if ($team->isArchived()) {
+            return DenialReason::TeamArchived->deny();
+        }
+
+        if ($actorRole === null) {
+            return DenialReason::NotAMember->deny();
+        }
+
+        if (! $actorRole->canManage()) {
+            return DenialReason::NeedsManager->deny();
         }
 
         if ($role === null) {
-            return true;
+            return Response::allow();
         }
 
         return match ($this->asRole($role)) {
-            MemberRole::Admin => $actorRole === MemberRole::Owner,
-            MemberRole::Member, MemberRole::Viewer => true,
-            default => false,
+            MemberRole::Admin => $actorRole === MemberRole::Owner ? Response::allow() : DenialReason::OnlyOwnerMakesAdmins->deny(),
+            MemberRole::Member, MemberRole::Viewer => Response::allow(),
+            default => DenialReason::OwnerRoleByTransfer->deny(),
         };
     }
 

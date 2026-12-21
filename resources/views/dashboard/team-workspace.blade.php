@@ -122,6 +122,9 @@ by G11), its members with roles (P2-03). Every write control is an ability butto
 
             {{-- Members and their actions (P2-03) --}}
             <x-team.members :team="$team" />
+
+            {{-- Invitations (P2-04) --}}
+            <x-team.invitations :team="$team" />
         </main>
 
         <x-dialog.project.create :teams="collect([$team])" :selectedTeamId="$team->id" />

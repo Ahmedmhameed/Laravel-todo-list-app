@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
+use App\Http\Controllers\TeamInvitationController;
 use App\Http\Controllers\TeamMemberController;
 use App\Http\Controllers\TrashController;
 use Illuminate\Support\Facades\Route;
@@ -45,6 +47,10 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::get('teams/{team}/deletion-impact', [TeamController::class, 'deletionImpact'])->name('teams.deletion-impact');
     Route::patch('teams/{team}/members/{member}', [TeamMemberController::class, 'update'])->whereNumber('member')->name('teams.members.update');
     Route::delete('teams/{team}/members/{member}', [TeamMemberController::class, 'destroy'])->whereNumber('member')->name('teams.members.destroy');
+    Route::post('teams/{team}/invitations', [TeamInvitationController::class, 'store'])->name('teams.invitations.store');
+    Route::get('invitations/{token}', [InvitationController::class, 'show'])->name('invitations.show');
+    Route::post('invitations/{invitation}/accept', [InvitationController::class, 'accept'])->whereNumber('invitation')->name('invitations.accept');
+    Route::post('invitations/{invitation}/decline', [InvitationController::class, 'decline'])->whereNumber('invitation')->name('invitations.decline');
     Route::post('teams/{team}/leave', [TeamMemberController::class, 'leave'])->name('teams.leave');
     Route::post('teams/{team}/transfer-ownership', [TeamMemberController::class, 'transfer'])->name('teams.transfer');
     Route::post('teams/{team}/archive', [TeamController::class, 'archive'])->name('teams.archive');

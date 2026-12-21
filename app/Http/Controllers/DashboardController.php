@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Invitation;
 use App\Models\Task;
 use App\Models\User;
 use App\Services\TaskService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
@@ -82,7 +84,14 @@ class DashboardController extends Controller
 
         $monthlySvgPath = $this->buildMonthlySvgPath($monthlyProductivity);
 
-        return view('dashboard.index', compact('stats', 'weeklyCompletion', 'monthlyProductivity', 'recentTasks', 'monthlySvgPath'));
+        $invitations = Invitation::query()->pending()
+            ->whereRaw('lower(email) = ?', [Str::lower($user->email)])
+            ->whereHas('team', fn ($team) => $team->whereNull('archived_at'))
+            ->with(['team', 'inviter'])
+            ->latest()
+            ->get();
+
+        return view('dashboard.index', compact('stats', 'weeklyCompletion', 'monthlyProductivity', 'recentTasks', 'monthlySvgPath', 'invitations'));
     }
 
     /**

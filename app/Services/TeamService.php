@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\MemberRole;
+use App\Exceptions\InvitationException;
 use App\Exceptions\LastOwnerException;
 use App\Exceptions\OwnershipTransferException;
 use App\Exceptions\UnconfirmedDeletionException;
@@ -21,6 +22,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 class TeamService
@@ -479,6 +481,17 @@ class TeamService
             throw new InvalidArgumentException('Invitations can grant member, viewer or admin only.');
         }
 
+        $email = Str::lower(trim($email));
+
+        if (User::query()->whereRaw('lower(email) = ?', [$email])->whereHas('teams', fn (Builder $q) => $q->where('teams.id', $team->id))->exists()
+            || User::query()->whereRaw('lower(email) = ?', [$email])->where('id', $team->owner_id)->exists()) {
+            throw ValidationException::withMessages(['email' => "{$email} is already a member of this team."]);
+        }
+
+        if ($team->invitations()->pending()->where('email', $email)->exists()) {
+            throw ValidationException::withMessages(['email' => "There is already a pending invitation for {$email}."]);
+        }
+
         $plainToken = Str::random(40);
 
         $invitation = Invitation::create([
@@ -493,6 +506,67 @@ class TeamService
         $invitation->plainToken = $plainToken;
 
         return $invitation;
+    }
+
+    /**
+     * Accept an invitation (Q6, Q7). The account email must equal the invited email, the
+     * invitation must be pending and the team must not be archived. The membership gets the
+     * invited role through the normal role rules and never replaces a higher existing role.
+     *
+     * @throws InvitationException
+     */
+    public function acceptInvitation(Invitation $invitation, User $user): Team
+    {
+        return DB::transaction(function () use ($invitation, $user): Team {
+            $invitation = Invitation::query()->whereKey($invitation->id)->lockForUpdate()->firstOrFail();
+            $this->assertUsableBy($invitation, $user);
+
+            $team = $invitation->team;
+            $current = $team->roleFor($user);
+
+            if ($current === null) {
+                $this->addMember($team, $user, $invitation->role->value);
+            } elseif ($invitation->role->atLeast($current) && $invitation->role !== $current) {
+                $this->updateMemberRole($team, $user, $invitation->role->value);
+            }
+
+            $invitation->forceFill(['accepted_at' => now()])->save();
+            $team->forgetRoleCache();
+
+            return $team;
+        });
+    }
+
+    /**
+     * @throws InvitationException
+     */
+    public function declineInvitation(Invitation $invitation, User $user): void
+    {
+        $this->assertUsableBy($invitation, $user);
+
+        $invitation->forceFill(['declined_at' => now()])->save();
+    }
+
+    /**
+     * @throws InvitationException
+     */
+    public function assertUsableBy(Invitation $invitation, User $user): void
+    {
+        if (Str::lower($user->email) !== Str::lower($invitation->email)) {
+            throw new InvitationException("This invitation was sent to {$invitation->email}. Log in or register with that address to accept it.");
+        }
+
+        match ($invitation->status()) {
+            'accepted' => throw new InvitationException('This invitation was already used.'),
+            'declined' => throw new InvitationException('This invitation was declined.'),
+            'revoked' => throw new InvitationException('This invitation was withdrawn.'),
+            'expired' => throw new InvitationException('This invitation has expired. Ask for a new one.'),
+            default => null,
+        };
+
+        if ($invitation->team->isArchived()) {
+            throw new InvitationException('This team is archived. Ask an owner to restore it first.');
+        }
     }
 
     public function uniqueSlug(?string $name, ?int $ignoreId = null): string

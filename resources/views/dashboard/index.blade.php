@@ -7,6 +7,34 @@
 @section('page')
     <main class="ml-60 mt-16 p-lg h-[calc(100vh-64px)] overflow-y-auto custom-scrollbar">
         <div class="max-w-container-max mx-auto space-y-lg">
+            {{-- Pending team invitations for this account (P2-04, Q6) --}}
+            @if ($invitations->isNotEmpty())
+                <section data-invitation-banner class="glass-card rounded-2xl p-lg space-y-sm border border-primary/30" aria-label="Team invitations">
+                    <h3 class="font-headline-sm text-headline-sm flex items-center gap-sm">
+                        <span class="material-symbols-outlined text-primary">mail</span>
+                        Team invitations
+                    </h3>
+                    @foreach ($invitations as $pendingInvitation)
+                        <div data-invitation="{{ $pendingInvitation->id }}" class="flex flex-wrap items-center justify-between gap-md rounded-xl bg-surface-container p-md">
+                            <p class="text-body-md text-on-surface">
+                                {{ $pendingInvitation->inviter?->name ?? 'A team owner' }} invited you to join
+                                <strong>{{ $pendingInvitation->team->name }}</strong> as {{ $pendingInvitation->role->value }}.
+                            </p>
+                            <div class="flex gap-sm">
+                                <form method="POST" action="{{ route('invitations.accept', $pendingInvitation) }}">
+                                    @csrf
+                                    <x-ui.button type="submit" variant="primary" size="sm">Accept</x-ui.button>
+                                </form>
+                                <form method="POST" action="{{ route('invitations.decline', $pendingInvitation) }}">
+                                    @csrf
+                                    <x-ui.button type="submit" variant="secondary" size="sm">Decline</x-ui.button>
+                                </form>
+                            </div>
+                        </div>
+                    @endforeach
+                </section>
+            @endif
+
             <!-- Header Section -->
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-md">
                 <div>
