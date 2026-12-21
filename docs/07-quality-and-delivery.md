@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 903 passed, 4364 assertions (about 34 s on SQLite, about 73 s on PostgreSQL). Counted after P2-01. History: 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 923 passed, 4425 assertions (about 52 s on SQLite, about 120 s on PostgreSQL). Counted after walkthrough group 1. History: 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -35,6 +35,8 @@
 | `ArchiveRestoreScreensTest` | 38 | P2-16: archive and restore routes per role, banner, archive and restore buttons, team restore keeps projects archived on their own, 404 (Q24, Q27) |
 | `HardDeleteDialogTest` | 33 | P2-16: delete control states, dialog markup, impact route counts, stale count answers 422 and deletes nothing, reload then succeed (Q24, G8) |
 | `TaskTrashTest` | 24 | P2-16: Trash page, cascade-only restore, earlier subtask stays deleted, archived project refusal, roles, 404 (Q20, Q27) |
+| `SettingsPageTest` | 12 | walkthrough 1: form method agrees with the route, name, email and theme save, toggles ("on", 0), visible errors and saved notice |
+| `TaskProgressDefaultTest` | 8 | walkthrough 2: empty Progress is 0 on create, kept on update |
 | `EmailChangeReverificationTest` | 8 | Q25: unverify, one notification, `verified` redirect, unchanged email, invalid or taken email, in the settings form and the Fortify action (P1-16) |
 | `TeamOwnershipTest` | 28 | Ownership transfer, owner_id sync, service-level admin rules (P1-13) |
 | `SubtaskAndMoveRulesTest` | 26 | Q19 subtask project rule, Q20 cascade and restore, Q21 move rule, preview and assignment cancellation, assignee sync on update (P1-12) |
