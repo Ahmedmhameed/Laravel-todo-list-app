@@ -103,6 +103,29 @@ class Team extends Model
         return $this->hasMany(Project::class);
     }
 
+    /**
+     * Every new team starts with the default categories (G15).
+     */
+    protected static function booted(): void
+    {
+        static::created(fn (Team $team) => $team->seedDefaultCategories());
+    }
+
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Category::class);
+    }
+
+    /**
+     * Gives a team the default categories (G15). Safe to call again: names it already has are kept.
+     */
+    public function seedDefaultCategories(): void
+    {
+        foreach (Category::DEFAULT_SET as $name => $color) {
+            $this->categories()->firstOrCreate(['name' => $name], ['color' => $color]);
+        }
+    }
+
     public function labels(): HasMany
     {
         return $this->hasMany(Label::class);

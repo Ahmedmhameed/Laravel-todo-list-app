@@ -9,11 +9,14 @@ use App\Enums\TaskStatus;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Category;
+use App\Models\Label;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\Team;
 use App\Models\User;
 use App\Services\ProjectService;
 use App\Services\TaskService;
+use App\Services\TeamService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -65,7 +68,7 @@ class TaskController extends Controller
 
         // Eager load relationships once to prevent N+1 in every layout.
         // `project.members` powers the per-task edit/delete permission check.
-        $query->with(['project.members', 'project.team', 'assignees']);
+        $query->with(['project.members', 'project.team', 'assignees', 'labels', 'category']);
 
         $this->applyFilters($query, $request);
         $this->applySorting($query, $request);
@@ -84,9 +87,26 @@ class TaskController extends Controller
             'statuses' => TaskStatus::cases(),
             'priorities' => TaskPriority::cases(),
             'projects' => $this->assignableProjects($user),
-            'categories' => Category::query()->orderBy('name')->get(),
+            ...$this->tagOptions($request->user()),
             'users' => $this->assignableUsers($user),
         ]);
+    }
+
+    /**
+     * Categories and labels of the teams the user belongs to, for the filter bar and the task
+     * dialogs (G15). The dialogs narrow them to the task's team; the server checks it again.
+     *
+     * @return array{categories: Collection<int, Category>, labels: Collection<int, Label>, tagTeams: Collection<int, Team>}
+     */
+    private function tagOptions(User $user): array
+    {
+        $teams = app(TeamService::class)->queryForUser($user)->get(['teams.id', 'teams.name'])->keyBy('id');
+
+        return [
+            'categories' => Category::query()->whereIn('team_id', $teams->keys())->orderBy('name')->get(),
+            'labels' => Label::query()->whereIn('team_id', $teams->keys())->orderBy('name')->get(),
+            'tagTeams' => $teams,
+        ];
     }
 
     /**
@@ -130,7 +150,7 @@ class TaskController extends Controller
             'view' => 'list',
             'tasks' => $this->tasks->listForUser($user),
             'projects' => $this->assignableProjects($user),
-            'categories' => Category::query()->orderBy('name')->get(),
+            ...$this->tagOptions($request->user()),
             'users' => $this->assignableUsers($user),
             'statuses' => TaskStatus::cases(),
             'priorities' => TaskPriority::cases(),
@@ -141,9 +161,11 @@ class TaskController extends Controller
     {
         $data = $request->validated();
         $assigneeIds = $data['assignee_ids'] ?? [];
-        unset($data['assignee_ids']);
+        $labelIds = $data['label_ids'] ?? [];
+        unset($data['assignee_ids'], $data['label_ids']);
 
         $task = $this->tasks->create($request->user(), $data);
+        $this->tasks->syncLabels($task, $labelIds);
 
         foreach ($assigneeIds as $userId) {
             $this->tasks->assignUser($task, User::findOrFail($userId), $request->user());
@@ -163,7 +185,7 @@ class TaskController extends Controller
             'view' => 'list',
             'task' => $task,
             'projects' => $this->assignableProjects($request->user()),
-            'categories' => Category::query()->orderBy('name')->get(),
+            ...$this->tagOptions($request->user()),
             'users' => $this->assignableUsers($request->user()),
             'statuses' => TaskStatus::cases(),
             'priorities' => TaskPriority::cases(),
@@ -181,7 +203,7 @@ class TaskController extends Controller
             'view' => 'list',
             'project' => $task->project,
             'projects' => $this->assignableProjects($user),
-            'categories' => Category::query()->orderBy('name')->get(),
+            ...$this->tagOptions($request->user()),
             'users' => $this->assignableUsers($user),
             'statuses' => TaskStatus::cases(),
             'priorities' => TaskPriority::cases(),
@@ -194,12 +216,14 @@ class TaskController extends Controller
 
         $data = $request->validated();
         $assigneeIds = $data['assignee_ids'] ?? null;
-        unset($data['assignee_ids']);
+        $labelIds = array_key_exists('label_ids', $data) ? (array) $data['label_ids'] : null;
+        unset($data['assignee_ids'], $data['label_ids']);
 
         // Assignees without edit rights may only change status and progress.
         if ($request->user()->cannot('update', $task)) {
             $data = Arr::only($data, ['status', 'progress_percentage']);
             $assigneeIds = null;
+            $labelIds = null;
         }
 
         $target = null;
@@ -212,14 +236,20 @@ class TaskController extends Controller
             unset($data['project_id']);
         }
 
-        $removedAssignees = DB::transaction(function () use ($request, $task, $data, $assigneeIds, $moving, $target): Collection {
+        $removedAssignees = DB::transaction(function () use ($request, $task, $data, $assigneeIds, $labelIds, $moving, $target): Collection {
             $this->tasks->update($task, $data);
 
             if (! is_null($assigneeIds)) {
                 $this->tasks->syncAssignees($task, $assigneeIds, $request->user());
             }
 
-            return $moving ? $this->tasks->move($task, $target, $request->user()) : collect();
+            $lost = $moving ? $this->tasks->move($task, $target, $request->user()) : collect();
+
+            if ($labelIds !== null) {
+                $this->tasks->syncLabels($task, $labelIds);
+            }
+
+            return $lost;
         });
 
         $response = redirect()->route('tasks.index')->with('status', 'Task updated.');
@@ -339,6 +369,14 @@ class TaskController extends Controller
 
         if ($request->filled('priority')) {
             $query->whereIn('priority', (array) $request->input('priority'));
+        }
+
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->integer('category_id'));
+        }
+
+        if ($request->filled('label_id')) {
+            $query->whereHas('labels', fn (Builder $labels) => $labels->where('labels.id', $request->integer('label_id')));
         }
     }
 

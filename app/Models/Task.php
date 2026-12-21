@@ -165,6 +165,21 @@ class Task extends Model
     }
 
     /**
+     * Category and labels for the chips and the tag pickers (G15). Needs `labels` and `category` loaded in lists.
+     *
+     * @return array{category_name: string|null, category_color: string|null, label_ids: array<int, int>, labels: array<int, array{id: int, name: string, color: string}>}
+     */
+    public function tagPayload(): array
+    {
+        return [
+            'category_name' => $this->category?->name,
+            'category_color' => $this->category?->color,
+            'label_ids' => $this->labels->pluck('id')->all(),
+            'labels' => $this->labels->map(fn (Label $label): array => ['id' => $label->id, 'name' => $label->name, 'color' => $label->color])->all(),
+        ];
+    }
+
+    /**
      * The data the task dialogs (details, edit, delete) read from a row's `data-task`.
      * Needs `assignees` and `project` loaded to avoid extra queries.
      *
@@ -186,6 +201,7 @@ class Task extends Model
             'assignee_name' => $first?->name,
             'assignee_initials' => $first ? strtoupper(substr($first->name, 0, 2)) : null,
             'category_id' => $this->category_id,
+            ...$this->tagPayload(),
             'parent_task_id' => $this->parent_task_id,
             'assignee_ids' => $this->assignees->pluck('id')->all(),
             'start_date' => $this->start_date?->format('Y-m-d'),

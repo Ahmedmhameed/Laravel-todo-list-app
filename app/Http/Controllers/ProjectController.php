@@ -7,7 +7,6 @@ use App\Enums\TaskStatus;
 use App\Exceptions\UnconfirmedDeletionException;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
-use App\Models\Category;
 use App\Models\Project;
 use App\Models\Team;
 use App\Services\ProgressService;
@@ -95,7 +94,7 @@ class ProjectController extends Controller
         $tasks = $this->tasks->queryForUser($user)
             ->where('project_id', $project->id)
             ->whereNull('parent_task_id')
-            ->with(['assignees', 'project'])
+            ->with(['assignees', 'project', 'labels', 'category'])
             ->withChecklistCounts()
             ->withCount('subtasks')
             ->orderByRaw('due_date IS NULL')
@@ -111,7 +110,8 @@ class ProjectController extends Controller
             'members' => $this->projects->membersWithRoles($project),
             'progress' => $this->progress->forProject($project),
             'users' => $this->tasks->assignableUsers($user, $project)->orderBy('name')->get(),
-            'categories' => Category::query()->orderBy('name')->get(),
+            'categories' => $project->team->categories()->orderBy('name')->get(),
+            'labels' => $project->team->labels()->orderBy('name')->get(),
             'statuses' => TaskStatus::cases(),
             'priorities' => TaskPriority::cases(),
         ]);

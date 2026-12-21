@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Category;
+use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,8 +19,10 @@ class CategoryFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->unique()->word(),
+            'team_id' => Team::factory(),
+            'name' => fake()->unique()->word().' '.fake()->unique()->numerify('###'),
             'description' => fake()->sentence(),
+            'color' => fake()->hexColor(),
         ];
     }
 }

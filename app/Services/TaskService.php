@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Category;
+use App\Models\Label;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\TaskAssignment;
@@ -401,10 +403,27 @@ class TaskService
 
             Task::withTrashed()->whereIn('id', $familyIds)->update(['project_id' => $target?->id]);
 
+            // G15: categories and labels belong to a team, so the ones of another team go.
+            $teamCategories = Category::query()->where('team_id', $target?->team_id)->select('id');
+            Task::withTrashed()->whereIn('id', $familyIds)->whereNotIn('category_id', $teamCategories)->update(['category_id' => null]);
+            DB::table('task_labels')->whereIn('task_id', $familyIds)
+                ->whereNotIn('label_id', Label::query()->where('team_id', $target?->team_id)->select('id'))->delete();
+
             $task->setAttribute('project_id', $target?->id)->syncOriginalAttribute('project_id');
 
             return $lost;
         });
+    }
+
+    /**
+     * Make the task's labels exactly the given ones. They were checked against the task's team
+     * by the request, so nothing here widens the scope (G15).
+     *
+     * @param  array<int, int|string|null>  $labelIds
+     */
+    public function syncLabels(Task $task, array $labelIds): void
+    {
+        $task->labels()->sync(collect($labelIds)->filter(fn ($id) => filled($id))->map(fn ($id): int => (int) $id)->unique()->all());
     }
 
     /**

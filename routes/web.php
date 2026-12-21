@@ -11,6 +11,7 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TeamInvitationController;
 use App\Http\Controllers\TeamMemberController;
+use App\Http\Controllers\TeamTagController;
 use App\Http\Controllers\TrashController;
 use Illuminate\Support\Facades\Route;
 
@@ -72,5 +73,12 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::post('teams/{team}/transfer-ownership', [TeamMemberController::class, 'transfer'])->name('teams.transfer');
     Route::post('teams/{team}/archive', [TeamController::class, 'archive'])->name('teams.archive');
     Route::post('teams/{team}/restore', [TeamController::class, 'restore'])->name('teams.restore');
+    Route::get('teams/{team}/tags', [TeamTagController::class, 'index'])->name('teams.tags.index');
+    Route::post('teams/{team}/labels', [TeamTagController::class, 'storeLabel'])->name('teams.labels.store');
+    Route::patch('teams/{team}/labels/{label}', [TeamTagController::class, 'updateLabel'])->whereNumber('label')->name('teams.labels.update');
+    Route::delete('teams/{team}/labels/{label}', [TeamTagController::class, 'destroyLabel'])->whereNumber('label')->name('teams.labels.destroy');
+    Route::post('teams/{team}/categories', [TeamTagController::class, 'storeCategory'])->name('teams.categories.store');
+    Route::patch('teams/{team}/categories/{category}', [TeamTagController::class, 'updateCategory'])->whereNumber('category')->name('teams.categories.update');
+    Route::delete('teams/{team}/categories/{category}', [TeamTagController::class, 'destroyCategory'])->whereNumber('category')->name('teams.categories.destroy');
     Route::resource('teams', TeamController::class);
 });

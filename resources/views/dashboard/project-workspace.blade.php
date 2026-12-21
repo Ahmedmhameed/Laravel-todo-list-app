@@ -104,6 +104,7 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                                             <p class="truncate font-medium text-on-surface {{ $statusKey === 'completed' ? 'line-through' : '' }}">{{ $task->title }}</p>
                                             <div class="mt-1 flex flex-wrap items-center gap-sm text-xs text-on-surface-variant">
                                                 <x-task.priority-badge :priority="$task->priority->value" />
+                                                <x-task.chips :task="$task" />
                                                 @if ($task->due_date)
                                                     <span class="flex items-center gap-1 {{ $task->due_date->isPast() && $statusKey !== 'completed' ? 'text-error' : '' }}">
                                                         <span class="material-symbols-outlined text-[14px]">event</span>{{ $task->due_date->format('M j, Y') }}</span>
@@ -205,8 +206,8 @@ button. The existing task dialogs are reused. No board and no drag and drop here
             </div>
         </main>
 
-        <x-dialog.task.create :selectedProjectId="$project->id" :projects="collect([$project])" :users="$users" :categories="$categories" :statuses="$statuses" :priorities="$priorities" />
-        <x-dialog.task.edit :projects="collect([$project])" :users="$users" :categories="$categories" :statuses="$statuses" :priorities="$priorities" />
+        <x-dialog.task.create :selectedProjectId="$project->id" :projects="collect([$project])" :users="$users" :categories="$categories" :labels="$labels" :statuses="$statuses" :priorities="$priorities" />
+        <x-dialog.task.edit :projects="collect([$project])" :users="$users" :categories="$categories" :labels="$labels" :statuses="$statuses" :priorities="$priorities" />
         <x-dialog.task.delete />
         <x-dialog.task.details />
     </div>

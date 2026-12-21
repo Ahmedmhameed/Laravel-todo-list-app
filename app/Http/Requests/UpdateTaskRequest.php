@@ -38,6 +38,8 @@ class UpdateTaskRequest extends FormRequest
             'project_id' => ['nullable', 'exists:projects,id'],
             'category_id' => ['nullable', 'exists:categories,id'],
             'parent_task_id' => ['nullable', 'exists:tasks,id'],
+            'label_ids' => ['nullable', 'array'],
+            'label_ids.*' => ['nullable', 'integer'],
             'assignee_ids' => ['nullable', 'array'],
             'assignee_ids.*' => ['exists:users,id'],
         ];

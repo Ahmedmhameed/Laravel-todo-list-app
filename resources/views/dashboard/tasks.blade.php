@@ -48,7 +48,9 @@
                 $filterStatus = (string) request()->input('status', '');
                 $filterPriority = (string) request()->input('priority', '');
                 $filterProject = (string) ($project?->id ?? '');
-                $filtersActive = request()->filled('q') || $filterStatus !== '' || $filterPriority !== '' || $filterProject !== '';
+                $filterCategory = (string) request()->input('category_id', '');
+                $filterLabel = (string) request()->input('label_id', '');
+                $filtersActive = request()->filled('q') || $filterCategory !== '' || $filterLabel !== '' || $filterStatus !== '' || $filterPriority !== '' || $filterProject !== '';
                 $filterControl = 'h-9 rounded-lg bg-surface-container-low border border-outline-variant/30 px-2 text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary';
             @endphp
             <form method="GET" action="{{ route('tasks.index') }}" data-task-filters class="flex flex-wrap items-center gap-2">
@@ -71,6 +73,18 @@
                     <option value="">All projects</option>
                     @foreach ($projects as $projectOption)
                         <option value="{{ $projectOption->id }}" @selected($filterProject === (string) $projectOption->id)>{{ $projectOption->name }}</option>
+                    @endforeach
+                </select>
+                <select name="category_id" aria-label="Category" class="{{ $filterControl }}">
+                    <option value="">All categories</option>
+                    @foreach ($categories as $categoryOption)
+                        <option value="{{ $categoryOption->id }}" @selected($filterCategory === (string) $categoryOption->id)>{{ $categoryOption->name }}@if ($tagTeams->count() > 1) ({{ $tagTeams[$categoryOption->team_id]?->name }})@endif</option>
+                    @endforeach
+                </select>
+                <select name="label_id" aria-label="Label" class="{{ $filterControl }}">
+                    <option value="">All labels</option>
+                    @foreach ($labels as $labelOption)
+                        <option value="{{ $labelOption->id }}" @selected($filterLabel === (string) $labelOption->id)>{{ $labelOption->name }}@if ($tagTeams->count() > 1) ({{ $tagTeams[$labelOption->team_id]?->name }})@endif</option>
                     @endforeach
                 </select>
                 <x-ui.button type="submit" variant="secondary" size="sm">Apply</x-ui.button>
@@ -133,6 +147,7 @@
                                             'assignee_name' => $task->assignees->first()?->name,
                                             'assignee_initials' => $task->assignees->first() ? strtoupper(substr($task->assignees->first()->name, 0, 2)) : null,
                                             'category_id' => $task->category_id,
+                                            ...$task->tagPayload(),
                                             'parent_task_id' => $task->parent_task_id,
                                             'assignee_ids' => $task->assignees->pluck('id')->all(),
                                             'start_date' => $task->start_date?->format('Y-m-d'),
@@ -163,6 +178,7 @@
                                                 {{ $task->title }}
                                             </p>
                                             <div class="flex flex-wrap items-center gap-3 mt-1">
+                                                <x-task.chips :task="$task" />
                                                 @if ($isCompleted)
                                                     <span
                                                         class="text-[11px] text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-full uppercase font-bold">Completed</span>
@@ -267,6 +283,7 @@
                                             'assignee_name' => $task->assignees->first()?->name,
                                             'assignee_initials' => $task->assignees->first() ? strtoupper(substr($task->assignees->first()->name, 0, 2)) : null,
                                             'category_id' => $task->category_id,
+                                            ...$task->tagPayload(),
                                             'parent_task_id' => $task->parent_task_id,
                                             'assignee_ids' => $task->assignees->pluck('id')->all(),
                                             'start_date' => $task->start_date?->format('Y-m-d'),
@@ -401,6 +418,7 @@
                                             'assignee_name' => $task->assignees->first()?->name,
                                             'assignee_initials' => $task->assignees->first() ? strtoupper(substr($task->assignees->first()->name, 0, 2)) : null,
                                             'category_id' => $task->category_id,
+                                            ...$task->tagPayload(),
                                             'parent_task_id' => $task->parent_task_id,
                                             'assignee_ids' => $task->assignees->pluck('id')->all(),
                                             'start_date' => $task->start_date?->format('Y-m-d'),
@@ -508,8 +526,8 @@
         class="!h-14 !w-14 !rounded-full shadow-2xl hover:shadow-primary/20" @click="createOpen = true">New task</x-ability-button>
 
     {{-- Dialog Components --}}
-    <x-dialog.task.create :selectedProjectId="$project?->id" :projects="$projects" :users="$users" :categories="$categories" :statuses="$statuses" :priorities="$priorities" />
-    <x-dialog.task.edit :projects="$projects" :users="$users" :categories="$categories" :statuses="$statuses" :priorities="$priorities" />
+    <x-dialog.task.create :selectedProjectId="$project?->id" :projects="$projects" :users="$users" :categories="$categories" :labels="$labels" :statuses="$statuses" :priorities="$priorities" />
+    <x-dialog.task.edit :projects="$projects" :users="$users" :categories="$categories" :labels="$labels" :statuses="$statuses" :priorities="$priorities" />
     <x-dialog.task.delete />
     <x-dialog.task.details />
     </div>

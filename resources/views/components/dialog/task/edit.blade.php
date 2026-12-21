@@ -6,6 +6,8 @@ Task Edit Dialog
 - Sticky header, scrollable body, pinned footer
 --}}
 
+@props(['projects', 'users', 'categories', 'labels' => collect(), 'statuses', 'priorities'])
+
 <div x-show="editOpen" x-cloak style="display: none;"
     class="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
     @click.self="editOpen = false" @keydown.escape.window="editOpen = false">
@@ -60,13 +62,7 @@ Task Edit Dialog
                     <x-dialog.field name="due_date" label="Due Date" type="date" model="editTask.due_date"
                         icon="event" />
 
-                    <x-dialog.field name="category_id" label="Category" type="select" model="editTask.category_id"
-                        icon="category">
-                        <option value="">None</option>
-                        @foreach ($categories as $categoryOption)
-                            <option value="{{ $categoryOption->id }}">{{ $categoryOption->name }}</option>
-                        @endforeach
-                    </x-dialog.field>
+                    <x-dialog.task.tags mode="edit" :categories="$categories" :labels="$labels" :projects="$projects" />
 
                     <div class="md:col-span-2">
                         <x-dialog.field name="assignee_ids[]" label="Assignees" type="select"

@@ -6,7 +6,7 @@ Task Create Dialog
 - Sticky header, scrollable body, pinned footer
 --}}
 
-@props(['selectedProjectId' => null, 'projects', 'users', 'categories', 'statuses', 'priorities'])
+@props(['selectedProjectId' => null, 'projects', 'users', 'categories', 'labels' => collect(), 'statuses', 'priorities'])
 
 <div x-show="createOpen" x-cloak style="display: none;"
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
@@ -67,12 +67,7 @@ Task Create Dialog
 
                     <x-dialog.field name="estimated_hours" label="Est. Hours" type="number" min="0" placeholder="0" />
 
-                    <x-dialog.field name="category_id" label="Category" type="select" icon="category">
-                        <option value="">None</option>
-                        @foreach ($categories as $categoryOption)
-                            <option value="{{ $categoryOption->id }}">{{ $categoryOption->name }}</option>
-                        @endforeach
-                    </x-dialog.field>
+                    <x-dialog.task.tags mode="create" :categories="$categories" :labels="$labels" :projects="$projects" />
 
                     <div class="md:col-span-2">
                         <x-dialog.field name="assignee_ids[]" label="Assignees" type="select" multiple>

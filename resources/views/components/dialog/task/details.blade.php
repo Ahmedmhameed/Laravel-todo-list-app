@@ -120,6 +120,19 @@ Task Details Dialog
                 </div>
             </section>
 
+            <!-- Category and labels (P2-07) -->
+            <section class="space-y-2" x-show="(detailsTask.labels ?? []).length || detailsTask.category_name" data-task-tags-view>
+                <h3 class="text-xs font-semibold text-outline uppercase tracking-widest">Labels and category</h3>
+                <div class="flex flex-wrap gap-2">
+                    <template x-for="label in (detailsTask.labels ?? [])" :key="label.id">
+                        <span data-label-chip class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium text-on-surface"
+                            :style="`background-color: ${label.color}33; border: 1px solid ${label.color}`" x-text="label.name"></span>
+                    </template>
+                    <span x-show="detailsTask.category_name" data-category-chip class="inline-flex items-center rounded px-2 py-0.5 text-xs text-on-surface-variant"
+                        :style="`border: 1px dashed ${detailsTask.category_color}`" x-text="detailsTask.category_name"></span>
+                </div>
+            </section>
+
             <!-- Checklist (P2-06) -->
             <section data-task-checklist class="space-y-2" x-data="{ html: '' }"
                 x-effect="if (detailsOpen && detailsTask.id) { fetch('{{ url('tasks') }}/' + detailsTask.id + '/checklist', { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(r => r.ok ? r.text() : '').then(t => html = t); } else { html = ''; }">

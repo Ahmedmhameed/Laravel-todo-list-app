@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Concerns;
 
+use App\Models\Category;
+use App\Models\Label;
 use App\Models\Project;
 use App\Models\Task;
 use App\Services\TaskService;
@@ -39,8 +41,34 @@ trait ValidatesTaskRelations
 
         $moving = $current !== null && $submitsProject && $projectId !== $current->project_id;
 
+        $this->validateTags($validator, $project);
         $this->validateParentTask($validator, $current, $projectId, $moving);
         $this->validateAssignees($validator, $current, $project);
+    }
+
+    /**
+     * G15: a task takes the category and labels of its own team only, so an independent
+     * task, which has no team, takes none.
+     */
+    private function validateTags(Validator $validator, ?Project $project): void
+    {
+        $errors = $validator->errors();
+        $teamId = $project?->team_id;
+
+        if ($this->filled('category_id') && ! $errors->has('category_id')
+            && ($teamId === null || ! Category::query()->whereKey($this->input('category_id'))->where('team_id', $teamId)->exists())) {
+            $errors->add('category_id', 'Pick a category of this project\'s team.');
+        }
+
+        foreach ((array) $this->input('label_ids', []) as $index => $labelId) {
+            if ($labelId === null || $labelId === '') {
+                continue;
+            }
+
+            if ($teamId === null || ! Label::query()->whereKey($labelId)->where('team_id', $teamId)->exists()) {
+                $errors->add("label_ids.{$index}", 'Pick labels of this project\'s team.');
+            }
+        }
     }
 
     /**

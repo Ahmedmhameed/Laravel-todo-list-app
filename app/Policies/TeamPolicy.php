@@ -134,6 +134,14 @@ class TeamPolicy
         return $this->manage($user, $team);
     }
 
+    /**
+     * Create, rename, recolour and delete the team's labels and categories (G15).
+     */
+    public function manageTags(User $user, Team $team): Response
+    {
+        return $this->manage($user, $team);
+    }
+
     public function createProject(User $user, Team $team): Response
     {
         if ($team->isArchived()) {

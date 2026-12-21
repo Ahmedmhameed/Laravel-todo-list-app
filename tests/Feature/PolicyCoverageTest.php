@@ -12,7 +12,7 @@ use App\Policies\TeamPolicy;
  */
 dataset('policy abilities', [
     'team' => [TeamPolicy::class, [
-        'viewAny', 'create', 'view', 'update', 'archive', 'restore', 'delete', 'invite', 'manageMembers',
+        'viewAny', 'create', 'view', 'update', 'archive', 'restore', 'delete', 'invite', 'manageMembers', 'manageTags',
         'createProject', 'transferOwnership', 'leave', 'removeMember', 'changeRole', 'resendInvitation', 'revokeInvitation',
     ]],
     'project' => [ProjectPolicy::class, [
