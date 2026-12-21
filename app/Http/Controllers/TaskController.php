@@ -65,7 +65,7 @@ class TaskController extends Controller
 
         // Eager load relationships once to prevent N+1 in every layout.
         // `project.members` powers the per-task edit/delete permission check.
-        $query->with(['project.members', 'assignees']);
+        $query->with(['project.members', 'project.team', 'assignees']);
 
         $this->applyFilters($query, $request);
         $this->applySorting($query, $request);

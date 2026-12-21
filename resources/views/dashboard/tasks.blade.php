@@ -163,20 +163,12 @@
                                         @endif
 
                                         {{-- Actions --}}
-                                        @if ($task->canBeManagedBy(auth()->user()))
-                                            <div class="flex items-center gap-1 ml-2 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <button type="button" @click.stop="openEditFromCard('{{ $task->id }}')"
-                                                    class="p-1.5 rounded-lg hover:bg-surface-variant text-on-surface-variant hover:text-on-surface transition-colors"
-                                                    title="Edit task">
-                                                    <span class="material-symbols-outlined text-[18px]">edit</span>
-                                                </button>
-                                                <button type="button" @click.stop="openDeleteFromCard('{{ $task->id }}', '{{ addslashes($task->title) }}')"
-                                                    class="p-1.5 rounded-lg hover:bg-error/10 text-on-surface-variant hover:text-error transition-colors"
-                                                    title="Delete task">
-                                                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                                                </button>
+                                            <div class="flex items-center gap-1 ml-2 shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                                                <x-ability-button ability="update" :model="$task" icon="edit" size="sm" iconOnly
+                                                    @click.stop="openEditFromCard('{{ $task->id }}')">Edit task</x-ability-button>
+                                                <x-ability-button ability="delete" :model="$task" icon="delete" size="sm" variant="danger-ghost" iconOnly
+                                                    @click.stop="openDeleteFromCard('{{ $task->id }}', '{{ addslashes($task->title) }}')">Delete task</x-ability-button>
                                             </div>
-                                        @endif
                                     </div>
                                 @empty
                                     <x-ui.empty-state icon="task_alt" title="No {{ strtolower($groupMeta['label']) }} tasks"
@@ -284,20 +276,12 @@
                                             @endif
 
                                             <div class="flex items-center gap-2">
-                                                @if ($task->canBeManagedBy(auth()->user()))
-                                                    <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                        <button type="button" @click.stop="openEditFromCard('{{ $task->id }}')"
-                                                            class="p-1 rounded hover:bg-surface-variant text-on-surface-variant hover:text-on-surface transition-colors"
-                                                            title="Edit task">
-                                                            <span class="material-symbols-outlined text-[16px]">edit</span>
-                                                        </button>
-                                                        <button type="button" @click.stop="openDeleteFromCard('{{ $task->id }}', '{{ addslashes($task->title) }}')"
-                                                            class="p-1 rounded hover:bg-error/10 text-on-surface-variant hover:text-error transition-colors"
-                                                            title="Delete task">
-                                                            <span class="material-symbols-outlined text-[16px]">delete</span>
-                                                        </button>
+                                                    <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                                                        <x-ability-button ability="update" :model="$task" icon="edit" size="sm" iconOnly
+                                                            @click.stop="openEditFromCard('{{ $task->id }}')">Edit task</x-ability-button>
+                                                        <x-ability-button ability="delete" :model="$task" icon="delete" size="sm" variant="danger-ghost" iconOnly
+                                                            @click.stop="openDeleteFromCard('{{ $task->id }}', '{{ addslashes($task->title) }}')">Delete task</x-ability-button>
                                                     </div>
-                                                @endif
                                                 <div class="flex items-center gap-3 text-on-surface-variant">
                                                     {{-- Priority --}}
                                                     @if ($task->priority === \App\Enums\TaskPriority::High || $task->priority === \App\Enums\TaskPriority::Critical)
@@ -452,20 +436,12 @@
 
                                         {{-- Actions --}}
                                         <td class="p-4">
-                                            @if ($task->canBeManagedBy(auth()->user()))
                                                 <div class="flex items-center gap-1">
-                                                    <button type="button" @click.stop="openEditFromCard('{{ $task->id }}')"
-                                                        class="p-1.5 rounded-lg hover:bg-surface-variant text-on-surface-variant hover:text-on-surface transition-colors"
-                                                        title="Edit task">
-                                                        <span class="material-symbols-outlined text-[18px]">edit</span>
-                                                    </button>
-                                                    <button type="button" @click.stop="openDeleteFromCard('{{ $task->id }}', '{{ addslashes($task->title) }}')"
-                                                        class="p-1.5 rounded-lg hover:bg-error/10 text-on-surface-variant hover:text-error transition-colors"
-                                                        title="Delete task">
-                                                        <span class="material-symbols-outlined text-[18px]">delete</span>
-                                                    </button>
+                                                    <x-ability-button ability="update" :model="$task" icon="edit" size="sm" iconOnly
+                                                        @click.stop="openEditFromCard('{{ $task->id }}')">Edit task</x-ability-button>
+                                                    <x-ability-button ability="delete" :model="$task" icon="delete" size="sm" variant="danger-ghost" iconOnly
+                                                        @click.stop="openDeleteFromCard('{{ $task->id }}', '{{ addslashes($task->title) }}')">Delete task</x-ability-button>
                                                 </div>
-                                            @endif
                                         </td>
                                     </tr>
                                 @empty
@@ -493,10 +469,9 @@
     </main>
 
     {{-- Floating Action Button --}}
-    <button type="button" @click="createOpen = true"
-        class="fixed bottom-lg right-lg w-14 h-14 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center active:scale-90 transition-all z-50 hover:shadow-primary/20">
-        <span class="material-symbols-outlined text-[32px]">add</span>
-    </button>
+    <x-ability-button :ability="$project ? 'createTask' : 'create'" :model="$project ?: \App\Models\Task::class" variant="primary"
+        icon="add" iconOnly wrapperClass="fixed bottom-lg right-lg z-50 items-end"
+        class="!h-14 !w-14 !rounded-full shadow-2xl hover:shadow-primary/20" @click="createOpen = true">New task</x-ability-button>
 
     {{-- Dialog Components --}}
     <x-dialog.task.create :projects="$projects" :users="$users" :categories="$categories" :statuses="$statuses" :priorities="$priorities" />

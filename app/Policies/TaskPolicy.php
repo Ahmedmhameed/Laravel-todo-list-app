@@ -2,9 +2,11 @@
 
 namespace App\Policies;
 
+use App\Enums\DenialReason;
 use App\Enums\MemberRole;
 use App\Models\Task;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class TaskPolicy
 {
@@ -33,17 +35,21 @@ class TaskPolicy
      * Edit fields. Independent tasks belong to their creator. Project tasks follow the
      * effective project role (Member and above), so assignees alone cannot edit.
      */
-    public function update(User $user, Task $task): bool
+    public function update(User $user, Task $task): Response
     {
-        if ($this->isFrozen($task)) {
-            return false;
+        if ($reason = $this->frozenReason($task)) {
+            return $reason->deny();
         }
 
         if ($task->project_id === null) {
-            return $task->user_id === $user->id;
+            return $task->user_id === $user->id ? Response::allow() : DenialReason::CreatorOnly->deny();
         }
 
-        return $this->roleFor($user, $task)?->atLeast(MemberRole::Member) ?? false;
+        return match (true) {
+            ($role = $this->roleFor($user, $task)) === null => DenialReason::NotAMember->deny(),
+            $role->atLeast(MemberRole::Member) => Response::allow(),
+            default => DenialReason::ViewerReadOnly->deny(),
+        };
     }
 
     /**
@@ -51,10 +57,10 @@ class TaskPolicy
      */
     public function updateProgress(User $user, Task $task): bool
     {
-        return ! $this->isFrozen($task) && ($this->update($user, $task) || $this->isAssignee($user, $task));
+        return $this->frozenReason($task) === null && ($this->update($user, $task)->allowed() || $this->isAssignee($user, $task));
     }
 
-    public function assign(User $user, Task $task): bool
+    public function assign(User $user, Task $task): Response
     {
         return $this->update($user, $task);
     }
@@ -62,39 +68,47 @@ class TaskPolicy
     /**
      * Owners and admins delete any task, members delete their own, viewers none.
      */
-    public function delete(User $user, Task $task): bool
+    public function delete(User $user, Task $task): Response
     {
-        if ($this->isFrozen($task)) {
-            return false;
+        if ($reason = $this->frozenReason($task)) {
+            return $reason->deny();
         }
 
         if ($task->project_id === null) {
-            return $task->user_id === $user->id;
+            return $task->user_id === $user->id ? Response::allow() : DenialReason::CreatorOnly->deny();
         }
 
         return match ($this->roleFor($user, $task)) {
-            MemberRole::Owner, MemberRole::Admin => true,
-            MemberRole::Member => $task->user_id === $user->id,
-            default => false,
+            MemberRole::Owner, MemberRole::Admin => Response::allow(),
+            MemberRole::Member => $task->user_id === $user->id ? Response::allow() : DenialReason::MemberOwnTasksOnly->deny(),
+            MemberRole::Viewer => DenialReason::ViewerReadOnly->deny(),
+            null => DenialReason::NotAMember->deny(),
         };
     }
 
     public function comment(User $user, Task $task): bool
     {
-        return ! $this->isFrozen($task) && $this->view($user, $task);
+        return $this->frozenReason($task) === null && $this->view($user, $task);
     }
 
     public function watch(User $user, Task $task): bool
     {
-        return ! $this->isFrozen($task) && $this->view($user, $task);
+        return $this->frozenReason($task) === null && $this->view($user, $task);
     }
 
     /**
      * Tasks of an archived project or team are read-only for everyone (Q27).
      */
-    private function isFrozen(Task $task): bool
+    private function frozenReason(Task $task): ?DenialReason
     {
-        return $task->project_id !== null && ($task->project?->isArchived() ?? false);
+        $project = $task->project_id === null ? null : $task->project;
+
+        return match (true) {
+            $project === null => null,
+            $project->isArchivedItself() => DenialReason::ProjectArchived,
+            $project->team?->isArchived() ?? false => DenialReason::ProjectTeamArchived,
+            default => null,
+        };
     }
 
     private function roleFor(User $user, Task $task): ?MemberRole

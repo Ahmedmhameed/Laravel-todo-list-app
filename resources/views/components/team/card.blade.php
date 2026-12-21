@@ -74,21 +74,18 @@
                 <span class="material-symbols-outlined">more_vert</span>
             </button>
             <div x-show="menu" x-cloak
-                class="absolute right-0 top-9 z-30 w-44 rounded-xl border border-outline-variant/30 bg-surface-container-high shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
-                <button type="button" @click="$parent.openEdit($el); menu = false"
-                    data-id="{{ $team->id }}" data-name="{{ $team->name }}"
-                    data-slug="{{ $team->slug }}" data-description="{{ $team->description }}"
-                    data-avatar="{{ $team->avatar }}" data-color="{{ $team->color }}"
-                    class="flex w-full items-center gap-md px-md py-sm text-left text-on-surface hover:bg-surface-container-highest transition-colors">
-                    <span class="material-symbols-outlined text-[18px]">edit</span>
-                    <span class="font-label-md text-label-md">Edit Team</span>
-                </button>
-                <button type="button" @click="$parent.openDelete($el); menu = false"
-                    data-id="{{ $team->id }}" data-name="{{ $team->name }}"
-                    class="flex w-full items-center gap-md px-md py-sm text-left text-error hover:bg-error-container/20 transition-colors">
-                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                    <span class="font-label-md text-label-md">Delete Team</span>
-                </button>
+                class="absolute right-0 top-9 z-30 w-64 rounded-xl border border-outline-variant/30 bg-surface-container-high shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
+                <div class="flex flex-col items-stretch p-xs">
+                    <x-ability-button ability="update" :model="$team" icon="edit" wrapperClass="w-full items-stretch"
+                        class="w-full !justify-start" @click="$parent.openEdit($el); menu = false"
+                        data-id="{{ $team->id }}" data-name="{{ $team->name }}"
+                        data-slug="{{ $team->slug }}" data-description="{{ $team->description }}"
+                        data-avatar="{{ $team->avatar }}" data-color="{{ $team->color }}">Edit Team</x-ability-button>
+                    <x-ability-button ability="delete" :model="$team" icon="delete" variant="danger-ghost"
+                        wrapperClass="w-full items-stretch" class="w-full !justify-start"
+                        @click="$parent.openDelete($el); menu = false"
+                        data-id="{{ $team->id }}" data-name="{{ $team->name }}">Delete Team</x-ability-button>
+                </div>
             </div>
         </div>
     </div>

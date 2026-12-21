@@ -25,7 +25,8 @@
                     </div>
                     <div class="flex gap-sm">
 
-                        <x-ui.button variant="primary" icon="add" @click="createOpen = true">New Project</x-ui.button>
+                        <x-ability-button ability="createProject" :model="$teams ?? []" variant="primary" size="md" icon="add"
+                            @click="createOpen = true">New Project</x-ability-button>
                     </div>
                 </div>
                 <!-- Projects Grid -->
@@ -34,7 +35,6 @@
                         @php
                             $isPersonal = $project->team?->is_personal ?? false;
                             $isOwner = $project->created_by === auth()->id();
-                            $canDelete = $isPersonal || $isOwner;
 
                             if ($isPersonal) {
                                 $statusLabel = 'Personal';
@@ -76,7 +76,7 @@
                             data-project-color="{{ $project->color ?? 'primary' }}" data-project-status="{{ $project->status }}"
                             data-project-team-id="{{ $project->team_id }}"
                             data-project-start-date="{{ $project->start_date?->format('Y-m-d') }}"
-                            data-project-icon="{{ $icon }}" data-can-delete="{{ $canDelete ? '1' : '0' }}">
+                            data-project-icon="{{ $icon }}">
                             <div class="flex justify-between mb-md">
                                 <div
                                     class="w-12 h-12 rounded-xl {{ $iconBg }} flex items-center justify-center {{ $iconColor }}">
@@ -85,18 +85,10 @@
                                 <div class="flex items-center gap-2">
                                     <span
                                         class="h-fit {{ $statusColor }} px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">{{ $statusLabel }}</span>
-                                    <button type="button" @click="openEdit($el)"
-                                        class="p-1.5 rounded-lg hover:bg-surface-variant text-on-surface-variant hover:text-on-surface transition-colors"
-                                        title="Edit project">
-                                        <span class="material-symbols-outlined text-[18px]">edit</span>
-                                    </button>
-                                    @if ($canDelete)
-                                        <button type="button" @click="openDelete($el)"
-                                            class="p-1.5 rounded-lg hover:bg-error/10 text-on-surface-variant hover:text-error transition-colors"
-                                            title="Delete project">
-                                            <span class="material-symbols-outlined text-[18px]">delete</span>
-                                        </button>
-                                    @endif
+                                    <x-ability-button ability="update" :model="$project" icon="edit" iconOnly
+                                        @click="openEdit($el)">Edit project</x-ability-button>
+                                    <x-ability-button ability="delete" :model="$project" icon="delete" variant="danger-ghost" iconOnly
+                                        @click="openDelete($el)">Delete project</x-ability-button>
                                 </div>
                             </div>
                             <h3

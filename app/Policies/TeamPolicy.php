@@ -2,9 +2,11 @@
 
 namespace App\Policies;
 
+use App\Enums\DenialReason;
 use App\Enums\MemberRole;
 use App\Models\Team;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class TeamPolicy
 {
@@ -27,30 +29,42 @@ class TeamPolicy
      * Every write below is false for every role while the team is archived (Q27).
      * Only view, restore and delete (of an archived team) work then.
      */
-    public function update(User $user, Team $team): bool
+    public function update(User $user, Team $team): Response
     {
-        return ! $team->isArchived() && ($team->roleFor($user)?->canManage() ?? false);
+        return $this->manage($user, $team);
     }
 
-    public function archive(User $user, Team $team): bool
+    public function archive(User $user, Team $team): Response
     {
-        return $this->update($user, $team);
+        return $this->manage($user, $team);
     }
 
     /**
      * Owners and admins bring an archived team back.
      */
-    public function restore(User $user, Team $team): bool
+    public function restore(User $user, Team $team): Response
     {
-        return $team->isArchived() && ($team->roleFor($user)?->canManage() ?? false);
+        if (! $team->isArchived()) {
+            return DenialReason::NotArchived->deny();
+        }
+
+        return $this->requireManager($team->roleFor($user));
     }
 
     /**
      * Hard delete is archive-first and owner-only (Q24, P1-15).
      */
-    public function delete(User $user, Team $team): bool
+    public function delete(User $user, Team $team): Response
     {
-        return $team->isArchived() && $team->roleFor($user) === MemberRole::Owner;
+        if (! $team->isArchived()) {
+            return DenialReason::ArchiveFirst->deny();
+        }
+
+        return match ($team->roleFor($user)) {
+            MemberRole::Owner => Response::allow(),
+            null => DenialReason::NotAMember->deny(),
+            default => DenialReason::OwnerOnly->deny(),
+        };
     }
 
     /**
@@ -77,14 +91,18 @@ class TeamPolicy
         };
     }
 
-    public function manageMembers(User $user, Team $team): bool
+    public function manageMembers(User $user, Team $team): Response
     {
-        return $this->update($user, $team);
+        return $this->manage($user, $team);
     }
 
-    public function createProject(User $user, Team $team): bool
+    public function createProject(User $user, Team $team): Response
     {
-        return ! $team->isArchived() && ($team->roleFor($user)?->atLeast(MemberRole::Member) ?? false);
+        if ($team->isArchived()) {
+            return DenialReason::TeamArchived->deny();
+        }
+
+        return $this->requireMember($team->roleFor($user));
     }
 
     /**
@@ -160,5 +178,36 @@ class TeamPolicy
     private function asRole(MemberRole|string $role): ?MemberRole
     {
         return $role instanceof MemberRole ? $role : MemberRole::tryFrom($role);
+    }
+
+    /**
+     * Owners and admins, on a team that is not archived. The archive reason comes first so
+     * it shows for every role (Q27).
+     */
+    private function manage(User $user, Team $team): Response
+    {
+        if ($team->isArchived()) {
+            return DenialReason::TeamArchived->deny();
+        }
+
+        return $this->requireManager($team->roleFor($user));
+    }
+
+    private function requireManager(?MemberRole $role): Response
+    {
+        return match (true) {
+            $role === null => DenialReason::NotAMember->deny(),
+            $role->canManage() => Response::allow(),
+            default => DenialReason::NeedsManager->deny(),
+        };
+    }
+
+    private function requireMember(?MemberRole $role): Response
+    {
+        return match (true) {
+            $role === null => DenialReason::NotAMember->deny(),
+            $role->atLeast(MemberRole::Member) => Response::allow(),
+            default => DenialReason::ViewerReadOnly->deny(),
+        };
     }
 }
