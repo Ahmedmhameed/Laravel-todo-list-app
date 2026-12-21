@@ -31,6 +31,17 @@ class StoreProjectRequest extends FormRequest
     }
 
     /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'team_id.required' => 'Choose a team for the project.',
+            'team_id.exists' => 'Choose a team for the project.',
+        ];
+    }
+
+    /**
      * @return array<int, callable(Validator): void>
      */
     public function after(): array

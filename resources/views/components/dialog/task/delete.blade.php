@@ -28,14 +28,14 @@ Task Delete Dialog
                     </div>
                     <div>
                         <h2 class="text-xl font-semibold text-on-surface">Delete Task</h2>
-                        <p class="text-sm text-on-surface-variant mt-0.5">This action cannot be undone.</p>
+                        <p class="text-sm text-on-surface-variant mt-0.5">It moves to Trash and can be restored.</p>
                     </div>
                 </div>
 
                 <p class="text-sm text-on-surface leading-relaxed">
                     Are you sure you want to delete <span class="font-semibold text-on-surface"
                         x-text="deleteTask.title"></span>?
-                    This will permanently remove all associated data.
+                    It disappears from your lists and comes back, with its subtasks, if you restore it from Trash.
                 </p>
             </div>
 

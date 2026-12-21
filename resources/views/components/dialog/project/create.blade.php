@@ -6,6 +6,8 @@ Project Create Dialog
 - Sticky header, scrollable body, pinned footer
 --}}
 
+@props(['teams' => [], 'selectedTeamId' => null])
+
 <div x-show="createOpen" x-cloak style="display: none;"
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
     @click.self="createOpen = false" @keydown.escape.window="createOpen = false">
@@ -25,7 +27,7 @@ Project Create Dialog
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <x-dialog.field name="name" label="Project Name" placeholder="e.g., Q3 Marketing Campaign"
-                        required />
+                        :value="old('name')" :error="$errors->first('name')" required />
                     <x-dialog.field name="description" label="Description" type="textarea" rows="3"
                         placeholder="Briefly describe the project goals..." />
                 </div>
@@ -58,10 +60,10 @@ Project Create Dialog
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <x-dialog.field name="team_id" label="Select Team" type="select" icon="group">
+                    <x-dialog.field name="team_id" label="Select Team" type="select" icon="group" :error="$errors->first('team_id')">
                         <option value="">Select a team</option>
                         @foreach ($teams as $teamOption)
-                            <option value="{{ $teamOption->id }}">{{ $teamOption->name }}</option>
+                            <option value="{{ $teamOption->id }}" @selected((int) old('team_id', $selectedTeamId) === $teamOption->id)>{{ $teamOption->name }}</option>
                         @endforeach
                     </x-dialog.field>
 

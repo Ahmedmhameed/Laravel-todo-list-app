@@ -384,6 +384,10 @@
             }
             if (e.key === 'Escape') {
                 const palette = document.getElementById('command-palette');
+                if (! palette) {
+                    return;
+                }
+
                 palette.classList.add('opacity-0');
                 palette.classList.add('pointer-events-none');
                 palette.children[0].classList.add('scale-95');
@@ -392,9 +396,9 @@
         });
 
         // Mock Chart Pulse Effect
-        const bars = document.querySelectorAll('.chart-bar');
+        const chartBars = document.querySelectorAll('.chart-bar');
         setInterval(() => {
-            bars.forEach(bar => {
+            chartBars.forEach(bar => {
                 const randomShift = (Math.random() - 0.5) * 4;
                 const currentHeight = parseFloat(bar.style.height) || 50;
                 // Just a visual vibe - don't actually change logic

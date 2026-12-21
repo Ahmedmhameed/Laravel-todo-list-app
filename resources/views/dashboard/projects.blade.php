@@ -47,9 +47,8 @@
                                 $statusColor = 'bg-tertiary/10 text-tertiary';
                             }
 
-                            $progress = $project->tasks_count > 0
-                                ? round(($project->tasks()->where('status', 'completed')->count() / $project->tasks_count) * 100)
-                                : 0;
+                            $progressSummary = app(\App\Services\ProgressService::class)->forListedProject($project);
+                            $progress = $progressSummary['percent'];
 
                             $members = $project->members->take(3);
                             $extraCount = max($project->members->count() - 3, 0);
@@ -105,8 +104,8 @@
                                 <div class="space-y-sm">
                                     <div class="flex justify-between items-center mb-1">
                                         <span
-                                            class="text-label-md font-bold text-on-surface/80 text-[11px]">{{ $project->tasks_count }}
-                                            {{ \Illuminate\Support\Str::plural('Task', $project->tasks_count) }}</span>
+                                            class="text-label-md font-bold text-on-surface/80 text-[11px]">{{ $progressSummary['total'] }}
+                                            {{ \Illuminate\Support\Str::plural('Task', $progressSummary['total']) }}</span>
                                         <span
                                             class="text-label-md font-bold text-on-surface-variant text-[11px]">{{ $progress }}%</span>
                                     </div>
@@ -165,7 +164,7 @@
     <script>
         function projectsPage() {
             return {
-                createOpen: false,
+                createOpen: {{ $errors->hasAny(['team_id', 'name']) ? 'true' : 'false' }},
                 editOpen: false,
                 editProject: {
                     id: null,

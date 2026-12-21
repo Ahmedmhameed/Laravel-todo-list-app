@@ -5,7 +5,7 @@
 @php $active = 'tasks'; @endphp
 
 @section('page')
-    <div x-data="taskPage()">
+    <div x-data="taskPage()" @open-task-create.window.prevent="openCreate()">
     {{-- Main Content Canvas - offset for fixed sidebar + navbar --}}
     <main class="ml-[240px] mt-[64px] h-[calc(100vh-64px)] overflow-hidden flex flex-col">
         {{-- ═══ Toolbar / Filter Bar ═══ --}}
@@ -43,7 +43,42 @@
                 </div>
             </div>
 
-
+            {{-- Filters (walkthrough 8): a plain GET form, the controller already applies these. --}}
+            @php
+                $filterStatus = (string) request()->input('status', '');
+                $filterPriority = (string) request()->input('priority', '');
+                $filterProject = (string) ($project?->id ?? '');
+                $filtersActive = request()->filled('q') || $filterStatus !== '' || $filterPriority !== '' || $filterProject !== '';
+                $filterControl = 'h-9 rounded-lg bg-surface-container-low border border-outline-variant/30 px-2 text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary';
+            @endphp
+            <form method="GET" action="{{ route('tasks.index') }}" data-task-filters class="flex flex-wrap items-center gap-2">
+                <input type="hidden" name="view" :value="view" />
+                <input type="search" name="q" value="{{ request()->input('q') }}" placeholder="Search tasks"
+                    aria-label="Search tasks" class="{{ $filterControl }} w-44" />
+                <select name="status" aria-label="Status" class="{{ $filterControl }}">
+                    <option value="">All statuses</option>
+                    @foreach ($statuses as $statusOption)
+                        <option value="{{ $statusOption->value }}" @selected($filterStatus === $statusOption->value)>{{ $statusOption->label() }}</option>
+                    @endforeach
+                </select>
+                <select name="priority" aria-label="Priority" class="{{ $filterControl }}">
+                    <option value="">All priorities</option>
+                    @foreach ($priorities as $priorityOption)
+                        <option value="{{ $priorityOption->value }}" @selected($filterPriority === $priorityOption->value)>{{ \Illuminate\Support\Str::title($priorityOption->value) }}</option>
+                    @endforeach
+                </select>
+                <select name="project_id" aria-label="Project" class="{{ $filterControl }}">
+                    <option value="">All projects</option>
+                    @foreach ($projects as $projectOption)
+                        <option value="{{ $projectOption->id }}" @selected($filterProject === (string) $projectOption->id)>{{ $projectOption->name }}</option>
+                    @endforeach
+                </select>
+                <x-ui.button type="submit" variant="secondary" size="sm">Apply</x-ui.button>
+                @if ($filtersActive)
+                    <a href="{{ route('tasks.index') }}" data-clear-task-filters
+                        class="text-body-md text-on-surface-variant underline underline-offset-2 hover:text-on-surface">Clear</a>
+                @endif
+            </form>
         </section>
 
         {{-- ═══ View Content Area ═══ --}}
@@ -473,7 +508,7 @@
         class="!h-14 !w-14 !rounded-full shadow-2xl hover:shadow-primary/20" @click="createOpen = true">New task</x-ability-button>
 
     {{-- Dialog Components --}}
-    <x-dialog.task.create :projects="$projects" :users="$users" :categories="$categories" :statuses="$statuses" :priorities="$priorities" />
+    <x-dialog.task.create :selectedProjectId="$project?->id" :projects="$projects" :users="$users" :categories="$categories" :statuses="$statuses" :priorities="$priorities" />
     <x-dialog.task.edit :projects="$projects" :users="$users" :categories="$categories" :statuses="$statuses" :priorities="$priorities" />
     <x-dialog.task.delete />
     <x-dialog.task.details />
@@ -494,7 +529,7 @@
                 toggleGroup(key) {
                     this.groups[key] = !this.groups[key];
                 },
-                createOpen: false,
+                createOpen: {{ request()->boolean('create') ? 'true' : 'false' }},
                 detailsOpen: false,
                 editOpen: false,
                 deleteOpen: false,

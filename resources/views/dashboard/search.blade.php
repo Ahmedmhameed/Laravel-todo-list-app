@@ -307,9 +307,9 @@
         const searchInput = document.getElementById('globalSearchInput');
         const resultsContainer = document.getElementById('resultsContainer');
         const emptyState = document.getElementById('emptyState');
-        const resultSections = resultsContainer.querySelectorAll('.space-y-md');
+        const resultSections = resultsContainer ? resultsContainer.querySelectorAll('.space-y-md') : [];
 
-        searchInput.addEventListener('input', (e) => {
+        searchInput?.addEventListener('input', (e) => {
             const query = e.target.value.toLowerCase();
 
             if (query.length > 0 && query === 'nonexistentquery') {
@@ -324,6 +324,10 @@
         });
 
         function resetSearch() {
+            if (! searchInput) {
+                return;
+            }
+
             searchInput.value = '';
             resultSections.forEach(section => section.classList.remove('hidden'));
             emptyState.classList.add('hidden');
@@ -335,7 +339,7 @@
         document.addEventListener('keydown', (e) => {
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();
-                searchInput.focus();
+                searchInput?.focus();
             }
         });
     </script>

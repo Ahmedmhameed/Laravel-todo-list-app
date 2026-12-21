@@ -3,18 +3,26 @@
 namespace App\Http\Controllers;
 
 use App\Models\Task;
+use App\Models\User;
+use App\Services\TaskService;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
+    public function __construct(private TaskService $tasks) {}
+
     public function index()
     {
         $user = Auth::user();
 
-        $totalTasks = Task::where('user_id', $user->id)->count();
-        $completedTasks = Task::where('user_id', $user->id)->where('status', 'completed')->count();
-        $inProgressTasks = Task::where('user_id', $user->id)->where('status', 'in_progress')->count();
-        $overdueTasks = Task::where('user_id', $user->id)
+        $visible = $this->tasks->queryForUser($user);
+
+        $totalTasks = (clone $visible)->count();
+        $completedTasks = (clone $visible)->where('status', 'completed')->count();
+        $inProgressTasks = (clone $visible)->where('status', 'in_progress')->count();
+        $overdueTasks = (clone $visible)
             ->where('status', '!=', 'completed')
             ->where('due_date', '<', now())
             ->count();
@@ -65,9 +73,9 @@ class DashboardController extends Controller
             ],
         ];
 
-        $weeklyCompletion = $this->getWeeklyCompletion($user->id);
-        $monthlyProductivity = $this->getMonthlyProductivity($user->id);
-        $recentTasks = Task::where('user_id', $user->id)
+        $weeklyCompletion = $this->getWeeklyCompletion($user);
+        $monthlyProductivity = $this->getMonthlyProductivity($user);
+        $recentTasks = (clone $visible)
             ->latest()
             ->take(5)
             ->get();
@@ -77,46 +85,63 @@ class DashboardController extends Controller
         return view('dashboard.index', compact('stats', 'weeklyCompletion', 'monthlyProductivity', 'recentTasks', 'monthlySvgPath'));
     }
 
-    private function getWeeklyCompletion(int $userId): array
+    /**
+     * Completion date of a task: the stored completion time, or the last update when a
+     * completed task has none (older rows).
+     *
+     * @return Collection<int, Carbon>
+     */
+    private function completionDates(User $user, Carbon $since): Collection
     {
+        return $this->tasks->queryForUser($user)
+            ->where('status', 'completed')
+            ->where(fn ($query) => $query->where('completed_at', '>=', $since)
+                ->orWhere(fn ($q) => $q->whereNull('completed_at')->where('updated_at', '>=', $since)))
+            ->get(['completed_at', 'updated_at'])
+            ->map(fn (Task $task): Carbon => $task->completed_at ?? $task->updated_at);
+    }
+
+    /**
+     * @return array<int, array{day: string, percentage: float}>
+     */
+    private function getWeeklyCompletion(User $user): array
+    {
+        $completions = $this->completionDates($user, now()->subDays(6)->startOfDay());
+
         $days = [];
         for ($i = 6; $i >= 0; $i--) {
             $date = now()->subDays($i);
-            $dayName = $date->format('D');
-            $count = Task::where('user_id', $userId)
-                ->where('status', 'completed')
-                ->whereDate('completed_at', $date)
-                ->count();
-            $days[] = ['day' => $dayName, 'count' => $count];
+            $days[] = [
+                'day' => $date->format('D'),
+                'count' => $completions->filter(fn (Carbon $at): bool => $at->isSameDay($date))->count(),
+            ];
         }
 
         $max = max(array_column($days, 'count')) ?: 1;
 
-        return array_map(function ($item) use ($max) {
-            return [
-                'day' => $item['day'],
-                'percentage' => round(($item['count'] / $max) * 100),
-            ];
-        }, $days);
+        return array_map(fn (array $item): array => [
+            'day' => $item['day'],
+            'percentage' => round(($item['count'] / $max) * 100),
+        ], $days);
     }
 
-    private function getMonthlyProductivity(int $userId): array
+    /**
+     * @return array<int, array{month: string, total: int, completed: int, rate: float}>
+     */
+    private function getMonthlyProductivity(User $user): array
     {
+        $since = now()->subMonths(5)->startOfMonth();
+        $created = $this->tasks->queryForUser($user)->where('created_at', '>=', $since)->pluck('created_at');
+        $completions = $this->completionDates($user, $since);
+
         $months = [];
         for ($i = 5; $i >= 0; $i--) {
-            $date = now()->subMonths($i);
-            $monthName = $date->format('M');
-            $total = Task::where('user_id', $userId)
-                ->whereYear('created_at', $date->year)
-                ->whereMonth('created_at', $date->month)
-                ->count();
-            $completed = Task::where('user_id', $userId)
-                ->where('status', 'completed')
-                ->whereYear('completed_at', $date->year)
-                ->whereMonth('completed_at', $date->month)
-                ->count();
+            $date = now()->subMonthsNoOverflow($i);
+            $sameMonth = fn (Carbon $at): bool => $at->isSameMonth($date);
+            $total = $created->filter($sameMonth)->count();
+            $completed = $completions->filter($sameMonth)->count();
             $months[] = [
-                'month' => $monthName,
+                'month' => $date->format('M'),
                 'total' => $total,
                 'completed' => $completed,
                 'rate' => $total > 0 ? round(($completed / $total) * 100) : 0,

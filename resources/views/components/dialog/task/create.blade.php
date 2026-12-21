@@ -6,6 +6,8 @@ Task Create Dialog
 - Sticky header, scrollable body, pinned footer
 --}}
 
+@props(['selectedProjectId' => null, 'projects', 'users', 'categories', 'statuses', 'priorities'])
+
 <div x-show="createOpen" x-cloak style="display: none;"
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
     @click.self="createOpen = false" @keydown.escape.window="createOpen = false">
@@ -36,7 +38,7 @@ Task Create Dialog
                     <x-dialog.field name="project_id" label="Project" type="select" icon="folder">
                         <option value="">Independent</option>
                         @foreach ($projects as $projectOption)
-                            <option value="{{ $projectOption->id }}">{{ $projectOption->name }}</option>
+                            <option value="{{ $projectOption->id }}" @selected((int) $selectedProjectId === $projectOption->id)>{{ $projectOption->name }}</option>
                         @endforeach
                     </x-dialog.field>
 

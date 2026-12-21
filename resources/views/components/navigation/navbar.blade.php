@@ -1,3 +1,10 @@
+@props(['project' => null])
+{{--
+Top-bar Create Task: the same ability rule as the create actions on the pages. On a project
+page it follows ProjectPolicy::createTask (viewers are denied with the reason), elsewhere
+independent tasks are open to everyone. A page that owns a create dialog handles the
+`open-task-create` event; on any other page the button goes to /tasks with the dialog open.
+--}}
 <header class="h-[64px] fixed top-0 right-0 left-[240px] z-40 bg-surface/80 dark:bg-surface/80 border-b border-outline-variant/20 backdrop-blur-md flex items-center justify-between px-gutter">
     <div class="flex items-center w-1/2">
         <div class="relative w-full max-w-md group">
@@ -12,9 +19,9 @@
     <div class="flex items-center gap-md">
         <x-navigation.notifications />
         <div class="h-8 w-[1px] bg-outline-variant/20 mx-1"></div>
-        <button class="bg-primary text-on-primary px-lg py-2 rounded-xl font-bold text-body-md active:opacity-80 transition-all hover:shadow-[0_0_15px_rgba(192,193,255,0.3)]">
-            Create Task
-        </button>
+        <x-ability-button :ability="$project instanceof \App\Models\Project ? 'createTask' : 'create'"
+            :model="$project instanceof \App\Models\Project ? $project : \App\Models\Task::class" variant="primary"
+            onclick="const opened = new CustomEvent('open-task-create', { cancelable: true }); window.dispatchEvent(opened); if (! opened.defaultPrevented) { window.location.href = '{{ route('tasks.index', ['create' => 1]) }}'; }">Create Task</x-ability-button>
         <x-navigation.user-menu />
     </div>
 </header>

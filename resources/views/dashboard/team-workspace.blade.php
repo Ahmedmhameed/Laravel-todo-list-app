@@ -17,7 +17,7 @@ by G11), its members with roles (P2-03). Every write control is an ability butto
         $accent = $team->color ?: '#6366f1';
     @endphp
 
-    <div x-data="{ createOpen: false }" class="contents">
+    <div x-data="{ createOpen: {{ $errors->hasAny(['team_id', 'name']) ? 'true' : 'false' }} }" class="contents">
         <main class="ml-[240px] mt-16 min-h-screen overflow-y-auto custom-scrollbar bg-background pb-xl"
             data-team-page="{{ $team->id }}">
             <x-lifecycle.panel :model="$team" />
@@ -124,6 +124,6 @@ by G11), its members with roles (P2-03). Every write control is an ability butto
             <x-team.members :team="$team" />
         </main>
 
-        <x-dialog.project.create :teams="collect([$team])" />
+        <x-dialog.project.create :teams="collect([$team])" :selectedTeamId="$team->id" />
     </div>
 @endsection

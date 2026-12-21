@@ -24,7 +24,7 @@ button. The existing task dialogs are reused. No board and no drag and drop here
         $accent = $project->color ?: '#6366f1';
     @endphp
 
-    <div x-data="projectWorkspacePage()" class="contents">
+    <div x-data="projectWorkspacePage()" @open-task-create.window.prevent="createOpen = true" class="contents">
         <main class="ml-[240px] mt-16 min-h-screen overflow-y-auto custom-scrollbar bg-background pb-xl"
             data-project-page="{{ $project->id }}">
             <x-lifecycle.panel :model="$project" />
@@ -166,7 +166,7 @@ button. The existing task dialogs are reused. No board and no drag and drop here
             </div>
         </main>
 
-        <x-dialog.task.create :projects="collect([$project])" :users="$users" :categories="$categories" :statuses="$statuses" :priorities="$priorities" />
+        <x-dialog.task.create :selectedProjectId="$project->id" :projects="collect([$project])" :users="$users" :categories="$categories" :statuses="$statuses" :priorities="$priorities" />
         <x-dialog.task.edit :projects="collect([$project])" :users="$users" :categories="$categories" :statuses="$statuses" :priorities="$priorities" />
         <x-dialog.task.delete />
         <x-dialog.task.details />

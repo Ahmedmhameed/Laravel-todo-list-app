@@ -90,6 +90,7 @@ class ProjectService
         }
 
         return $query
+            ->withTaskProgress()
             ->with(['team', 'creator', 'members'])
             ->orderByDesc('created_at')
             ->paginate($filters['per_page'] ?? 15);

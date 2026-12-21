@@ -95,12 +95,12 @@
                                 </div>
                                 <div>
                                     <p class="font-bold text-body-md">{{ $task->title }}</p>
-                                    <p class="text-on-surface-variant text-body-sm">Due {{ $task->due_date?->format('M d, Y') }}</p>
+                                    <p class="text-on-surface-variant text-body-sm">{{ $task->due_date ? 'Due '.$task->due_date->format('M d, Y') : 'No due date' }}</p>
                                 </div>
                             </div>
                             <span class="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider
-                                {{ $task->status === 'completed' ? 'bg-secondary/10 text-secondary' : 'bg-primary/10 text-primary' }}">
-                                {{ $task->status->value ?? $task->status }}
+                                {{ $task->status === \App\Enums\TaskStatus::Completed ? 'bg-secondary/10 text-secondary' : 'bg-primary/10 text-primary' }}">
+                                {{ $task->status->label() }}
                             </span>
                         </div>
                     @empty

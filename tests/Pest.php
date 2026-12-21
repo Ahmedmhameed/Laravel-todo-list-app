@@ -64,7 +64,8 @@ function controlsIn(string $html, string $ability): array
 
     $controls = [];
 
-    foreach ($xpath->query('//*[@data-ability="'.$ability.'"]') as $wrapper) {
+    // The top bar repeats the create-task control on every page (walkthrough 7); the page's own controls are counted here.
+    foreach ($xpath->query('//*[@data-ability="'.$ability.'"][not(ancestor::header)]') as $wrapper) {
         $control = $xpath->query('.//*[@data-ability-control]', $wrapper)->item(0);
         $describedBy = $control?->getAttribute('aria-describedby');
         $reason = $describedBy ? $xpath->query('.//*[@id="'.$describedBy.'"]', $wrapper)->item(0) : null;

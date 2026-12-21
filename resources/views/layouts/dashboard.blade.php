@@ -2,7 +2,7 @@
 
 @section('content')
     <x-navigation.sidebar :active="$active ?? null" />
-    <x-navigation.navbar />
+    <x-navigation.navbar :project="$project ?? null" />
 
     @yield('page')
 @endsection
