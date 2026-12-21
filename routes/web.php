@@ -24,8 +24,7 @@ Route::group([
     Route::view('/projects/{project}', 'dashboard.project-workspace')->name('project-workspace');
     Route::view('/project-workspace', 'dashboard.project-workspace')->name('project-workspace.alias');
     Route::get('/teams', [TeamController::class, 'index'])->name('teams');
-    Route::view('/teams/{team}', 'dashboard.team-workspace')->name('team-workspace');
-    Route::view('/team-workspace', 'dashboard.team-workspace')->name('team-workspace.alias');
+    Route::get('/teams/{team}', [TeamController::class, 'show'])->name('team-workspace');
     Route::view('/calendar', 'dashboard.calendar')->name('calendar');
     Route::view('/reports', 'dashboard.reports')->name('reports');
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings');

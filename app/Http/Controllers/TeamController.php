@@ -6,6 +6,8 @@ use App\Exceptions\UnconfirmedDeletionException;
 use App\Http\Requests\StoreTeamRequest;
 use App\Http\Requests\UpdateTeamRequest;
 use App\Models\Team;
+use App\Services\ProgressService;
+use App\Services\ProjectService;
 use App\Services\TeamService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +18,9 @@ use Illuminate\View\View;
 class TeamController extends Controller
 {
     public function __construct(
-        private readonly TeamService $teams
+        private readonly TeamService $teams,
+        private readonly ProjectService $projects,
+        private readonly ProgressService $progress
     ) {}
 
     public function index(Request $request): View
@@ -48,18 +52,36 @@ class TeamController extends Controller
     {
         $this->authorize('view', $team);
 
-        $team->load(['owner', 'members', 'projects', 'invitations.inviter', 'activityLogs']);
-
-        return view('dashboard.team-workspace', compact('team'));
+        return $this->workspace($request, $team);
     }
 
     public function edit(Request $request, Team $team): View
     {
         $this->authorize('update', $team);
 
-        $team->load(['owner', 'members', 'projects', 'invitations.inviter', 'activityLogs']);
+        return $this->workspace($request, $team);
+    }
 
-        return view('dashboard.team-workspace', compact('team'));
+    /**
+     * The team workspace (P2-02): the projects the user can see in this team with their
+     * G11 progress, the team's own progress, and its members with their roles.
+     */
+    private function workspace(Request $request, Team $team): View
+    {
+        $team->load(['owner', 'members']);
+
+        $projects = $this->projects->queryForUser($request->user())
+            ->where('team_id', $team->id)
+            ->withTaskProgress()
+            ->orderBy('name')
+            ->get();
+
+        return view('dashboard.team-workspace', [
+            'team' => $team,
+            'projects' => $projects,
+            'progress' => $this->progress,
+            'teamProgress' => $this->progress->forTeam($team),
+        ]);
     }
 
     public function update(UpdateTeamRequest $request, Team $team): RedirectResponse
