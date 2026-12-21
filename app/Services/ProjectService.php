@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\MemberRole;
 use App\Exceptions\UnconfirmedDeletionException;
 use App\Models\Project;
 use App\Models\Team;
@@ -10,6 +11,7 @@ use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -29,6 +31,40 @@ class ProjectService
                     ->orWhereHas('team', fn (Builder $q) => $q->where('owner_id', $user->id))
                     ->orWhereHas('members', fn (Builder $q) => $q->where('users.id', $user->id));
             });
+    }
+
+    /**
+     * Everyone with access to the project and their effective role (Q3, Q29): the project role
+     * where there is one ("project"), otherwise the team role ("team"). Every team member is
+     * listed, so the viewer floor shows. The creator stands in as owner when nothing else resolves.
+     *
+     * @return Collection<int, array{user: User, role: MemberRole, source: string}>
+     */
+    public function membersWithRoles(Project $project): Collection
+    {
+        $project->loadMissing(['team.members', 'team.owner', 'members', 'creator']);
+
+        $overrides = $project->members->keyBy('id');
+
+        $people = collect($project->team?->members ?? [])
+            ->when($project->team?->owner, fn (Collection $all, User $owner) => $all->push($owner))
+            ->merge($project->members)
+            ->when($project->creator, fn (Collection $all, User $creator) => $all->push($creator))
+            ->unique('id');
+
+        return $people
+            ->map(function (User $user) use ($project, $overrides): ?array {
+                $role = $project->roleFor($user);
+
+                return $role === null ? null : [
+                    'user' => $user,
+                    'role' => $role,
+                    'source' => $overrides->has($user->id) ? 'project' : 'team',
+                ];
+            })
+            ->filter()
+            ->sortBy(fn (array $row): array => [array_search($row['role'], MemberRole::cases(), true), mb_strtolower($row['user']->name)])
+            ->values();
     }
 
     /**

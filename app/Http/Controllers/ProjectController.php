@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TaskPriority;
+use App\Enums\TaskStatus;
 use App\Exceptions\UnconfirmedDeletionException;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
+use App\Models\Category;
 use App\Models\Project;
 use App\Models\Team;
+use App\Services\ProgressService;
 use App\Services\ProjectService;
+use App\Services\TaskService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +22,9 @@ use Illuminate\View\View;
 class ProjectController extends Controller
 {
     public function __construct(
-        private readonly ProjectService $projects
+        private readonly ProjectService $projects,
+        private readonly TaskService $tasks,
+        private readonly ProgressService $progress
     ) {}
 
     public function index(Request $request): View
@@ -66,24 +73,47 @@ class ProjectController extends Controller
     {
         $this->authorize('view', $project);
 
-        $project->load(['team', 'creator', 'members', 'tasks.assignees', 'activityLogs']);
-
-        return view('dashboard.project-workspace', compact('project'));
+        return $this->workspace($request, $project);
     }
 
     public function edit(Request $request, Project $project): View
     {
         $this->authorize('update', $project);
 
-        $project->load(['team', 'creator', 'members', 'tasks.assignees', 'activityLogs']);
+        return $this->workspace($request, $project);
+    }
 
-        $teams = Team::query()
-            ->where('owner_id', $request->user()->id)
-            ->orWhereHas('members', fn ($q) => $q->where('users.id', $request->user()->id))
-            ->orderBy('name')
+    /**
+     * The project workspace (P2-01): live top-level tasks the user can see, grouped by status,
+     * the members with their effective role, and the G11 progress.
+     */
+    private function workspace(Request $request, Project $project): View
+    {
+        $user = $request->user();
+        $project->load(['team.owner', 'creator']);
+
+        $tasks = $this->tasks->queryForUser($user)
+            ->where('project_id', $project->id)
+            ->whereNull('parent_task_id')
+            ->with(['assignees', 'project'])
+            ->withCount('subtasks')
+            ->orderByRaw('due_date IS NULL')
+            ->orderBy('due_date')
+            ->orderBy('id')
             ->get();
 
-        return view('dashboard.project-workspace', compact('project', 'teams'));
+        return view('dashboard.project-workspace', [
+            'project' => $project,
+            'tasksByStatus' => collect(TaskStatus::cases())->mapWithKeys(
+                fn (TaskStatus $status): array => [$status->value => $tasks->where('status', $status)->values()]
+            ),
+            'members' => $this->projects->membersWithRoles($project),
+            'progress' => $this->progress->forProject($project),
+            'users' => $this->tasks->assignableUsers($user, $project)->orderBy('name')->get(),
+            'categories' => Category::query()->orderBy('name')->get(),
+            'statuses' => TaskStatus::cases(),
+            'priorities' => TaskPriority::cases(),
+        ]);
     }
 
     public function update(UpdateProjectRequest $request, Project $project): RedirectResponse

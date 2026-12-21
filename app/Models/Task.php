@@ -135,6 +135,37 @@ class Task extends Model
     }
 
     /**
+     * The data the task dialogs (details, edit, delete) read from a row's `data-task`.
+     * Needs `assignees` and `project` loaded to avoid extra queries.
+     *
+     * @return array<string, mixed>
+     */
+    public function dialogPayload(User $viewer): array
+    {
+        $first = $this->assignees->first();
+
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'description' => $this->description,
+            'status' => $this->status->value,
+            'priority' => $this->priority->value,
+            'progress' => $this->progress_percentage,
+            'project_id' => $this->project_id,
+            'project_name' => $this->project?->name,
+            'assignee_name' => $first?->name,
+            'assignee_initials' => $first ? strtoupper(substr($first->name, 0, 2)) : null,
+            'category_id' => $this->category_id,
+            'parent_task_id' => $this->parent_task_id,
+            'assignee_ids' => $this->assignees->pluck('id')->all(),
+            'start_date' => $this->start_date?->format('Y-m-d'),
+            'due_date' => $this->due_date?->format('Y-m-d'),
+            'estimated_hours' => $this->estimated_hours,
+            'canManage' => $this->canBeManagedBy($viewer),
+        ];
+    }
+
+    /**
      * Soft-deleting a task soft-deletes its subtasks, nested ones included, and
      * marks each with the task that caused it. Restoring a task restores only the
      * subtasks marked with its id, so a subtask deleted earlier stays deleted (Q20).
