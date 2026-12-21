@@ -509,6 +509,50 @@ class TeamService
     }
 
     /**
+     * Resend (Q28, G4): a new token and a fresh seven days. The old link stops working
+     * because only the new hash is stored. Accepted, declined and revoked invitations
+     * cannot be resent; an expired one can.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function resendInvitation(Invitation $invitation, ?User $by = null): Invitation
+    {
+        $this->authorizeActor($by, 'resendInvitation', [$invitation->team, $invitation]);
+        $this->assertOpen($invitation, 'resent');
+
+        $plainToken = Str::random(40);
+        $invitation->forceFill([
+            'token' => Invitation::hashToken($plainToken),
+            'expires_at' => now()->addDays(7),
+        ])->save();
+        $invitation->plainToken = $plainToken;
+
+        return $invitation;
+    }
+
+    /**
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    public function revokeInvitation(Invitation $invitation, ?User $by = null): void
+    {
+        $this->authorizeActor($by, 'revokeInvitation', [$invitation->team, $invitation]);
+        $this->assertOpen($invitation, 'revoked');
+
+        $invitation->forceFill(['revoked_at' => now()])->save();
+    }
+
+    private function assertOpen(Invitation $invitation, string $action): void
+    {
+        if ($invitation->isClosed()) {
+            throw ValidationException::withMessages([
+                'invitation' => "This invitation is {$invitation->status()} and cannot be {$action}.",
+            ]);
+        }
+    }
+
+    /**
      * Accept an invitation (Q6, Q7). The account email must equal the invited email, the
      * invitation must be pending and the team must not be archived. The membership gets the
      * invited role through the normal role rules and never replaces a higher existing role.

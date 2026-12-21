@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\TeamInvitationMail;
+use App\Models\Invitation;
 use App\Models\Team;
 use App\Services\TeamService;
 use Illuminate\Http\RedirectResponse;
@@ -17,6 +18,28 @@ use Illuminate\Validation\Rule;
 class TeamInvitationController extends Controller
 {
     public function __construct(private readonly TeamService $teams) {}
+
+    public function resend(Team $team, Invitation $invitation): RedirectResponse
+    {
+        abort_unless($invitation->team_id === $team->id, 404);
+        $this->authorize('resendInvitation', [$team, $invitation]);
+
+        $invitation = $this->teams->resendInvitation($invitation, request()->user());
+
+        Mail::to($invitation->email)->send(new TeamInvitationMail($invitation, $invitation->plainToken));
+
+        return back()->with('status', "Invitation resent to {$invitation->email}.");
+    }
+
+    public function revoke(Team $team, Invitation $invitation): RedirectResponse
+    {
+        abort_unless($invitation->team_id === $team->id, 404);
+        $this->authorize('revokeInvitation', [$team, $invitation]);
+
+        $this->teams->revokeInvitation($invitation, request()->user());
+
+        return back()->with('status', "Invitation to {$invitation->email} revoked.");
+    }
 
     public function store(Request $request, Team $team): RedirectResponse
     {

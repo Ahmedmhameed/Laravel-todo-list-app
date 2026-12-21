@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Enums\DenialReason;
 use App\Enums\MemberRole;
+use App\Models\Invitation;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
@@ -98,6 +99,33 @@ class TeamPolicy
             MemberRole::Admin => $actorRole === MemberRole::Owner ? Response::allow() : DenialReason::OnlyOwnerMakesAdmins->deny(),
             MemberRole::Member, MemberRole::Viewer => Response::allow(),
             default => DenialReason::OwnerRoleByTransfer->deny(),
+        };
+    }
+
+    /**
+     * Resend a pending invitation (Q28, G4): the same people who may invite it. An admin
+     * cannot touch an admin invitation (Q22).
+     */
+    public function resendInvitation(User $user, Team $team, Invitation $invitation): Response
+    {
+        return $this->manageInvitation($user, $team, $invitation);
+    }
+
+    public function revokeInvitation(User $user, Team $team, Invitation $invitation): Response
+    {
+        return $this->manageInvitation($user, $team, $invitation);
+    }
+
+    private function manageInvitation(User $user, Team $team, Invitation $invitation): Response
+    {
+        $role = $team->roleFor($user);
+
+        return match (true) {
+            $team->isArchived() => DenialReason::TeamArchived->deny(),
+            $role === null => DenialReason::NotAMember->deny(),
+            ! $role->canManage() => DenialReason::NeedsManager->deny(),
+            $invitation->role === MemberRole::Admin && $role !== MemberRole::Owner => DenialReason::AdminsManagedByOwner->deny(),
+            default => Response::allow(),
         };
     }
 

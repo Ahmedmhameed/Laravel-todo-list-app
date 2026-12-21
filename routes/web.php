@@ -48,6 +48,8 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::patch('teams/{team}/members/{member}', [TeamMemberController::class, 'update'])->whereNumber('member')->name('teams.members.update');
     Route::delete('teams/{team}/members/{member}', [TeamMemberController::class, 'destroy'])->whereNumber('member')->name('teams.members.destroy');
     Route::post('teams/{team}/invitations', [TeamInvitationController::class, 'store'])->name('teams.invitations.store');
+    Route::post('teams/{team}/invitations/{invitation}/resend', [TeamInvitationController::class, 'resend'])->whereNumber('invitation')->name('teams.invitations.resend');
+    Route::delete('teams/{team}/invitations/{invitation}', [TeamInvitationController::class, 'revoke'])->whereNumber('invitation')->name('teams.invitations.revoke');
     Route::get('invitations/{token}', [InvitationController::class, 'show'])->name('invitations.show');
     Route::post('invitations/{invitation}/accept', [InvitationController::class, 'accept'])->whereNumber('invitation')->name('invitations.accept');
     Route::post('invitations/{invitation}/decline', [InvitationController::class, 'decline'])->whereNumber('invitation')->name('invitations.decline');

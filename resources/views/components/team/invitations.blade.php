@@ -7,6 +7,8 @@ only offered to the owner.
 @php
     $me = auth()->user();
     $isOwner = $team->roleFor($me) === \App\Enums\MemberRole::Owner;
+    $canSee = $team->roleFor($me)?->canManage() ?? false;
+    $invitations = $canSee ? $team->invitations()->with('inviter')->latest()->limit(50)->get() : collect();
 @endphp
 
 <section class="px-gutter py-md" aria-labelledby="team-invitations-title-{{ $team->id }}" data-team-invitations="{{ $team->id }}">
@@ -29,4 +31,40 @@ only offered to the owner.
         </select>
         <x-ability-button ability="invite" :model="$team" type="submit" icon="mail" variant="secondary">Send invitation</x-ability-button>
     </form>
+
+    @if ($canSee && $invitations->isNotEmpty())
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mt-lg mb-md">Invitations</h3>
+        <ul class="divide-y divide-outline-variant/20 rounded-xl border border-outline-variant/20 bg-surface-container-low">
+            @foreach ($invitations as $invitation)
+                @php $status = $invitation->status(); @endphp
+                <li class="flex flex-wrap items-center justify-between gap-md p-md" data-invitation-row="{{ $invitation->id }}" data-invitation-status="{{ $status }}">
+                    <div class="min-w-0">
+                        <p class="truncate text-on-surface">{{ $invitation->email }}</p>
+                        <p class="text-xs text-on-surface-variant">
+                            {{ ucfirst($invitation->role->value) }}
+                            @if ($status === 'pending' || $status === 'expired')
+                                &middot; {{ $status === 'expired' ? 'expired' : 'expires' }} {{ $invitation->expires_at->format('M j, Y') }}
+                            @endif
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-sm">
+                        <x-ui.badge color="{{ $status === 'pending' ? 'primary' : 'surface' }}">{{ ucfirst($status) }}</x-ui.badge>
+                        @unless ($invitation->isClosed())
+                            <form method="POST" action="{{ route('teams.invitations.resend', [$team, $invitation]) }}">
+                                @csrf
+                                <x-ability-button ability="resendInvitation" :model="$team" :arguments="[$invitation]" :targetOverride="'invitation:'.$invitation->id"
+                                    type="submit" icon="forward_to_inbox" variant="secondary">Resend</x-ability-button>
+                            </form>
+                            <form method="POST" action="{{ route('teams.invitations.revoke', [$team, $invitation]) }}">
+                                @csrf
+                                @method('DELETE')
+                                <x-ability-button ability="revokeInvitation" :model="$team" :arguments="[$invitation]" :targetOverride="'invitation:'.$invitation->id"
+                                    type="submit" icon="block" variant="secondary">Revoke</x-ability-button>
+                            </form>
+                        @endunless
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    @endif
 </section>
