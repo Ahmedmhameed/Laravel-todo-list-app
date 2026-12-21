@@ -84,14 +84,19 @@ Team role is the default on every project in the team. A project role **override
 | Change status / progress only | ✓ | ✓ | ✗ | ✓ | ✓ | ✗ |
 | Assign / unassign | ✓ | ✓ | ✗ | ✗ | ✓ | ✗ |
 | Delete | ✓ (any task) | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
-| Comment | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Comment, reply (G13: viewers included; a reply goes under a top-level comment only) | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Edit your own comment (G13) | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Edit someone else's comment | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Delete your own comment | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Delete someone else's comment on a project task | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| Post, edit, delete or reply while the project or its team is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | Watch | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Move to another project (actor must be a member of the target, with a warning listing assignees who lose their assignment, Q21, P1-12) | ✓ | ✓ | ✗ | ✗ | ✗ (independent: creator) | ✗ |
 | Soft delete parent: subtasks go with it, restore brings back only the subtasks the cascade deleted (Q20, P1-12) | ✓ | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Restore a task from the Trash (Q20, P2-16): same people as delete, never while the project or its team is archived (Q27), never while the parent is still in the trash (G10) | ✓ | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Any change while the project is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 
-**Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees change status and progress only, comment and watch (Q1). Subtasks of an independent task are independent (Q19). A task moved to no project keeps the assignees who share a team with the actor and loses the others, with the Q21 warning (G6).
+**Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees change status and progress only, comment and watch (Q1); on an independent task the creator and assignees are the only people who can comment, and the creator may delete any comment there (G13). Subtasks of an independent task are independent (Q19). A task moved to no project keeps the assignees who share a team with the actor and loses the others, with the Q21 warning (G6).
 
 ## Rules every policy must keep
 
