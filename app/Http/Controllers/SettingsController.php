@@ -29,6 +29,8 @@ class SettingsController extends Controller
     {
         $user = Auth::user();
 
+        $this->normalizeToggles($request);
+
         $validated = $request->validate([
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['nullable', 'string', 'max:255'],
@@ -52,5 +54,20 @@ class SettingsController extends Controller
         ], fn (mixed $value): bool => $value !== null))->save();
 
         return back()->with('status', 'settings-updated');
+    }
+
+    /**
+     * A checked checkbox sends "on" and a hidden field sends "0". Turn what the form sends
+     * into booleans before validation, and leave out toggles the form did not send.
+     */
+    private function normalizeToggles(Request $request): void
+    {
+        foreach (['email_notifications', 'push_notifications'] as $field) {
+            if (! $request->has($field)) {
+                continue;
+            }
+
+            $request->merge([$field => filter_var($request->input($field), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)]);
+        }
     }
 }

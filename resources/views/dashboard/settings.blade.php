@@ -27,7 +27,24 @@
 
                 <form method="POST" action="{{ route('dashboard.settings.update') }}" class="space-y-lg">
                     @csrf
-                    @method('PUT')
+
+                    @if ($errors->any())
+                        <div role="alert" data-settings-errors
+                            class="rounded-xl border border-error/30 bg-error/10 px-md py-sm text-body-md text-error">
+                            <ul class="list-disc pl-md">
+                                @foreach ($errors->all() as $message)
+                                    <li>{{ $message }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    @if (session('status') === 'settings-updated')
+                        <div role="status" data-settings-status
+                            class="rounded-xl border border-primary/30 bg-primary/10 px-md py-sm text-body-md text-primary">
+                            Settings saved.
+                        </div>
+                    @endif
 
                     <!-- Profile Tab -->
                     <div x-show="activeTab === 'profile'" x-transition.opacity>
@@ -123,21 +140,6 @@
                                             class="px-4 py-1.5 rounded-full text-sm border border-outline-variant/30 peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary transition-all">Dark</span>
                                     </label>
                                 </div>
-                                <div
-                                    class="flex items-center justify-between p-md rounded-xl hover:bg-surface-container transition-colors">
-                                    <div>
-                                        <p class="font-bold text-body-lg">Desktop Notifications</p>
-                                        <p class="text-on-surface-variant text-body-md">Get instant alerts when a task is
-                                            assigned to you.</p>
-                                    </div>
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" name="push_notifications"
-                                            class="sr-only peer" {{ old('push_notifications', $settings->push_notifications ?? false) ? 'checked' : '' }} />
-                                        <div
-                                            class="w-11 h-6 bg-surface-variant rounded-full peer-focus:outline-none peer-checked:bg-primary after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full">
-                                        </div>
-                                    </label>
-                                </div>
                             </div>
                             <div class="mt-xl flex justify-end">
                                 <button type="submit"
@@ -162,7 +164,8 @@
                                         <p class="text-on-surface-variant text-body-md">Receive updates via email.</p>
                                     </div>
                                     <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" name="email_notifications"
+                                        <input type="hidden" name="email_notifications" value="0" />
+                                        <input type="checkbox" name="email_notifications" value="1"
                                             class="sr-only peer" {{ old('email_notifications', $settings->email_notifications ?? false) ? 'checked' : '' }} />
                                         <div
                                             class="w-11 h-6 bg-surface-variant rounded-full peer-focus:outline-none peer-checked:bg-primary after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full">
@@ -176,7 +179,8 @@
                                         <p class="text-on-surface-variant text-body-md">Receive browser push alerts.</p>
                                     </div>
                                     <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="checkbox" name="push_notifications"
+                                        <input type="hidden" name="push_notifications" value="0" />
+                                        <input type="checkbox" name="push_notifications" value="1"
                                             class="sr-only peer" {{ old('push_notifications', $settings->push_notifications ?? false) ? 'checked' : '' }} />
                                         <div
                                             class="w-11 h-6 bg-surface-variant rounded-full peer-focus:outline-none peer-checked:bg-primary after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full">

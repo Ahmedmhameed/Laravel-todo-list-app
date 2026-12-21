@@ -19,6 +19,16 @@ class StoreTaskRequest extends FormRequest
     }
 
     /**
+     * An empty Progress field means 0, never NULL.
+     */
+    protected function prepareForValidation(): void
+    {
+        $progress = $this->input('progress_percentage');
+
+        $this->merge(['progress_percentage' => $progress === null || $progress === '' ? 0 : $progress]);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array

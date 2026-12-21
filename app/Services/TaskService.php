@@ -115,6 +115,7 @@ class TaskService
     public function create(User $user, array $data): Task
     {
         $data['user_id'] = $user->id;
+        $data['progress_percentage'] ??= 0;
 
         if (($data['status'] ?? null) === 'completed') {
             $data['completed_at'] = now();
@@ -128,6 +129,10 @@ class TaskService
      */
     public function update(Task $task, array $data): Task
     {
+        if (array_key_exists('progress_percentage', $data) && $data['progress_percentage'] === null) {
+            unset($data['progress_percentage']);
+        }
+
         if (array_key_exists('status', $data) && $data['status'] === 'completed') {
             $data['completed_at'] = $task->completed_at ?? now();
         }
