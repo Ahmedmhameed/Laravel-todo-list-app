@@ -30,13 +30,27 @@ Task Edit Dialog
                         <x-dialog.field name="title" label="Task Title" model="editTask.title" required />
                     </div>
 
-                    <x-dialog.field name="project_id" label="Project" type="select" model="editTask.project_id"
-                        icon="folder">
-                        <option value="">Independent</option>
-                        @foreach ($projects as $projectOption)
-                            <option value="{{ $projectOption->id }}">{{ $projectOption->name }}</option>
-                        @endforeach
-                    </x-dialog.field>
+                    {{-- G41: a current project that is not in the list is shown read-only and sent back
+                    unchanged, so a save never moves the task out of it. --}}
+                    <div x-data="{
+                        listed: @js($projects->pluck('id')->values()),
+                        get locked() { return !! this.editTask.project_id && ! this.listed.includes(Number(this.editTask.project_id)); },
+                    }">
+                        <fieldset x-show="! locked" :disabled="locked">
+                            <x-dialog.field name="project_id" label="Project" type="select" model="editTask.project_id"
+                                icon="folder" data-project-choice="edit">
+                                <x-dialog.task.project-options :projects="$projects" mode="edit" />
+                            </x-dialog.field>
+                        </fieldset>
+                        <template x-if="locked">
+                            <div class="space-y-1.5" data-project-locked>
+                                <span class="block text-sm font-medium text-on-surface-variant">Project</span>
+                                <p class="h-11 rounded-lg border border-outline/50 px-3 leading-[2.75rem] text-sm text-on-surface-variant"
+                                    x-text="editTask.project_name"></p>
+                                <input type="hidden" name="project_id" :value="editTask.project_id">
+                            </div>
+                        </template>
+                    </div>
 
                     <x-dialog.field name="status" label="Status" type="select" model="editTask.status" icon="flag">
                         @foreach ($statuses as $statusOption)

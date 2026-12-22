@@ -7,6 +7,8 @@ use App\Enums\TaskStatus;
 use App\Exceptions\UnconfirmedDeletionException;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
+use App\Models\Category;
+use App\Models\Label;
 use App\Models\Project;
 use App\Models\Team;
 use App\Services\ProgressService;
@@ -80,6 +82,16 @@ class ProjectController extends Controller
             ->orderBy('id')
             ->get();
 
+        // G41: the task dialogs offer the same projects as on the Tasks page. This one is always
+        // there, so New task stays preselected.
+        $choices = $this->projects->choicesFor($user);
+
+        if (! $choices->contains($project)) {
+            $choices->push($project);
+        }
+
+        $teamIds = $choices->pluck('team_id')->unique();
+
         return view('dashboard.project-workspace', [
             'project' => $project,
             'tasksByStatus' => collect(TaskStatus::cases())->mapWithKeys(
@@ -88,8 +100,9 @@ class ProjectController extends Controller
             'members' => $this->projects->membersWithRoles($project),
             'progress' => $this->progress->forProject($project),
             'users' => $this->tasks->assignableUsers($user, $project)->orderBy('name')->get(),
-            'categories' => $project->team->categories()->orderBy('name')->get(),
-            'labels' => $project->team->labels()->orderBy('name')->get(),
+            'projects' => $choices,
+            'categories' => Category::query()->whereIn('team_id', $teamIds)->orderBy('name')->get(),
+            'labels' => Label::query()->whereIn('team_id', $teamIds)->orderBy('name')->get(),
             'statuses' => TaskStatus::cases(),
             'priorities' => TaskPriority::cases(),
         ]);

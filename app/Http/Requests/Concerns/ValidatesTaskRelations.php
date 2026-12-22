@@ -20,8 +20,15 @@ trait ValidatesTaskRelations
     {
         $user = $this->user();
 
-        // Users who may only change status/progress have these fields discarded by the controller.
+        // Users who may only change status/progress have these fields discarded by the controller,
+        // except the project: a different one is refused, never dropped silently (G41).
         if ($current !== null && $user->cannot('update', $current)) {
+            $sent = $this->filled('project_id') ? (int) $this->input('project_id') : null;
+
+            if ($this->has('project_id') && $sent !== $current->project_id) {
+                $validator->errors()->add('project_id', 'Only someone who can edit this task can change its project.');
+            }
+
             return;
         }
 

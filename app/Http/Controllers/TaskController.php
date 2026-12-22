@@ -88,7 +88,7 @@ class TaskController extends Controller
             'filters' => $this->currentFilters($request, $project),
             'statuses' => TaskStatus::cases(),
             'priorities' => TaskPriority::cases(),
-            'projects' => $this->assignableProjects($user),
+            'projects' => $this->projects->choicesFor($user),
             ...$this->tagOptions($request->user()),
             'users' => $this->assignableUsers($user),
         ]);
@@ -109,21 +109,6 @@ class TaskController extends Controller
             'labels' => Label::query()->whereIn('team_id', $teams->keys())->orderBy('name')->get(),
             'tagTeams' => $teams,
         ];
-    }
-
-    /**
-     * Projects the current user may attach tasks to (owns or belongs to).
-     *
-     * @return \Illuminate\Database\Eloquent\Collection<int, Project>
-     */
-    private function assignableProjects(User $user): \Illuminate\Database\Eloquent\Collection
-    {
-        return Project::query()
-            ->where(fn (Builder $q) => $q
-                ->where('created_by', $user->id)
-                ->orWhereHas('members', fn (Builder $q) => $q->where('users.id', $user->id)))
-            ->orderBy('name')
-            ->get();
     }
 
     /**

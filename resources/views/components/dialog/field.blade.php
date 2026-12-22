@@ -48,6 +48,7 @@
                 @if ($required) required @endif
                 @if ($multiple) multiple @endif
                 class="{{ $inputClasses }} {{ $icon ? 'pl-10' : '' }} {{ $multiple ? 'min-h-[64px]' : '' }}"
+                {{ $attributes }}
             >
                 {{ $slot ?? '' }}
                 @if (empty($slot))

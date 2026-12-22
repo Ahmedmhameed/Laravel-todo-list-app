@@ -12,6 +12,7 @@ use DomainException;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -35,6 +36,21 @@ class ProjectService
                     ->orWhereHas('team', fn (Builder $q) => $q->where('owner_id', $user->id))
                     ->orWhereHas('members', fn (Builder $q) => $q->where('users.id', $user->id));
             });
+    }
+
+    /**
+     * The projects a task form offers (G41): every project the user can access in a team they
+     * belong to, so the Q29 floor, whoever created it.
+     *
+     * @return EloquentCollection<int, Project>
+     */
+    public function choicesFor(User $user): EloquentCollection
+    {
+        return $this->queryForUser($user)
+            ->whereIn('team_id', app(TeamService::class)->queryForUser($user)->select('teams.id'))
+            ->with('team')
+            ->orderBy('name')
+            ->get();
     }
 
     /**

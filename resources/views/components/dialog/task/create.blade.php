@@ -35,11 +35,8 @@ Task Create Dialog
                             placeholder="Provide detailed context for this task..." />
                     </div>
 
-                    <x-dialog.field name="project_id" label="Project" type="select" icon="folder">
-                        <option value="">Independent</option>
-                        @foreach ($projects as $projectOption)
-                            <option value="{{ $projectOption->id }}" @selected((int) $selectedProjectId === $projectOption->id)>{{ $projectOption->name }}</option>
-                        @endforeach
+                    <x-dialog.field name="project_id" label="Project" type="select" icon="folder" data-project-choice="create">
+                        <x-dialog.task.project-options :projects="$projects" mode="create" :selected="$selectedProjectId" />
                     </x-dialog.field>
 
                     <x-dialog.field name="status" label="Status" type="select" icon="flag">
