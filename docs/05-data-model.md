@@ -23,7 +23,7 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 |---|---|---|
 | `users` / `User` | name, email, password, 2FA columns, `email_verified_at` | Used |
 | `passkeys` | user_id, credential_id, credential, name | Used by Passkeys package, no app UI |
-| `notifications` | standard Laravel | Used (P2-11): `data` carries `kind` (task, invitation), `task_id` or `team_id`, `message`. `task_watchers` is read for recipients; no UI to watch yet (P2-12) |
+| `notifications` | standard Laravel | Used (P2-11): `data` carries `kind` (task, invitation), `task_id` or `team_id`, `message`. `task_watchers` is read for recipients (P2-12) |
 | `categories` / `Category` | team_id, name (unique per team), description, color | Used (P2-07, G15): team scoped, seeded per team |
 | `teams` / `Team` | name, slug (unique), owner_id, color, `is_personal`, `archived_at` (P1-15, set by `TeamService::archive`, not mass assignable) | Used. `is_personal` is never set or read |
 | `team_members` / `TeamMember` | team_id, user_id, role enum(owner, admin, member, viewer), joined_at | Written on create. Role never read. Model is not used for access, the pivot relation is |
@@ -35,7 +35,7 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 | `checklists` / `Checklist` | task_id, title, completed, order | Data only |
 | `labels` / `Label` | team_id, name, color | Used (P2-07): managed per team, tagged on tasks |
 | `task_labels` / `TaskLabel` | task_id, label_id (unique pair) | Pivot, fixed in P1-09 (D1). Used by task tagging (P2-07) |
-| `task_watchers` / `TaskWatcher` | task_id, user_id | Data only. No relation on `Task` or `User` |
+| `task_watchers` / `TaskWatcher` | task_id, user_id (unique pair, P2-12) | Used (P2-12, G21) through `Task::watchers()` and `Task::addWatcher()`. Rows are added for the creator and each assignee by `TaskService`, removed on leave or removal from the team (`TeamService`) and cascade with the task or user. Migration `make_task_watchers_unique_and_add_default_watchers` removed duplicate rows and added default watches to existing tasks |
 | `events` / `Event` | team_id, project_id, created_by, title, start, end, all_day | Data only. `team_id` and `project_id` are nullable since P1-09 (D3) |
 | `activity_logs` / `ActivityLog` | user_id, team_id, project_id, task_id?, action, properties json | Written by `ActivityRecorder` (P2-10): `action` like `task.status_changed`, `properties` a small array (title, name, from, to, member, email). `team_id` and `project_id` are nullable (D2), so personal tasks are logged. `user_id` is set null when the author is deleted (G9). Entries cascade away with a hard-deleted team, project or task; `description` is unused |
 | `invitations` / `Invitation` | team_id, email, role (string cast to `MemberRole`), token (SHA-256 hash, unique), expires_at, accepted_at, invited_by (reassigned to the team owner when that user is deleted, G9) | Written only by an uncalled service method |
