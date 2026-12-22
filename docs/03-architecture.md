@@ -8,8 +8,8 @@
 | Auth | Laravel Fortify 1.x (sessions), Passkeys, 2FA |
 | Frontend | Blade, Alpine.js (+ collapse), Tailwind CSS 4, Vite 8 |
 | Tests | Pest 4 / PHPUnit 12 (test classes use PHPUnit style) |
-| Tooling | Pint, PHPStan 2 (no config yet), Boost, Pail |
-| Installed but unused | `laravel/ai`, `laravel/reverb`, `laravel/sanctum`, `pusher/pusher-php-server` |
+| Tooling | Pint, PHPStan 2 with Larastan (level 5), GitHub Actions, Boost, Pail |
+| Installed but unused | `laravel/reverb`, `laravel/sanctum`, `pusher/pusher-php-server` |
 | Database | SQLite by default in `.env.example`, PostgreSQL in the working `.env`. Tests use in-memory SQLite |
 | Queue / cache / session | `database` drivers |
 

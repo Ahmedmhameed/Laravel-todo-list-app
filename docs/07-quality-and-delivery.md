@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 1848 passed, 8573 assertions on PostgreSQL; on SQLite 1847 passed, 8571 assertions and 1 skipped, the PostgreSQL migration case (about 90 s on SQLite, about 180 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1784 after the error pages, 1766 after G32, 1751 after the sign-in page cleanup, 1742 after P3-01, 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 1861 passed, 8631 assertions on PostgreSQL; on SQLite 1860 passed, 8629 assertions and 1 skipped, the PostgreSQL migration case (about 90 s on SQLite, about 180 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1848 after P3-06, 1784 after the error pages, 1766 after G32, 1751 after the sign-in page cleanup, 1742 after P3-01, 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -14,7 +14,7 @@
 | `OwnerActionPasswordTest` | 64 | P3-06, G33: transfer, team and project delete and email change per role, with, without and with a wrong password, password fields |
 | `ErrorPagesTest` | 18 | P3-03, G33: 404, 403, 419 and 500 pages without a stack trace, return after sign-in, outside URLs ignored, `/` redirect |
 | `PasswordRateLimitTest` | 15 | G32: sixth try refused with a wait time, works after it, other users and IPs unaffected |
-| `SignInPageTest` | 9 | No social buttons on the sign-in page |
+| `SignInPageTest` | 13 | No social buttons on the sign-in page, no invented claims, no number of days |
 | `SecuritySettingsTest` | 26 | P3-01, G31: password and 2FA per role, wrong or missing password, recovery codes once, only your own, sign-in challenge, flash |
 | `PasskeyTest` | 6 | P3-01: add with a software authenticator, list, remove with the password, never another user's |
 | `AccountDeletionScreenTest` | 9 | P3-01, G31: password, G24 handover, last owner refused, stale counts, legal pages |
@@ -80,6 +80,8 @@
 | `EmailChangeReverificationTest` | 8 | Q25: unverify, one notification, `verified` redirect, unchanged email, invalid or taken email, in the settings form and the Fortify action (P1-16) |
 | `TeamOwnershipTest` | 28 | Ownership transfer, owner_id sync, service-level admin rules (P1-13) |
 | `SubtaskAndMoveRulesTest` | 26 | Q19 subtask project rule, Q20 cascade and restore, Q21 move rule, preview and assignment cancellation, assignee sync on update (P1-12) |
+| `DemoSeederTest` | 7 | P4-06: team, roles, data in every status, refuses in production, not part of the default seeding |
+| `DeleteProjectDialogTest` | 2 | Archive then delete: password asked, wrong one refused, right one deletes; the dialog's script runs (needs `node`) |
 | `ExampleTest` (Feature, Unit) | 1 + 1 | Skeleton placeholders |
 
 | Area | Now | Target |
@@ -88,13 +90,25 @@
 | Tasks | Lifecycle, permissions, foreign ids | Filters, three layouts, subtasks, comments |
 | Teams / Projects | Create, update, delete permissions | Members, invitations, archive |
 | Authorization | Every ability × role, IDOR, mass assignment | Q18 to Q29 rules (list below) |
-| Dashboard / Settings | **None** | Stats scope, settings validation |
+| Dashboard / Settings | Stats scope and counts, settings validation | None |
 | Services | Indirect only | Unit tests for slug uniqueness, `completed_at` rules |
 | Overall | Policies and request validation covered | About 70% line coverage and 100% of policies |
 
 The default run uses in-memory SQLite (`phpunit.xml`). Run the suite on PostgreSQL too (see the Database paragraph below). SQLite migration caveat is described further down.
 
-**CI state:** none. `.github` holds only a skills folder and there is no `phpstan.neon`, so Pint, PHPStan and the PostgreSQL run are manual (P4-01, P4-02).
+**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. It has **not run on GitHub yet**: nothing has been pushed. Its steps were run by hand on a clean clone.
+
+**Main paths (P4-03):** each area has a feature test of its main path over HTTP, so no test was added.
+
+| Area | Test |
+|---|---|
+| Sign-in and sign-out | `AuthenticationFlowsTest` |
+| Team create and invite | `TaskManagerTest`, `InvitationSendingTest` |
+| Project create and archive | `TaskManagerTest`, `ArchiveRestoreScreensTest` |
+| Task create and status change | `TaskManagerTest`, `TaskStatusChangeTest` |
+| Comments, watchers | `TaskCommentsTest`, `TaskWatchersTest` |
+| Calendar event, search | `CalendarTest`, `GlobalSearchTest` |
+| Reports, settings | `TeamReportsTest`, `SettingsPageTest` |
 
 ## Test list for the scenario rules (Q18 to Q29)
 
@@ -135,9 +149,11 @@ One line per decision. Write each test before the code (Pest, run on SQLite and 
 | Tool | State | Action |
 |---|---|---|
 | Pint | Installed, clean | Run `vendor/bin/pint --dirty --format agent` before each commit |
-| PHPStan 2.2 | Installed, **no `phpstan.neon`** | Add config at level 5, then raise |
+| PHPStan 2.4 with Larastan 3 | Level 5 over `app` and `tests` (`phpstan.neon`), no baseline, no ignores. `RefreshDatabase` sits in `Tests\TestCase` so test closures are typed | Raise the level later |
 | Pest 4 | Installed. Existing tests are PHPUnit-style classes | Write new tests in Pest style or keep one style |
-| CI | **None** (`.github` only holds a skills folder) | Workflow: install, Pint check, PHPStan, tests, `composer audit` |
+| CI | GitHub Actions workflow, PHP 8.4 (`composer.json` requires `^8.4`), Node 24 | Push, then check the first run |
+| `mrpunyapal/peststan` | Types Pest tests for PHPStan. Marked abandoned | Replace with `pestphp/pest-plugin-phpstan` when moving to Pest 5 |
+| Dependencies | Updated in P4-02 to clear 189 advisories; `laravel/ai` removed; `composer audit` clean | CI reports new advisories |
 | Pail / Boost | Installed (dev) | None |
 
 ## Environment settings
@@ -170,6 +186,8 @@ On SQLite, dropping or altering a foreign-key column on a table that other table
 
 ## Deployment checklist
 
+The full list is in [09-production-checklist.md](09-production-checklist.md).
+
 1. Set production env values above and a fresh `APP_KEY`.
 2. `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`.
 3. `php artisan migrate --force`. Do not seed demo users in production.
@@ -185,4 +203,4 @@ On SQLite, dropping or altering a foreign-key column on a table that other table
 |---|---|
 | Uncommitted | `database/seeders/UserSeeder.php`, `public/user.png`, `resources.zip`, three `tailwindcss-development` skill folders |
 | `resources.zip` | Binary archive of `resources/`. Should not be tracked |
-| README | Stock Laravel text. Replace (P4-04) |
+| README | Replaced in P4-04 |

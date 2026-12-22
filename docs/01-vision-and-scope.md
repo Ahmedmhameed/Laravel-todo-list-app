@@ -31,7 +31,7 @@ Today only use cases 1 (mostly), 2, 3 (without members) and 4 (assignees only) w
 |---|---|
 | Public REST API / mobile apps | Sanctum is installed but no API is designed. Revisit after v1 |
 | Real-time updates (Reverb) | Installed, unused. Page reload is acceptable for v1 |
-| AI assistant (`laravel/ai`) | Installed, no use case defined |
+| AI assistant | No use case defined. `laravel/ai` was removed in P4-02 |
 | File attachments | No table or storage design exists |
 | Time tracking beyond `estimated_hours` | Not modelled |
 | Recurring tasks, task dependencies | Not modelled |

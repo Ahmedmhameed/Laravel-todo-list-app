@@ -65,12 +65,12 @@ Order follows the preliminary report (Security → Real features → Polish → 
 
 | ID | Item | Depends on | Effort |
 |---|---|---|---|
-| P4-01 | PHPStan config (level 5 first) and clean baseline | none | M |
-| P4-02 | GitHub Actions: Pest, Pint, PHPStan, `composer audit` | P4-01 | S |
-| P4-03 | Feature tests for settings, dashboard, filters, layouts | P2 items | L |
-| P4-04 | Real README: setup, env, seeding, demo user | P1-02 | S |
-| P4-05 | Production config checklist (`APP_DEBUG`, mail, queue, cache) | P1-02 | S |
-| P4-06 | Seeded demo data and screenshots | P2 | S |
+| P4-01 | **Done.** PHPStan level 5 over `app` and `tests`, no baseline | none | M |
+| P4-02 | **Done, not yet run on GitHub** (nothing has been pushed). Workflow: Pint, PHPStan, tests on SQLite and PostgreSQL, `composer audit` | P4-01 | S |
+| P4-03 | **Done.** Every feature area already had a test of its main path, so none was added (see 07) | P2 items | L |
+| P4-04 | **Done.** README: setup, tests, env variables, demo data | P1-02 | S |
+| P4-05 | **Done.** [09-production-checklist.md](09-production-checklist.md) | P1-02 | S |
+| P4-06 | **Done.** `DemoSeeder` (run by name, refuses in production) and five screenshots in `docs/screenshots/` | P2 | S |
 
 ## Later
 
