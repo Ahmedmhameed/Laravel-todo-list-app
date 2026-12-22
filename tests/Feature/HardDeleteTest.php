@@ -304,16 +304,16 @@ describe('over HTTP', function () {
     it('rejects a project delete without counts, with wrong counts, and accepts the right ones', function () {
         ['project' => $project, 'owner' => $owner] = archivedProjectWithTasks();
 
-        $this->actingAs($owner)->delete(route('projects.destroy', $project))
+        $this->actingAs($owner)->delete(route('projects.destroy', $project), ['current_password' => 'password'])
             ->assertSessionHasErrors(['confirm_tasks', 'confirm_subtasks']);
-        $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 1, 'confirm_subtasks' => 3])
+        $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 1, 'confirm_subtasks' => 3, 'current_password' => 'password'])
             ->assertSessionHasErrors('confirm_tasks');
-        $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 'x', 'confirm_subtasks' => -1])
+        $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 'x', 'confirm_subtasks' => -1, 'current_password' => 'password'])
             ->assertSessionHasErrors(['confirm_tasks', 'confirm_subtasks']);
 
         expect(Project::find($project->id))->not->toBeNull();
 
-        $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 3, 'confirm_subtasks' => 3])
+        $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 3, 'confirm_subtasks' => 3, 'current_password' => 'password'])
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('projects.index'));
 
@@ -323,7 +323,7 @@ describe('over HTTP', function () {
     it('explains the real counts when they are wrong', function () {
         ['project' => $project, 'owner' => $owner] = archivedProjectWithTasks();
 
-        $response = $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 1, 'confirm_subtasks' => 1]);
+        $response = $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 1, 'confirm_subtasks' => 1, 'current_password' => 'password']);
 
         expect(json_encode($response->baseResponse->getSession()->get('errors')))->toContain('3 tasks')->toContain('trash');
     });
@@ -331,7 +331,7 @@ describe('over HTTP', function () {
     it('forbids deleting a project that is not archived', function () {
         [$project, $owner] = projectWithMember('owner');
 
-        $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 0, 'confirm_subtasks' => 0])->assertForbidden();
+        $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 0, 'confirm_subtasks' => 0, 'current_password' => 'password'])->assertForbidden();
     });
 
     it('exposes the impact for the confirmation dialog', function () {
@@ -353,8 +353,8 @@ describe('over HTTP', function () {
     it('does the same for teams', function () {
         ['team' => $team, 'owner' => $owner] = archivedTeamWithProjects();
 
-        $this->actingAs($owner)->delete(route('teams.destroy', $team))->assertSessionHasErrors(['confirm_tasks', 'confirm_subtasks']);
-        $this->actingAs($owner)->delete(route('teams.destroy', $team), ['confirm_tasks' => 0, 'confirm_subtasks' => 0])->assertSessionHasErrors('confirm_tasks');
+        $this->actingAs($owner)->delete(route('teams.destroy', $team), ['current_password' => 'password'])->assertSessionHasErrors(['confirm_tasks', 'confirm_subtasks']);
+        $this->actingAs($owner)->delete(route('teams.destroy', $team), ['confirm_tasks' => 0, 'confirm_subtasks' => 0, 'current_password' => 'password'])->assertSessionHasErrors('confirm_tasks');
 
         $this->actingAs($owner)->getJson(route('teams.deletion-impact', $team))
             ->assertOk()
@@ -363,7 +363,7 @@ describe('over HTTP', function () {
 
         expect(Team::find($team->id))->not->toBeNull();
 
-        $this->actingAs($owner)->delete(route('teams.destroy', $team), ['confirm_tasks' => 2, 'confirm_subtasks' => 1])
+        $this->actingAs($owner)->delete(route('teams.destroy', $team), ['confirm_tasks' => 2, 'confirm_subtasks' => 1, 'current_password' => 'password'])
             ->assertRedirect(route('teams.index'));
 
         expect(Team::find($team->id))->toBeNull();

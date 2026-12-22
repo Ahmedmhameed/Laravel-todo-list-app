@@ -143,7 +143,7 @@ describe('projects', function () {
         [$project, $member] = projectWithMember('member');
 
         $this->actingAs($member)->put(route('projects.update', $project), ['name' => 'Nope'])->assertForbidden();
-        $this->actingAs($member)->delete(route('projects.destroy', $project))->assertForbidden();
+        $this->actingAs($member)->delete(route('projects.destroy', $project), ['current_password' => 'password'])->assertForbidden();
 
         expect($project->fresh())->not->toBeNull()->and($project->fresh()->name)->toBe($project->name);
     });
@@ -153,7 +153,7 @@ describe('projects', function () {
 
         $this->actingAs($admin)->put(route('projects.update', $project), ['name' => 'Renamed'])
             ->assertRedirect(route('projects.index'));
-        $this->actingAs($admin)->delete(route('projects.destroy', $project))->assertForbidden();
+        $this->actingAs($admin)->delete(route('projects.destroy', $project), ['current_password' => 'password'])->assertForbidden();
 
         expect($project->fresh()->name)->toBe('Renamed');
     });
@@ -162,7 +162,7 @@ describe('projects', function () {
         [$project, $user] = projectWithMember($role);
         $project->forceFill(['archived_at' => now()])->save();
 
-        $this->actingAs($user)->delete(route('projects.destroy', $project), ['confirm_tasks' => 0, 'confirm_subtasks' => 0])->assertRedirect(route('projects.index'));
+        $this->actingAs($user)->delete(route('projects.destroy', $project), ['confirm_tasks' => 0, 'confirm_subtasks' => 0, 'current_password' => 'password'])->assertRedirect(route('projects.index'));
 
         expect(Project::find($project->id))->toBeNull();
     })->with(['owner', 'admin']);
@@ -180,7 +180,7 @@ describe('teams', function () {
         [$team, $member] = teamWithMember('member');
 
         $this->actingAs($member)->put(route('teams.update', $team), ['name' => 'Nope'])->assertForbidden();
-        $this->actingAs($member)->delete(route('teams.destroy', $team))->assertForbidden();
+        $this->actingAs($member)->delete(route('teams.destroy', $team), ['current_password' => 'password'])->assertForbidden();
 
         expect(Team::find($team->id))->not->toBeNull();
     });
@@ -191,7 +191,7 @@ describe('teams', function () {
         $this->actingAs($admin)->put(route('teams.update', $team), ['name' => 'Renamed'])
             ->assertRedirect(route('teams.index'));
         $team->forceFill(['archived_at' => now()])->save();
-        $this->actingAs($admin)->delete(route('teams.destroy', $team))->assertForbidden();
+        $this->actingAs($admin)->delete(route('teams.destroy', $team), ['current_password' => 'password'])->assertForbidden();
 
         expect($team->fresh()->name)->toBe('Renamed');
     });
@@ -200,7 +200,7 @@ describe('teams', function () {
         [$team, $owner] = teamWithMember('owner');
         $team->forceFill(['archived_at' => now()])->save();
 
-        $this->actingAs($owner)->delete(route('teams.destroy', $team), ['confirm_tasks' => 0, 'confirm_subtasks' => 0])->assertRedirect(route('teams.index'));
+        $this->actingAs($owner)->delete(route('teams.destroy', $team), ['confirm_tasks' => 0, 'confirm_subtasks' => 0, 'current_password' => 'password'])->assertRedirect(route('teams.index'));
 
         expect(Team::find($team->id))->toBeNull();
     });

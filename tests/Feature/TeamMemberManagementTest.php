@@ -197,7 +197,7 @@ describe('leave', function () {
 
     it('lets the old owner leave after a transfer', function () {
         $roster = roster();
-        $this->actingAs($roster['owner'])->post(route('teams.transfer', $roster['team']), ['user_id' => $roster['member']->id])->assertRedirect();
+        $this->actingAs($roster['owner'])->post(route('teams.transfer', $roster['team']), ['user_id' => $roster['member']->id, 'current_password' => 'password'])->assertRedirect();
 
         $this->actingAs($roster['owner'])->post(route('teams.leave', $roster['team']))->assertRedirect(route('teams.index'));
 
@@ -213,7 +213,7 @@ describe('transfer ownership', function () {
     it('hands the team to an existing member and makes the old owner an admin', function (string $target) {
         $roster = roster();
 
-        $this->actingAs($roster['owner'])->post(route('teams.transfer', $roster['team']), ['user_id' => $roster[$target]->id])->assertRedirect()->assertSessionHas('status');
+        $this->actingAs($roster['owner'])->post(route('teams.transfer', $roster['team']), ['user_id' => $roster[$target]->id, 'current_password' => 'password'])->assertRedirect()->assertSessionHas('status');
 
         expect($roster['team']->fresh()->owner_id)->toBe($roster[$target]->id)
             ->and(roleOf($roster['team'], $roster[$target]))->toBe('owner')
@@ -223,7 +223,7 @@ describe('transfer ownership', function () {
     it('is owner only', function (string $actor) {
         $roster = roster();
 
-        $this->actingAs($roster[$actor])->post(route('teams.transfer', $roster['team']), ['user_id' => $roster['member2']->id])->assertForbidden();
+        $this->actingAs($roster[$actor])->post(route('teams.transfer', $roster['team']), ['user_id' => $roster['member2']->id, 'current_password' => 'password'])->assertForbidden();
 
         expect($roster['team']->fresh()->owner_id)->toBe($roster['owner']->id);
     })->with(['admin', 'member', 'viewer']);
@@ -231,9 +231,9 @@ describe('transfer ownership', function () {
     it('refuses a target who is not a member, or the owner themself, and changes nothing', function () {
         $roster = roster();
 
-        $this->actingAs($roster['owner'])->post(route('teams.transfer', $roster['team']), ['user_id' => User::factory()->create()->id])->assertSessionHasErrors('user_id');
-        $this->actingAs($roster['owner'])->post(route('teams.transfer', $roster['team']), ['user_id' => $roster['owner']->id])->assertForbidden();
-        $this->actingAs($roster['owner'])->post(route('teams.transfer', $roster['team']), [])->assertSessionHasErrors('user_id');
+        $this->actingAs($roster['owner'])->post(route('teams.transfer', $roster['team']), ['user_id' => User::factory()->create()->id, 'current_password' => 'password'])->assertSessionHasErrors('user_id');
+        $this->actingAs($roster['owner'])->post(route('teams.transfer', $roster['team']), ['user_id' => $roster['owner']->id, 'current_password' => 'password'])->assertForbidden();
+        $this->actingAs($roster['owner'])->post(route('teams.transfer', $roster['team']), ['current_password' => 'password'])->assertSessionHasErrors('user_id');
 
         expect($roster['team']->fresh()->owner_id)->toBe($roster['owner']->id)->and(roleOf($roster['team'], $roster['owner']))->toBe('owner');
     });
@@ -241,7 +241,7 @@ describe('transfer ownership', function () {
     it('answers 404 to non-members', function () {
         $roster = roster();
 
-        $this->actingAs(User::factory()->create())->post(route('teams.transfer', $roster['team']), ['user_id' => $roster['member']->id])->assertNotFound();
+        $this->actingAs(User::factory()->create())->post(route('teams.transfer', $roster['team']), ['user_id' => $roster['member']->id, 'current_password' => 'password'])->assertNotFound();
     });
 });
 
@@ -255,7 +255,7 @@ describe('archived team (Q27)', function () {
         $this->actingAs($me)->patch(route('teams.members.update', [$team, $roster['member2']->id]), ['role' => 'viewer'])->assertForbidden();
         $this->actingAs($me)->delete(route('teams.members.destroy', [$team, $roster['member2']->id]))->assertForbidden();
         $this->actingAs($me)->post(route('teams.leave', $team))->assertForbidden();
-        $this->actingAs($me)->post(route('teams.transfer', $team), ['user_id' => $roster['member2']->id])->assertForbidden();
+        $this->actingAs($me)->post(route('teams.transfer', $team), ['user_id' => $roster['member2']->id, 'current_password' => 'password'])->assertForbidden();
 
         expect(DB::table('team_members')->where('team_id', $team->id)->pluck('role', 'user_id')->all())->toBe($before)
             ->and($team->fresh()->owner_id)->toBe($roster['owner']->id);

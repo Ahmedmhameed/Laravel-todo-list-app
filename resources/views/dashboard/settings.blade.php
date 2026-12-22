@@ -74,6 +74,11 @@
                                                 class="w-full bg-background border border-outline-variant/30 rounded-xl px-md py-sm text-body-md focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all"
                                                 type="email" required />
                                         </div>
+                                        <div class="col-span-2 space-y-sm">
+                                            <label for="email-password" class="text-label-md text-on-surface-variant block">Current password, only to change the email</label>
+                                            <input id="email-password" name="current_password" type="password" autocomplete="current-password" data-email-password
+                                                class="w-full bg-background border border-outline-variant/30 rounded-xl px-md py-sm text-body-md focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all" />
+                                        </div>
                                     </div>
                                     <div class="mt-xl flex justify-end">
                                         <button type="submit"

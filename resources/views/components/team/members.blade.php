@@ -89,6 +89,11 @@ the reason (Q26). Adding people is not here: it goes through invitations (P2-04)
                         <form method="POST" action="{{ route('teams.transfer', $team) }}">
                             @csrf
                             <input type="hidden" name="user_id" value="{{ $member->id }}" />
+                            @can('transferOwnership', [$team, $member])
+                                <input type="password" name="current_password" required autocomplete="current-password" data-transfer-password
+                                    placeholder="Your password" aria-label="Your password, to make {{ $member->name }} the owner"
+                                    class="h-9 rounded-lg border border-outline/20 bg-surface-container px-2 text-xs text-on-surface" />
+                            @endcan
                             <x-ability-button ability="transferOwnership" :model="$team" :arguments="[$member]" :targetOverride="$key" type="submit"
                                 icon="key" variant="ghost"
                                 onclick="return confirm({{ \Illuminate\Support\Js::from('Make '.$member->name.' the owner? You become an admin.') }})">Make owner</x-ability-button>

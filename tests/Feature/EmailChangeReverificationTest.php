@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Notification;
  */
 function settingsPayload(User $user, string $email): array
 {
-    return ['first_name' => 'Sam', 'last_name' => 'Lee', 'email' => $email];
+    return ['first_name' => 'Sam', 'last_name' => 'Lee', 'email' => $email, 'current_password' => 'password'];
 }
 
 describe('settings form', function () {
@@ -70,7 +70,7 @@ describe('Fortify profile action', function () {
     it('unverifies the user and sends one verification notification over HTTP', function () {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->put(route('user-profile-information.update'), ['name' => 'Sam Lee', 'email' => 'new@example.com'])->assertSessionHasNoErrors();
+        $this->actingAs($user)->put(route('user-profile-information.update'), ['name' => 'Sam Lee', 'email' => 'new@example.com', 'current_password' => 'password'])->assertSessionHasNoErrors();
 
         expect($user->fresh()->email)->toBe('new@example.com')->and($user->fresh()->email_verified_at)->toBeNull();
         Notification::assertSentToTimes($user->fresh(), VerifyEmail::class, 1);
@@ -91,7 +91,7 @@ describe('Fortify profile action', function () {
         $user = User::factory()->create();
         User::factory()->create(['email' => 'taken@example.com']);
 
-        $this->actingAs($user)->put(route('user-profile-information.update'), ['name' => 'Sam Lee', 'email' => 'taken@example.com'])->assertSessionHasErrors('email', errorBag: 'updateProfileInformation');
+        $this->actingAs($user)->put(route('user-profile-information.update'), ['name' => 'Sam Lee', 'email' => 'taken@example.com', 'current_password' => 'password'])->assertSessionHasErrors('email', errorBag: 'updateProfileInformation');
 
         expect($user->fresh()->email)->toBe($user->email)->and($user->fresh()->email_verified_at)->not->toBeNull();
         Notification::assertNothingSent();

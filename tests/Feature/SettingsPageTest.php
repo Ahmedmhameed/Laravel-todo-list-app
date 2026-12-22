@@ -12,7 +12,7 @@ beforeEach(fn () => Notification::fake());
 
 function settingsPageFields(array $overrides = []): array
 {
-    return array_merge(['first_name' => 'Sam', 'last_name' => 'Lee', 'email' => 'sam@example.com', 'theme' => 'system'], $overrides);
+    return array_merge(['first_name' => 'Sam', 'last_name' => 'Lee', 'email' => 'sam@example.com', 'theme' => 'system', 'current_password' => 'password'], $overrides);
 }
 
 it('renders a form whose method the route accepts', function () {

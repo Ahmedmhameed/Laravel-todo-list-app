@@ -3,7 +3,7 @@ Counted hard-delete dialog (P2-16, Q24, G8)
 ===========================================
 One dialog for teams and projects. It opens on the `counted-delete` event, reads the exact numbers
 from the deletion-impact route (trashed tasks and subtasks included), and asks the user to type
-them. The delete request carries confirm_tasks and confirm_subtasks. If the numbers changed in the
+them. The delete request carries confirm_tasks, confirm_subtasks and the current password (G33). If the numbers changed in the
 meantime the server answers 422, the dialog loads the new numbers and asks again.
 --}}
 @props(['kind'])
@@ -68,6 +68,11 @@ meantime the server answers 422, the dialog loads the new numbers and asks again
                                     class="w-full rounded-lg border border-outline/20 bg-surface-container px-3 py-2 text-sm text-on-surface" />
                             </label>
                         </div>
+                        <label class="block space-y-1 text-xs text-on-surface-variant">
+                            <span>Your current password</span>
+                            <input type="password" name="current_password" x-model="password" autocomplete="current-password" data-delete-password
+                                class="w-full rounded-lg border border-outline/20 bg-surface-container px-3 py-2 text-sm text-on-surface" />
+                        </label>
                     </div>
                 </template>
             </div>
@@ -90,13 +95,14 @@ meantime the server answers 422, the dialog loads the new numbers and asks again
                 const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
 
                 return {
-                    open: false, id: null, name: '', impact: null, tasks: '', subtasks: '',
+                    open: false, id: null, name: '', impact: null, tasks: '', subtasks: '', password: '',
                     loading: false, submitting: false, stale: false, error: '',
 
                     async show(detail) {
                         this.id = detail.id;
                         this.name = detail.name;
                         this.stale = false;
+                        this.password = '';
                         this.open = true;
                         await this.load();
                     },
@@ -108,7 +114,8 @@ meantime the server answers 422, the dialog loads the new numbers and asks again
                     get confirmed() {
                         return this.impact !== null
                             && this.tasks.trim() === String(this.impact.tasks)
-                            && this.subtasks.trim() === String(this.impact.subtasks);
+                            && this.subtasks.trim() === String(this.impact.subtasks)
+                            && this.password !== '';
                     },
 
                     async load() {
@@ -139,16 +146,27 @@ meantime the server answers 422, the dialog loads the new numbers and asks again
                         }
 
                         this.submitting = true;
+                        this.error = '';
+                        this.stale = false;
 
                         const response = await fetch(`${baseUrl}/${this.id}`, {
                             method: 'DELETE',
                             headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
-                            body: JSON.stringify({ confirm_tasks: Number(this.tasks), confirm_subtasks: Number(this.subtasks) }),
+                            body: JSON.stringify({ confirm_tasks: Number(this.tasks), confirm_subtasks: Number(this.subtasks), current_password: this.password }),
                         });
 
                         this.submitting = false;
 
                         if (response.status === 422) {
+                            const refused = (await response.json()).errors?.current_password;
+
+                            if (refused) {
+                                this.password = '';
+                                this.error = refused[0];
+
+                                return;
+                            }
+
                             await this.load();
                             this.stale = true;
 

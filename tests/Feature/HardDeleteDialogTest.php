@@ -159,7 +159,7 @@ describe('impact route', function () {
         ['project' => $project, 'user' => $admin] = dialogProject('admin');
 
         $this->actingAs($admin)->getJson(route('projects.deletion-impact', $project))->assertOk()->assertJsonPath('tasks', 2)->assertJsonPath('subtasks', 1);
-        $this->actingAs($admin)->deleteJson(route('projects.destroy', $project), ['confirm_tasks' => 2, 'confirm_subtasks' => 1])->assertOk()->assertJsonPath('redirect', route('projects.index'));
+        $this->actingAs($admin)->deleteJson(route('projects.destroy', $project), ['confirm_tasks' => 2, 'confirm_subtasks' => 1, 'current_password' => 'password'])->assertOk()->assertJsonPath('redirect', route('projects.index'));
 
         expect(Project::find($project->id))->toBeNull();
     });
@@ -171,7 +171,7 @@ describe('delete request', function () {
 
         $impact = $this->actingAs($owner)->getJson(route('teams.deletion-impact', $team))->json();
 
-        $this->actingAs($owner)->deleteJson(route('teams.destroy', $team), ['confirm_tasks' => $impact['tasks'], 'confirm_subtasks' => $impact['subtasks']])
+        $this->actingAs($owner)->deleteJson(route('teams.destroy', $team), ['confirm_tasks' => $impact['tasks'], 'confirm_subtasks' => $impact['subtasks'], 'current_password' => 'password'])
             ->assertOk()
             ->assertJsonPath('redirect', route('teams.index'));
 
@@ -185,7 +185,7 @@ describe('delete request', function () {
 
         projectTask($project, $owner);
 
-        $this->actingAs($owner)->deleteJson(route('teams.destroy', $team), ['confirm_tasks' => $shown['tasks'], 'confirm_subtasks' => $shown['subtasks']])
+        $this->actingAs($owner)->deleteJson(route('teams.destroy', $team), ['confirm_tasks' => $shown['tasks'], 'confirm_subtasks' => $shown['subtasks'], 'current_password' => 'password'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('confirm_tasks');
 
@@ -196,7 +196,7 @@ describe('delete request', function () {
 
         expect($reloaded['tasks'])->toBe($shown['tasks'] + 1);
 
-        $this->actingAs($owner)->deleteJson(route('teams.destroy', $team), ['confirm_tasks' => $reloaded['tasks'], 'confirm_subtasks' => $reloaded['subtasks']])->assertOk();
+        $this->actingAs($owner)->deleteJson(route('teams.destroy', $team), ['confirm_tasks' => $reloaded['tasks'], 'confirm_subtasks' => $reloaded['subtasks'], 'current_password' => 'password'])->assertOk();
 
         expect(Team::find($team->id))->toBeNull();
     });
@@ -204,7 +204,7 @@ describe('delete request', function () {
     it('answers 422 to a stale or missing project count and deletes nothing', function (array $payload) {
         ['project' => $project, 'user' => $owner] = dialogProject();
 
-        $this->actingAs($owner)->deleteJson(route('projects.destroy', $project), $payload)->assertUnprocessable();
+        $this->actingAs($owner)->deleteJson(route('projects.destroy', $project), [...$payload, 'current_password' => 'password'])->assertUnprocessable();
 
         expect(Project::find($project->id))->not->toBeNull()->and(Task::withTrashed()->where('project_id', $project->id)->count())->toBe(3);
     })->with([
@@ -217,7 +217,7 @@ describe('delete request', function () {
     it('still redirects back with errors when the request is not JSON', function () {
         ['project' => $project, 'user' => $owner] = dialogProject();
 
-        $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 9, 'confirm_subtasks' => 9])->assertSessionHasErrors('confirm_tasks');
+        $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 9, 'confirm_subtasks' => 9, 'current_password' => 'password'])->assertSessionHasErrors('confirm_tasks');
 
         expect(Project::find($project->id))->not->toBeNull();
     });
@@ -226,8 +226,8 @@ describe('delete request', function () {
         [$team, $owner] = teamWithMember('owner');
         [$project, $projectOwner] = projectWithMember('owner');
 
-        $this->actingAs($owner)->deleteJson(route('teams.destroy', $team), ['confirm_tasks' => 0, 'confirm_subtasks' => 0])->assertForbidden();
-        $this->actingAs($projectOwner)->deleteJson(route('projects.destroy', $project), ['confirm_tasks' => 0, 'confirm_subtasks' => 0])->assertForbidden();
+        $this->actingAs($owner)->deleteJson(route('teams.destroy', $team), ['confirm_tasks' => 0, 'confirm_subtasks' => 0, 'current_password' => 'password'])->assertForbidden();
+        $this->actingAs($projectOwner)->deleteJson(route('projects.destroy', $project), ['confirm_tasks' => 0, 'confirm_subtasks' => 0, 'current_password' => 'password'])->assertForbidden();
 
         expect(Team::find($team->id))->not->toBeNull()->and(Project::find($project->id))->not->toBeNull();
     });
@@ -236,8 +236,8 @@ describe('delete request', function () {
         ['team' => $team, 'owner' => $admin] = dialogTeam('admin');
         ['project' => $project, 'user' => $member] = dialogProject('member');
 
-        $this->actingAs($admin)->deleteJson(route('teams.destroy', $team), ['confirm_tasks' => 3, 'confirm_subtasks' => 2])->assertForbidden();
-        $this->actingAs($member)->deleteJson(route('projects.destroy', $project), ['confirm_tasks' => 2, 'confirm_subtasks' => 1])->assertForbidden();
+        $this->actingAs($admin)->deleteJson(route('teams.destroy', $team), ['confirm_tasks' => 3, 'confirm_subtasks' => 2, 'current_password' => 'password'])->assertForbidden();
+        $this->actingAs($member)->deleteJson(route('projects.destroy', $project), ['confirm_tasks' => 2, 'confirm_subtasks' => 1, 'current_password' => 'password'])->assertForbidden();
 
         expect(Team::find($team->id))->not->toBeNull()->and(Project::find($project->id))->not->toBeNull();
     });
@@ -247,8 +247,8 @@ describe('delete request', function () {
         ['project' => $project] = dialogProject();
         $stranger = User::factory()->create();
 
-        $this->actingAs($stranger)->deleteJson(route('teams.destroy', $team), ['confirm_tasks' => 3, 'confirm_subtasks' => 2])->assertNotFound();
-        $this->actingAs($stranger)->deleteJson(route('projects.destroy', $project), ['confirm_tasks' => 2, 'confirm_subtasks' => 1])->assertNotFound();
+        $this->actingAs($stranger)->deleteJson(route('teams.destroy', $team), ['confirm_tasks' => 3, 'confirm_subtasks' => 2, 'current_password' => 'password'])->assertNotFound();
+        $this->actingAs($stranger)->deleteJson(route('projects.destroy', $project), ['confirm_tasks' => 2, 'confirm_subtasks' => 1, 'current_password' => 'password'])->assertNotFound();
     });
 });
 
