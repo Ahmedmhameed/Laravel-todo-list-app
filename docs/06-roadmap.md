@@ -45,7 +45,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P2-12 | **Done.** Watch and unwatch on the task details dialog, watcher list, creator and assignees watch by default (G21) | P2-11 | S | F17 |
 | P2-13 | **Done.** Calendar: month and week views of task due dates and events, filter by team and project, event create, edit and delete (G22). Drag to change a date is deferred | P1-09 | L | F25 |
 | P2-14 | **Done.** Global search across tasks, projects, teams and events | P1-04 | M | F29 |
-| P2-15 | Team reports: completed in the period, by status, overdue, open per assignee, project filter and CSV export (G25). Removes the reports mockup | P2-14 optional | L | F26 |
+| P2-15 | **Done.** Team reports: completed in the period, by status, overdue, open per assignee, project filter and CSV export (G25). Removes the reports mockup | P2-14 optional | L | F26 |
 | P2-16 | **Done.** Task trash and restore with subtasks (Q20, G10) and the archive/restore screens. The archive rules themselves are P1-15. The static `/dashboard/archive` mockup is removed (the Trash page replaces it) | P1-12, P1-15 | M | F30 |
 | P2-18 | **Done.** Project role overrides on the project page: set admin, member or viewer for a team member, remove the override (Q3, Q17, Q29, G12) | P2-01, P2-03 | M | F20 |
 | P2-17 | **Done.** Dashboard on the visibility scope with aggregated queries | P1-04 | M | F24 |

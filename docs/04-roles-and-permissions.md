@@ -133,6 +133,10 @@ A report is for one team and counts only tasks the reader can see.
 
 Reading a report writes nothing, so an archived team or project can still be reported on. Archived projects are included and marked. The range is at most 366 days.
 
+**What is counted (P2-15):** live top-level tasks of the team's projects that the reader can see, as on the dashboard and in progress (G11), so subtasks and independent tasks are left out. "Completed in the period" uses `completed_at`, else `updated_at`. Status, overdue and open-per-assignee describe the moment of reading, not the range. Overdue follows the dashboard: not completed and due before now, so a task due today counts. A task with several assignees counts for each.
+
+**Routes:** `GET teams/{team}/reports` and `GET teams/{team}/reports/export` with `from`, `to` (`Y-m-d`) and `project_id`. `TeamPolicy::viewReports` (every team role, archived teams too). A non-member, or a project outside the team, gets 404. A refused range returns to the report with the message. CSV cells that look like formulas are prefixed with `'`.
+
 **Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees change status and progress only, comment and watch (Q1); on an independent task the creator and assignees are the only people who can comment, and the creator may delete any comment there (G13). Subtasks of an independent task are independent (Q19). A task moved to no project keeps the assignees who share a team with the actor and loses the others, with the Q21 warning (G6).
 
 **Checklist routes (P2-06):** `GET tasks/{task}/checklist` (the fragment), `POST` (add), `PATCH tasks/{task}/checklist/{item}` (edit), `POST …/{item}/toggle` (tick, `updateProgress`), `POST …/{item}/move` (`direction` up or down), `DELETE …/{item}`. All but the tick use `update`. `TaskPolicy::updateProgress` now returns the denial reason like the other task abilities. Non-members get 404 through the task binding.
