@@ -25,15 +25,17 @@ class DashboardController extends Controller
         // by the soft-delete scope. One aggregate query gives every figure.
         $visible = $this->tasks->queryForUser($user)->whereNull('parent_task_id');
 
+        [$overdue, $overdueBindings] = Task::overdueCondition();
+
         $figures = (clone $visible)->toBase()->selectRaw(
             'count(*) as total,'
             .' coalesce(sum(case when status = ? then 1 else 0 end), 0) as completed,'
             .' coalesce(sum(case when status = ? then 1 else 0 end), 0) as in_progress,'
-            .' coalesce(sum(case when status <> ? and due_date < ? then 1 else 0 end), 0) as overdue,'
+            .' coalesce(sum(case when '.$overdue.' then 1 else 0 end), 0) as overdue,'
             .' coalesce(sum(case when status = ? and coalesce(completed_at, updated_at) >= ? then 1 else 0 end), 0) as this_week,'
             .' coalesce(sum(case when status = ? and coalesce(completed_at, updated_at) >= ? and coalesce(completed_at, updated_at) < ? then 1 else 0 end), 0) as last_week',
             [
-                'completed', 'in_progress', 'completed', now(),
+                'completed', 'in_progress', ...$overdueBindings,
                 'completed', $thisWeek = now()->subDays(6)->startOfDay(),
                 'completed', now()->subDays(13)->startOfDay(), $thisWeek,
             ]

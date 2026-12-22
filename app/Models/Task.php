@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 class Task extends Model
 {
@@ -151,6 +152,33 @@ class Task extends Model
     public function addWatcher(User $user): void
     {
         TaskWatcher::query()->firstOrCreate(['task_id' => $this->id, 'user_id' => $user->id]);
+    }
+
+    /**
+     * The one definition of overdue (G26): open, and due before today in the app's timezone. A
+     * task due today is not overdue. Returned as SQL so a single aggregate can count with it.
+     *
+     * @return array{0: string, 1: array{0: string, 1: Carbon}}
+     */
+    public static function overdueCondition(): array
+    {
+        return ['status <> ? and due_date < ?', [TaskStatus::Completed->value, today()]];
+    }
+
+    /**
+     * @param  Builder<Task>  $query
+     */
+    public function scopeOverdue(Builder $query): void
+    {
+        $query->whereRaw(...self::overdueCondition());
+    }
+
+    /**
+     * The same rule for a loaded task.
+     */
+    public function isOverdue(): bool
+    {
+        return $this->status !== TaskStatus::Completed && $this->due_date !== null && $this->due_date->lt(today());
     }
 
     public function comments(): HasMany

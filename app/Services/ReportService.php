@@ -60,8 +60,8 @@ class ReportService
             'statuses' => collect(TaskStatus::cases())
                 ->mapWithKeys(fn (TaskStatus $status): array => [$status->value => (int) ($counts[$status->value] ?? 0)])
                 ->all(),
-            // The same rule as the dashboard's overdue figure.
-            'overdue' => $open->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->lt(now()))->values(),
+            // G26, the same definition as the dashboard's figure.
+            'overdue' => $visible()->overdue()->with(['project.team', 'assignees'])->orderBy('due_date')->orderBy('title')->get(),
             'assignees' => $this->openPerAssignee($open),
         ];
     }
