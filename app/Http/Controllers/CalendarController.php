@@ -45,6 +45,7 @@ class CalendarController extends Controller
             'date' => ['nullable', 'date_format:Y-m-d'],
             'team_id' => ['nullable', 'integer'],
             'project_id' => ['nullable', 'integer'],
+            'event' => ['nullable', 'integer'],
         ]);
 
         $view = $input['view'] ?? 'month';
@@ -93,6 +94,8 @@ class CalendarController extends Controller
             'projects' => $projects,
             'team' => $team,
             'project' => $project,
+            // A search result: the dialog loads it through the visibility scope like a click does.
+            'openEvent' => isset($input['event']) ? (int) $input['event'] : null,
         ]);
     }
 

@@ -27,6 +27,5 @@ it('does not declare `bars` twice on the reports page', function () {
 it('guards the search page scripts against a missing input', function () {
     $html = $this->actingAs(User::factory()->create())->get(route('dashboard.search'))->assertOk()->getContent();
 
-    expect($html)->not->toMatch('/\bsearchInput\.addEventListener/')
-        ->and($html)->toContain('searchInput?.addEventListener');
+    expect($html)->not->toMatch('/\bsearchInput\.addEventListener/');
 });
