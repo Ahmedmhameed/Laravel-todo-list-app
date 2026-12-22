@@ -4,6 +4,14 @@ A to-do and task manager for individuals and teams, built with Laravel. It has t
 projects, tasks with subtasks, checklists, comments and watchers, a calendar, search,
 notifications, team reports, and sign-in with two-factor authentication.
 
+## Screenshots
+
+[Dashboard](docs/screenshots/dashboard.png) ·
+[Tasks](docs/screenshots/tasks.png) ·
+[Task dialog](docs/screenshots/task-dialog.png) ·
+[Calendar](docs/screenshots/calendar.png) ·
+[Team reports](docs/screenshots/reports.png)
+
 ## Requirements
 
 - PHP 8.4 with the `pdo_pgsql` and `pdo_sqlite` extensions
@@ -26,6 +34,18 @@ php artisan serve
 
 Open the address `php artisan serve` prints, and set `APP_URL` to exactly that address.
 `composer run dev` runs the server and Vite together while you work.
+
+## Demo data
+
+For a local look at the app, on an empty database:
+
+```bash
+php artisan db:seed --class=DemoSeeder
+```
+
+It creates a team, projects, tasks, comments and an event, and the accounts `owner@demo.example`,
+`admin@demo.example` and `member@demo.example`, all with the password `password`. It refuses to
+run when `APP_ENV` is `production`.
 
 ## Environment variables that matter
 
