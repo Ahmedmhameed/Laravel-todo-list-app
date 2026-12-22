@@ -220,7 +220,6 @@ describe('access', function () {
 
         $this->actingAs($stranger)->get(route('teams.show', $team))->assertNotFound();
         $this->actingAs($stranger)->get(route('dashboard.team-workspace', $team))->assertNotFound();
-        $this->actingAs($stranger)->get(route('teams.edit', $team))->assertNotFound();
 
         auth()->logout();
         $this->get(route('dashboard.team-workspace', $team))->assertRedirect();

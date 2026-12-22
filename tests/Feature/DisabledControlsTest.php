@@ -256,7 +256,7 @@ describe('non-members (Q26)', function () {
 
         $this->actingAs($stranger)->get(route('teams.show', $team))->assertNotFound();
         $this->actingAs($stranger)->get(route('projects.show', $project))->assertNotFound();
-        $this->actingAs($stranger)->get(route('tasks.show', $task))->assertNotFound();
+        $this->actingAs($stranger)->get(route('tasks.comments.index', $task))->assertNotFound();
     });
 
     it('never see a control for a record they cannot load', function () {

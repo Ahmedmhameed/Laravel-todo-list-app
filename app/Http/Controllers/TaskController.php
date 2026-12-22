@@ -143,21 +143,6 @@ class TaskController extends Controller
             ->get();
     }
 
-    public function create(Request $request): View
-    {
-        $user = $request->user();
-
-        return view('dashboard.tasks', [
-            'view' => 'list',
-            'tasks' => $this->tasks->listForUser($user),
-            'projects' => $this->assignableProjects($user),
-            ...$this->tagOptions($request->user()),
-            'users' => $this->assignableUsers($user),
-            'statuses' => TaskStatus::cases(),
-            'priorities' => TaskPriority::cases(),
-        ]);
-    }
-
     public function store(StoreTaskRequest $request): RedirectResponse
     {
         $data = $request->validated();
@@ -174,41 +159,6 @@ class TaskController extends Controller
 
         return redirect()->route('tasks.index')
             ->with('status', 'Task created.');
-    }
-
-    public function show(Request $request, Task $task): View
-    {
-        $this->authorize('view', $task);
-
-        $task->load(['category', 'project', 'assignees', 'checklist', 'comments.user', 'subtasks.assignees']);
-
-        return view('dashboard.tasks', [
-            'view' => 'list',
-            'task' => $task,
-            'projects' => $this->assignableProjects($request->user()),
-            ...$this->tagOptions($request->user()),
-            'users' => $this->assignableUsers($request->user()),
-            'statuses' => TaskStatus::cases(),
-            'priorities' => TaskPriority::cases(),
-        ]);
-    }
-
-    public function edit(Request $request, Task $task): View
-    {
-        $this->authorize('updateProgress', $task);
-
-        $user = $request->user();
-        $task->load('project');
-
-        return view('dashboard.tasks', [
-            'view' => 'list',
-            'project' => $task->project,
-            'projects' => $this->assignableProjects($user),
-            ...$this->tagOptions($request->user()),
-            'users' => $this->assignableUsers($user),
-            'statuses' => TaskStatus::cases(),
-            'priorities' => TaskPriority::cases(),
-        ]);
     }
 
     public function update(UpdateTaskRequest $request, Task $task): RedirectResponse

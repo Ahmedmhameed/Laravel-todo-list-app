@@ -44,20 +44,6 @@ class ProjectController extends Controller
         return view('dashboard.projects', compact('projects', 'teams'));
     }
 
-    public function create(Request $request): View
-    {
-        $teams = Team::query()
-            ->where('owner_id', $request->user()->id)
-            ->orWhereHas('members', fn ($q) => $q->where('users.id', $request->user()->id))
-            ->orderBy('name')
-            ->get();
-
-        return view('dashboard.projects', [
-            'projects' => $this->projects->listForUser($request->user()),
-            'teams' => $teams,
-        ]);
-    }
-
     public function store(StoreProjectRequest $request): RedirectResponse
     {
         $team = Team::query()->findOrFail($request->validated('team_id'));
@@ -71,13 +57,6 @@ class ProjectController extends Controller
     public function show(Request $request, Project $project): View
     {
         $this->authorize('view', $project);
-
-        return $this->workspace($request, $project);
-    }
-
-    public function edit(Request $request, Project $project): View
-    {
-        $this->authorize('update', $project);
 
         return $this->workspace($request, $project);
     }

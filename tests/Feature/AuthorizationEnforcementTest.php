@@ -14,8 +14,6 @@ describe('non-members get 404', function () {
             ->call($method, route($route, $task), ['title' => 'x', 'status' => 'backlog', 'priority' => 'low'])
             ->assertNotFound();
     })->with([
-        'show' => ['GET', 'tasks.show'],
-        'edit' => ['GET', 'tasks.edit'],
         'update' => ['PUT', 'tasks.update'],
         'destroy' => ['DELETE', 'tasks.destroy'],
     ]);
@@ -24,7 +22,7 @@ describe('non-members get 404', function () {
         $task = Task::factory()->personal()->create();
 
         $this->actingAs(User::factory()->create())
-            ->get(route('tasks.show', $task))
+            ->get(route('tasks.comments.index', $task))
             ->assertNotFound();
     });
 
@@ -36,7 +34,6 @@ describe('non-members get 404', function () {
             ->assertNotFound();
     })->with([
         'show' => ['GET', 'projects.show'],
-        'edit' => ['GET', 'projects.edit'],
         'update' => ['PUT', 'projects.update'],
         'destroy' => ['DELETE', 'projects.destroy'],
     ]);
@@ -49,7 +46,6 @@ describe('non-members get 404', function () {
             ->assertNotFound();
     })->with([
         'show' => ['GET', 'teams.show'],
-        'edit' => ['GET', 'teams.edit'],
         'update' => ['PUT', 'teams.update'],
         'destroy' => ['DELETE', 'teams.destroy'],
     ]);

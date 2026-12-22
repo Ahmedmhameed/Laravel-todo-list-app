@@ -24,6 +24,11 @@ use App\Http\Controllers\TeamTagController;
 use App\Http\Controllers\TrashController;
 use Illuminate\Support\Facades\Route;
 
+// These ids are numeric. PostgreSQL raises an error, not a 404, on anything else.
+foreach (['team', 'project', 'task', 'event'] as $parameter) {
+    Route::pattern($parameter, '[0-9]+');
+}
+
 Route::get('/', function () {
     return view('auth.login');
 });
@@ -75,13 +80,15 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::post('tasks/{task}/checklist/{item}/move', [ChecklistController::class, 'move'])->whereNumber('item')->name('tasks.checklist.move');
     Route::delete('tasks/{task}/checklist/{item}', [ChecklistController::class, 'destroy'])->whereNumber('item')->name('tasks.checklist.destroy');
     Route::patch('tasks/{task}/status', [TaskStatusController::class, 'update'])->name('tasks.status');
-    Route::resource('tasks', TaskController::class);
+    Route::resource('tasks', TaskController::class)->except(['create', 'show', 'edit']);
+    // There is no task page. Without this, the update and delete URL would answer a GET with 405.
+    Route::get('tasks/{task}', fn () => abort(404));
     Route::get('projects/{project}/deletion-impact', [ProjectController::class, 'deletionImpact'])->name('projects.deletion-impact');
     Route::post('projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
     Route::post('projects/{project}/restore', [ProjectController::class, 'restore'])->name('projects.restore');
     Route::patch('projects/{project}/members/{member}', [ProjectMemberController::class, 'update'])->whereNumber('member')->name('projects.members.update');
     Route::delete('projects/{project}/members/{member}', [ProjectMemberController::class, 'destroy'])->whereNumber('member')->name('projects.members.destroy');
-    Route::resource('projects', ProjectController::class);
+    Route::resource('projects', ProjectController::class)->except(['create', 'edit']);
     Route::get('teams/{team}/deletion-impact', [TeamController::class, 'deletionImpact'])->name('teams.deletion-impact');
     Route::patch('teams/{team}/members/{member}', [TeamMemberController::class, 'update'])->whereNumber('member')->name('teams.members.update');
     Route::delete('teams/{team}/members/{member}', [TeamMemberController::class, 'destroy'])->whereNumber('member')->name('teams.members.destroy');
@@ -104,5 +111,5 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::post('teams/{team}/categories', [TeamTagController::class, 'storeCategory'])->name('teams.categories.store');
     Route::patch('teams/{team}/categories/{category}', [TeamTagController::class, 'updateCategory'])->whereNumber('category')->name('teams.categories.update');
     Route::delete('teams/{team}/categories/{category}', [TeamTagController::class, 'destroyCategory'])->whereNumber('category')->name('teams.categories.destroy');
-    Route::resource('teams', TeamController::class);
+    Route::resource('teams', TeamController::class)->except(['create', 'edit']);
 });

@@ -33,13 +33,6 @@ class TeamController extends Controller
         return view('dashboard.teams', compact('teams'));
     }
 
-    public function create(Request $request): View
-    {
-        return view('dashboard.teams', [
-            'teams' => $this->teams->listForUser($request->user()),
-        ]);
-    }
-
     public function store(StoreTeamRequest $request): RedirectResponse
     {
         $this->teams->create($request->user(), $request->validated());
@@ -51,13 +44,6 @@ class TeamController extends Controller
     public function show(Request $request, Team $team): View
     {
         $this->authorize('view', $team);
-
-        return $this->workspace($request, $team);
-    }
-
-    public function edit(Request $request, Team $team): View
-    {
-        $this->authorize('update', $team);
 
         return $this->workspace($request, $team);
     }

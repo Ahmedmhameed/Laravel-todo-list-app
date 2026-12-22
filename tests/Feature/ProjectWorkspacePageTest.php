@@ -346,7 +346,6 @@ describe('access', function () {
 
         $this->actingAs($stranger)->get(route('projects.show', $project))->assertNotFound();
         $this->actingAs($stranger)->get(route('dashboard.project-workspace', $project))->assertNotFound();
-        $this->actingAs($stranger)->get(route('projects.edit', $project))->assertNotFound();
     });
 
     it('lets a person who is only a project member open the page', function () {

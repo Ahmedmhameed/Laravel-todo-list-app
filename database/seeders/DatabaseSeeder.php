@@ -33,7 +33,6 @@ class DatabaseSeeder extends Seeder
             UserSettingSeeder::class,
             TaskWatcherSeeder::class,
             SavedFilterSeeder::class,
-            NotificationSettingSeeder::class,
         ]);
     }
 }

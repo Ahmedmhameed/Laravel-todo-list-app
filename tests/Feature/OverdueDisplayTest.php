@@ -73,7 +73,6 @@ it('puts the task in one group and reddens it only when overdue', function (stri
 
 it('lets no view decide overdue by itself', function () {
     $offenders = collect(File::allFiles(resource_path('views')))
-        ->reject(fn ($file): bool => $file->getRelativePathname() === 'tasks/index.blade.php')
         ->filter(fn ($file): bool => preg_match('/due_date->(isPast|lt|lessThan)\b/', $file->getContents()) === 1)
         ->map(fn ($file): string => $file->getRelativePathname())
         ->values()
