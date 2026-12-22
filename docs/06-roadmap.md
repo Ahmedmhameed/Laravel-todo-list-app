@@ -56,10 +56,10 @@ Order follows the preliminary report (Security → Real features → Polish → 
 |---|---|---|---|---|
 | P3-01 | Settings: password, 2FA enrollment and recovery codes, passkeys and account deletion, each asking for the current password (G31). Avatar is not covered. Due dates become calendar dates (G30). **Done** (passkeys: manage only, no sign-in button) | P1-07 | L | F05, F06, F07 |
 | P3-02 | **Done.** Apply theme and timezone settings (G29: dates shown and entered in the user's timezone, stored UTC; theme light, dark or system). Language is not covered. Remove duplicated inputs. Terms and Privacy pages (G28) | none | S | F07 |
-| P3-03 | Redirect `/` to the dashboard for signed-in users. 403/404 pages. Empty states | P1-04 | S | |
+| P3-03 | Redirect `/` to the dashboard for signed-in users. 403, 404, 419 and 500 pages and the return after sign-in (G33). Empty states | P1-04 | S | |
 | P3-04 | **Done.** Indexes on `tasks.status`, `due_date` and common FKs. Escape `LIKE` | P2-17 | S | F10 |
 | P3-05 | **Done.** Removed F35 and F37 (F36 was done in P1-10): unlinked pages, orphan views, notification settings. Saved filters (F34) are kept for later (Q14) | P1-10 | S | F34 to F37 |
-| P3-06 | Use `password.confirm` before sensitive actions | P3-01 | S | F04 |
+| P3-06 | Current password for owner actions (G33, `AskForCurrentPassword`) and a limit on wrong passwords (G32) | P3-01 | S | F04 |
 
 ## Phase 4: Quality and delivery (about 1 week, but start earlier)
 
