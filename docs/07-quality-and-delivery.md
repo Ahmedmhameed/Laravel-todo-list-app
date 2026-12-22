@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 1685 passed, 7863 assertions (about 110 s on SQLite, about 190 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 1742 passed, 8119 assertions on PostgreSQL; on SQLite 1741 passed, 8117 assertions and 1 skipped, the PostgreSQL migration case (about 100 s on SQLite, about 200 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -11,7 +11,12 @@
 | `CalendarTest` | 60 | P2-13, G22, G23: month and week ranges, multi-day events, visibility per role, personal events, team and project filters, create, edit and delete per role, project override, demoted creator, archived read-only, 404, controls and reasons |
 | `DatabaseIndexesTest` | 36 | P3-04: each added index exists, no foreign key is left without one, rollback and rerun keep the rows |
 | `LikeEscapingTest` | 30 | P3-04: `%`, `_`, the escape character and backslash are literal in the task, project and team filters, case ignored, one helper only |
-| `TimezoneTest` | 22 | G29: event times and due dates stored as UTC, round trip between Gaza and New York, per-viewer day, overdue, comments, activity, notifications, chart and report ranges, invalid timezone, own settings per role |
+| `SecuritySettingsTest` | 26 | P3-01, G31: password and 2FA per role, wrong or missing password, recovery codes once, only your own, sign-in challenge, flash |
+| `PasskeyTest` | 6 | P3-01: add with a software authenticator, list, remove with the password, never another user's |
+| `AccountDeletionScreenTest` | 9 | P3-01, G31: password, G24 handover, last owner refused, stale counts, legal pages |
+| `RegisterPageTest` | 13 | No invented claims or social buttons |
+| `DueDateTest` | 7 | G30: same day in Gaza and UTC, overdue for both, date-only input, the migration keeps the date and every row |
+| `TimezoneTest` | 18 | G29: event times stored as UTC, round trip between Gaza and New York, comments, activity, notifications, chart and report ranges, invalid timezone, own settings only |
 | `ThemeTest` | 9 | G29: class on `<html>` per choice, system script before the styles, default and data change |
 | `LegalPagesTest` | 7 | G28: public draft pages, linked from the sign-in pages, no dead or support link |
 | `OverdueDisplayTest` | 6 | G27: group and red date per case on the Tasks page and project page, no view decides overdue by itself |
@@ -109,6 +114,8 @@ One line per decision. Write each test before the code (Pest, run on SQLite and 
 | G25 | Each role counts only tasks it can see. A non-member gets 404 on the page and the export. 366 days is accepted and more is refused. Archived projects are marked. The CSV has the page's numbers. Export writes nothing. **Implemented in P2-15**, both databases green | P2-15 (done) |
 | G26 | A task due today is not overdue, one due yesterday is, a completed one never is. The dashboard and the team report show the same number. **Implemented**, both databases green | P2-15, P2-17 (done) |
 | G27 | A completed task is never red or in "Overdue", a task due today is not red, one due yesterday is red and in the group. **Implemented**, both databases green | P2-08, P2-17 (done) |
+| G30 | A due date is the same day for users in Asia/Gaza and UTC, yesterday is overdue for both, and the migration keeps the date part and every child row. **Implemented** | P3-01 (done) |
+| G31 | Each password, 2FA, passkey and deletion action is refused without the current password and changes only the caller. **Implemented** | P3-01 (done) |
 | P3-05 | Every removed URL answers 404 and the app boots and passes on both databases. **Implemented** | P3-05 (done) |
 | G28, G29 | `/terms` and `/privacy` open without sign-in and are linked. Times round-trip between timezones and are stored in UTC, each role changes only its own settings, an invalid timezone is refused. **Implemented** | P3-02 (done) |
 | P3-04 | Every added index exists on both databases, and each list filter returns only literal matches for `%` and `_`. **Implemented** | P3-04 (done) |

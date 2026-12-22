@@ -2,7 +2,7 @@
 
 Status labels are defined in [README.md](README.md). "Target" is the behaviour v1 should reach.
 
-**Tally (after P3-05):** Done 20 · Partial 12 · UI mockup only 0 · Missing 2 · Dead code 1 · Removed 3 · Planned 1 (39 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
+**Tally (after P3-01):** Done 21 · Partial 11 · UI mockup only 0 · Missing 2 · Dead code 1 · Removed 3 · Planned 1 (39 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
 
 ## A. Account and security
 
@@ -11,10 +11,10 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 | F01 | Registration, login, logout | **Done** | Fortify with custom views (`FortifyServiceProvider`), `CreateNewUser`, login rate limit 5/min. Tested in `AuthenticationFlowsTest` | Keep |
 | F02 | Password reset | **Done** | Request link, reset page and reset action all tested | Keep |
 | F03 | Email verification | **Done** | Notice, resend and signed link are tested. Since P1-07 every app route uses `verified`, so unverified users are redirected to the notice (tested) | Keep | **Walkthrough fix (group 4):** the Resend button on the notice (and three other auth buttons) used the undefined class `gradient-button`, giving dark text on no background; the class is defined now.
-| F04 | Password confirmation | **Partial** | Screen renders (tested). Nothing in the app asks for it yet | Require it before sensitive actions (2FA, delete account) |
-| F05 | Two-factor authentication | **Partial** | Fortify 2FA enabled with `confirm` and `confirmPassword`. Columns exist, challenge view exists and renders (tested). **No UI to enable it, show the QR code or recovery codes** | Settings section: enable, confirm, recovery codes, disable |
-| F06 | Passkeys | **Partial** | `Features::passkeys` on, `passkeys` table, routes under `/passkeys/*` and `/user/passkeys*`, 10/min limiter. No UI, no tests | Settings section to add, name and delete passkeys. Login button |
-| F07 | Settings | **Partial** | `SettingsController` saves name, email, theme, timezone and email/push toggles. P3-02 (G29): theme is light, dark or system (default), set on `<html>` before the page paints; dates and times are shown in the user's timezone, and event times and due dates are read in it and stored as UTC (`App\Services\Display`). Duplicate inputs are removed. No password change, avatar or language form, and the language setting is ignored | Profile, password, security, language. All applied and tested |
+| F04 | Password confirmation | **Partial** | Screen renders (tested). Only passkey registration asks for it. P3-01 (G31) asks for the current password on each security and account change instead | Require it for other sensitive actions (P3-06) |
+| F05 | Two-factor authentication | **Done** | P3-01: Settings, Security tab: enable (QR code and key), confirm with a code, recovery codes shown once, disable. Enable and disable ask for the current password (G31). Code or recovery code asked at sign-in | Keep |
+| F06 | Passkeys | **Partial** | P3-01: Settings, Security tab lists, adds and removes passkeys, each with the current password (`laravel/passkeys`, installed with Fortify). They cannot be used to sign in: the login page has no passkey button | Login button; rename |
+| F07 | Settings | **Partial** | Profile, notification, timezone and theme settings are saved (P3-02, G29). P3-01: password change, 2FA, passkeys and account deletion (G31, G24). Due dates are calendar dates (G30). No avatar or language form | Avatar, language |
 
 ## B. Tasks
 

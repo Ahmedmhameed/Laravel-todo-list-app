@@ -1,6 +1,6 @@
 # 05. Data Model
 
-39 migration files in `database/migrations` create and change the tables below (users, cache and jobs come from the Laravel skeleton). There are 18 models and 18 factories, plus seeders chained in `DatabaseSeeder`.
+40 migration files in `database/migrations` create and change the tables below (users, cache and jobs come from the Laravel skeleton). There are 18 models and 18 factories, plus seeders chained in `DatabaseSeeder`.
 
 ## Relationship overview
 
@@ -44,7 +44,7 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 
 `notification_settings` was dropped in P3-05 (`drop_notification_settings_table`).
 
-**Times (G29):** every timestamp and `dateTime` column holds UTC. `tasks.due_date` is the exception (G30): a `date` column, a calendar day with no time or timezone. All day events (`00:00` to `23:59`) and the `projects` date columns are calendar dates and are not converted.
+**Times (G29):** every timestamp and `dateTime` column holds UTC. `tasks.due_date` is the exception (G30): a `date` column, a calendar day with no time or timezone. Migration `2026_12_22_160000` keeps the date part of the earlier stored value. All day events (`00:00` to `23:59`) and the `projects` date columns are calendar dates and are not converted.
 
 ## Known schema defects
 
