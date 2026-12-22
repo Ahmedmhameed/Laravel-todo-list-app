@@ -97,6 +97,11 @@ class TeamService
             $data['slug'] = $this->uniqueSlug($data['name'], $team->id);
         }
 
+        // An emptied slug field keeps the current one: a team always has a slug.
+        if (array_key_exists('slug', $data) && blank($data['slug'])) {
+            unset($data['slug']);
+        }
+
         $team->update($data);
 
         $fields = collect(array_keys($team->getChanges()))->diff(['slug', 'updated_at'])->values()->all();

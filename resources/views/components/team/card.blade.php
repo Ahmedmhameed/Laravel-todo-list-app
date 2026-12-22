@@ -70,7 +70,7 @@
                 <div class="flex flex-col items-stretch p-xs">
                     <x-lifecycle.actions :model="$team" variant="ghost" wrapperClass="w-full items-stretch" class="w-full !justify-start" />
                     <x-ability-button ability="update" :model="$team" icon="edit" wrapperClass="w-full items-stretch"
-                        class="w-full !justify-start" @click="$parent.openEdit($el); menu = false"
+                        class="w-full !justify-start" @click="openEdit($el); menu = false"
                         data-id="{{ $team->id }}" data-name="{{ $team->name }}"
                         data-slug="{{ $team->slug }}" data-description="{{ $team->description }}"
                         data-avatar="{{ $team->avatar }}" data-color="{{ $team->color }}">Edit Team</x-ability-button>
