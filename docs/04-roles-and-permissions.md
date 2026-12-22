@@ -96,7 +96,8 @@ Team role is the default on every project in the team. A project role **override
 | Delete your own comment | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Delete someone else's comment on a project task | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | Post, edit, delete or reply while the project or its team is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Watch | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Watch and unwatch your own watch (G21, P2-12): the same right as viewing, viewers included | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ |
+| Watch or unwatch while the project or its team is archived (Q27, G21) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | Move to another project (actor must be a member of the target, with a warning listing assignees who lose their assignment, Q21, P1-12) | ✓ | ✓ | ✗ | ✗ | ✗ (independent: creator) | ✗ |
 | Add a subtask (P2-09, G17): the same people as edit all fields, on a parent that is at most at level two, in the parent's project. Edit, tick and delete a subtask follow the normal task rules, because it opens the same details dialog | ✓ | ✓ | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Soft delete parent: subtasks go with it, restore brings back only the subtasks the cascade deleted (Q20, P1-12) | ✓ | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
@@ -114,6 +115,8 @@ Team role is the default on every project in the team. A project role **override
 **Subtasks (P2-09, G17):** at most three levels (task, subtask, sub-subtask). A task with live subtasks shows the share of completed direct subtasks as its progress, before checklist items (G14) and the manual value. Project and team progress stay G11.
 
 **Subtask routes (P2-09):** `GET tasks/{task}/subtasks` (the fragment) and `POST tasks/{task}/subtasks` (`title`, optional `due_date`; project, status and priority come from the parent). `TaskPolicy::addSubtask` returns the reason (viewer, archive, or "Subtasks go three levels deep at most…"). A parent chosen through `tasks.store` or `tasks.update` is checked for the same depth, counting the levels below the task being moved.
+
+**Watching (P2-12, G21):** the creator and the assignees are watchers by default, and removing an assignment does not remove the watch. Everyone who can see a task can watch it and can remove only their own watch. Leaving or being removed from a team removes the person's watches on that team's project tasks, like their assignments (Q18). Watchers get the G20 notifications of assignees, and only while they can see the task. The details dialog lists the watchers and the user's own state.
 
 **Activity (P2-10, G19):** an entry is visible to its author, and to anyone who can see its team, its project and its task (the visibility scopes). An entry on a personal task, which has no team or project, shows only to the task's creator and assignees. A removed member stops seeing the team's entries. Filters by team and project use the same scopes, so a team the user cannot see answers 404. Nothing on the page can be edited.
 
