@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Services\Display;
 use App\Services\ProgressService;
 use App\Services\TaskService;
 use Database\Factories\TaskFactory;
@@ -155,14 +156,14 @@ class Task extends Model
     }
 
     /**
-     * The one definition of overdue (G26): open, and due before today in the app's timezone. A
+     * The one definition of overdue (G26): open, and due before the viewer's today (G29). A
      * task due today is not overdue. Returned as SQL so a single aggregate can count with it.
      *
      * @return array{0: string, 1: array{0: string, 1: Carbon}}
      */
     public static function overdueCondition(): array
     {
-        return ['status <> ? and due_date < ?', [TaskStatus::Completed->value, today()]];
+        return ['status <> ? and due_date < ?', [TaskStatus::Completed->value, Display::today()->utc()]];
     }
 
     /**
@@ -178,7 +179,7 @@ class Task extends Model
      */
     public function isOverdue(): bool
     {
-        return $this->status !== TaskStatus::Completed && $this->due_date !== null && $this->due_date->lt(today());
+        return $this->status !== TaskStatus::Completed && $this->due_date !== null && $this->due_date->lt(Display::today());
     }
 
     public function comments(): HasMany
@@ -285,8 +286,8 @@ class Task extends Model
             ...$this->tagPayload(),
             'parent_task_id' => $this->parent_task_id,
             'assignee_ids' => $this->assignees->pluck('id')->all(),
-            'start_date' => $this->start_date?->format('Y-m-d'),
-            'due_date' => $this->due_date?->format('Y-m-d'),
+            'start_date' => Display::format($this->start_date, 'Y-m-d'),
+            'due_date' => Display::format($this->due_date, 'Y-m-d'),
             'estimated_hours' => $this->estimated_hours,
             'canManage' => $this->canBeManagedBy($viewer),
         ];

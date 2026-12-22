@@ -7,6 +7,7 @@ use App\Http\Requests\ReportRequest;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\Team;
+use App\Services\Display;
 use App\Services\ReportService;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -96,7 +97,7 @@ class ReportController extends Controller
             [
                 ['Completed in the period', $data['completed']->count()],
                 ['Task', 'Project', 'Completed on'],
-                ...$data['completed']->map(fn (Task $task): array => [$task->title, $projectName($task), ($task->completed_at ?? $task->updated_at)->toDateString()])->all(),
+                ...$data['completed']->map(fn (Task $task): array => [$task->title, $projectName($task), Display::format($task->completed_at ?? $task->updated_at, 'Y-m-d')])->all(),
             ],
             [
                 ['Status', 'Tasks'],
@@ -105,7 +106,7 @@ class ReportController extends Controller
             [
                 ['Overdue open tasks', $data['overdue']->count()],
                 ['Task', 'Project', 'Due', 'Assignees'],
-                ...$data['overdue']->map(fn (Task $task): array => [$task->title, $projectName($task), $task->due_date->toDateString(), $task->assignees->pluck('name')->join(', ')])->all(),
+                ...$data['overdue']->map(fn (Task $task): array => [$task->title, $projectName($task), Display::format($task->due_date, 'Y-m-d'), $task->assignees->pluck('name')->join(', ')])->all(),
             ],
             [
                 ['Assignee', 'Open tasks'],

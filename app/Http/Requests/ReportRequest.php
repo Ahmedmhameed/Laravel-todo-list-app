@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\Display;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Validator;
@@ -43,7 +44,8 @@ class ReportRequest extends FormRequest
                 return;
             }
 
-            $days = (int) $this->from()->diffInDays($this->to()) + 1;
+            // Counted as dates: a day with a clock change is not 24 hours long.
+            $days = (int) Carbon::parse($this->from()->toDateString())->diffInDays($this->to()->toDateString()) + 1;
 
             if ($days < 1) {
                 $validator->errors()->add('to', 'The range cannot end before it starts.');
@@ -56,13 +58,13 @@ class ReportRequest extends FormRequest
     public function from(): Carbon
     {
         return $this->filled('from')
-            ? Carbon::createFromFormat('Y-m-d', $this->input('from'))->startOfDay()
+            ? Carbon::createFromFormat('Y-m-d', $this->input('from'), Display::timezone())->startOfDay()
             : $this->to()->subDays(self::DEFAULT_DAYS - 1);
     }
 
     public function to(): Carbon
     {
-        return $this->filled('to') ? Carbon::createFromFormat('Y-m-d', $this->input('to'))->startOfDay() : today();
+        return $this->filled('to') ? Carbon::createFromFormat('Y-m-d', $this->input('to'), Display::timezone())->startOfDay() : Display::today();
     }
 
     /**

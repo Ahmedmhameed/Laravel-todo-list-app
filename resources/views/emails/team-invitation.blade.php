@@ -4,4 +4,4 @@
 
 <p><a href="{{ $acceptUrl }}">Accept the invitation</a></p>
 
-<p>Log in or register with {{ $invitation->email }} first: the invitation only works for that address. The link expires on {{ $invitation->expires_at->format('M j, Y') }} and can be used once.</p>
+<p>Log in or register with {{ $invitation->email }} first: the invitation only works for that address. The link expires on {{ \App\Services\Display::format($invitation->expires_at, 'M j, Y', $timezone) }} and can be used once.</p>

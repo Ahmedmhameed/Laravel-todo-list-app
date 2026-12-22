@@ -24,10 +24,10 @@ belongs cannot be changed.
                 <input type="checkbox" name="all_day" value="1" @checked($event->all_day) /> All day
             </label>
             <div class="grid grid-cols-2 gap-sm">
-                <input type="date" name="start_date" value="{{ $event->start->format('Y-m-d') }}" required aria-label="Start date" class="{{ $field }}" />
-                <input type="time" name="start_time" value="{{ $event->start->format('H:i') }}" aria-label="Start time" class="{{ $field }}" />
-                <input type="date" name="end_date" value="{{ $event->end->format('Y-m-d') }}" required aria-label="End date" class="{{ $field }}" />
-                <input type="time" name="end_time" value="{{ $event->end->format('H:i') }}" aria-label="End time" class="{{ $field }}" />
+                <input type="date" name="start_date" value="{{ $event->localStart()->format('Y-m-d') }}" required aria-label="Start date" class="{{ $field }}" />
+                <input type="time" name="start_time" value="{{ $event->localStart()->format('H:i') }}" aria-label="Start time" class="{{ $field }}" />
+                <input type="date" name="end_date" value="{{ $event->localEnd()->format('Y-m-d') }}" required aria-label="End date" class="{{ $field }}" />
+                <input type="time" name="end_time" value="{{ $event->localEnd()->format('H:i') }}" aria-label="End time" class="{{ $field }}" />
             </div>
         </fieldset>
         <x-ability-button ability="update" :model="$event" type="submit" icon="save" variant="primary">Save</x-ability-button>

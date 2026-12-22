@@ -4,13 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Invitation;
 use App\Models\Task;
+use App\Services\Display;
 use App\Services\ProgressService;
 use App\Services\TaskService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class DashboardController extends Controller
@@ -36,8 +37,8 @@ class DashboardController extends Controller
             .' coalesce(sum(case when status = ? and coalesce(completed_at, updated_at) >= ? and coalesce(completed_at, updated_at) < ? then 1 else 0 end), 0) as last_week',
             [
                 'completed', 'in_progress', ...$overdueBindings,
-                'completed', $thisWeek = now()->subDays(6)->startOfDay(),
-                'completed', now()->subDays(13)->startOfDay(), $thisWeek,
+                'completed', $thisWeek = Display::today()->subDays(6)->utc(),
+                'completed', Display::today()->subDays(13)->utc(), $thisWeek,
             ]
         )->first();
 
@@ -112,37 +113,35 @@ class DashboardController extends Controller
     }
 
     /**
-     * Completed tasks per day or month since a date, as one grouped query. A task counts on its
-     * completed_at, or on its updated_at when completed_at is missing (older rows).
+     * Completed tasks per day or month since a date. A task counts on its completed_at, or on
+     * its updated_at when completed_at is missing (older rows).
      *
      * @param  Builder<Task>  $visible
      * @return Collection<string, int>
      */
-    private function completionsBy(Builder $visible, Carbon $since, string $unit): Collection
+    private function completionsBy(Builder $visible, Carbon $since, string $format): Collection
     {
         $moment = 'coalesce(completed_at, updated_at)';
 
-        return (clone $visible)->toBase()
-            ->where('status', 'completed')
-            ->whereRaw($moment.' >= ?', [$since])
-            ->selectRaw($this->bucket($moment, $unit).' as bucket, count(*) as total')
-            ->groupByRaw($this->bucket($moment, $unit))
-            ->pluck('total', 'bucket')
-            ->map(fn ($count): int => (int) $count);
+        return $this->countByLocal(
+            (clone $visible)->toBase()->where('status', 'completed')->whereRaw($moment.' >= ?', [$since->copy()->utc()]),
+            $moment,
+            $format,
+        );
     }
 
     /**
-     * SQL that turns a timestamp into a 'Y-m-d' (day) or 'Y-m' (month) key on every driver.
+     * Counts rows by the day or month of a stored moment on the viewer's wall clock (G29). Done
+     * in PHP, because a database groups by the UTC date. One query.
+     *
+     * @return Collection<string, int>
      */
-    private function bucket(string $column, string $unit): string
+    private function countByLocal(QueryBuilder $query, string $moment, string $format): Collection
     {
-        $driver = DB::connection()->getDriverName();
+        $timezone = Display::timezone();
 
-        return match (true) {
-            $driver === 'pgsql' => "to_char({$column}, '".($unit === 'day' ? 'YYYY-MM-DD' : 'YYYY-MM')."')",
-            $driver === 'sqlite' => "strftime('".($unit === 'day' ? '%Y-%m-%d' : '%Y-%m')."', {$column})",
-            default => "date_format({$column}, '".($unit === 'day' ? '%Y-%m-%d' : '%Y-%m')."')",
-        };
+        return $query->selectRaw($moment.' as moment')->pluck('moment')
+            ->countBy(fn (string $stored): string => Carbon::parse($stored, 'UTC')->setTimezone($timezone)->format($format));
     }
 
     /**
@@ -151,11 +150,11 @@ class DashboardController extends Controller
      */
     private function getWeeklyCompletion(Builder $visible): array
     {
-        $completions = $this->completionsBy($visible, now()->subDays(6)->startOfDay(), 'day');
+        $completions = $this->completionsBy($visible, Display::today()->subDays(6), 'Y-m-d');
 
         $days = [];
         for ($i = 6; $i >= 0; $i--) {
-            $date = now()->subDays($i);
+            $date = Display::today()->subDays($i);
             $days[] = ['day' => $date->format('D'), 'count' => $completions->get($date->format('Y-m-d'), 0)];
         }
 
@@ -173,17 +172,13 @@ class DashboardController extends Controller
      */
     private function getMonthlyProductivity(Builder $visible): array
     {
-        $since = now()->subMonths(5)->startOfMonth();
-        $created = (clone $visible)->toBase()
-            ->where('created_at', '>=', $since)
-            ->selectRaw($this->bucket('created_at', 'month').' as bucket, count(*) as total')
-            ->groupByRaw($this->bucket('created_at', 'month'))
-            ->pluck('total', 'bucket');
-        $completions = $this->completionsBy($visible, $since, 'month');
+        $since = Display::today()->subMonthsNoOverflow(5)->startOfMonth();
+        $created = $this->countByLocal((clone $visible)->toBase()->where('created_at', '>=', $since->copy()->utc()), 'created_at', 'Y-m');
+        $completions = $this->completionsBy($visible, $since, 'Y-m');
 
         $months = [];
         for ($i = 5; $i >= 0; $i--) {
-            $date = now()->subMonthsNoOverflow($i);
+            $date = Display::today()->startOfMonth()->subMonthsNoOverflow($i);
             $key = $date->format('Y-m');
             $total = (int) $created->get($key, 0);
             $completed = (int) $completions->get($key, 0);

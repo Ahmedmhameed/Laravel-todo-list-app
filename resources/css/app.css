@@ -130,3 +130,54 @@
     --text-code--line-height: 20px;
     --text-code--font-weight: 400;
 }
+
+/* The colours above are the dark theme. These replace them without the `dark` class (G29). */
+html:not(.dark) {
+    --color-surface-container-lowest: #ffffff;
+    --color-primary: #494bd6;
+    --color-surface: #fbf8ff;
+    --color-primary-fixed: #e1e0ff;
+    --color-surface-container-low: #f5f2fc;
+    --color-on-tertiary-fixed: #301400;
+    --color-on-background: #1b1b23;
+    --color-on-tertiary: #ffffff;
+    --color-tertiary: #8f4a00;
+    --color-inverse-surface: #303038;
+    --color-on-secondary-fixed-variant: #004395;
+    --color-error: #ba1a1a;
+    --color-on-primary: #ffffff;
+    --color-on-secondary-fixed: #001a42;
+    --color-background: #fbf8ff;
+    --color-primary-container: #6063ee;
+    --color-inverse-on-surface: #f2effa;
+    --color-surface-bright: #fbf8ff;
+    --color-on-primary-fixed-variant: #2f2ebe;
+    --color-surface-container: #efecf6;
+    --color-on-primary-container: #ffffff;
+    --color-on-tertiary-container: #452000;
+    --color-surface-container-highest: #e4e1ed;
+    --color-tertiary-fixed: #ffdcc5;
+    --color-on-secondary-container: #e6ecff;
+    --color-on-secondary: #ffffff;
+    --color-inverse-primary: #c0c1ff;
+    --color-on-error-container: #410002;
+    --color-primary-fixed-dim: #c0c1ff;
+    --color-secondary: #0058bd;
+    --color-surface-container-high: #eae7f1;
+    --color-on-surface-variant: #464554;
+    --color-surface-dim: #dbd8e4;
+    --color-outline: #767586;
+    --color-on-tertiary-fixed-variant: #703700;
+    --color-on-error: #ffffff;
+    --color-tertiary-fixed-dim: #ffb783;
+    --color-secondary-container: #0566d9;
+    --color-surface-tint: #494bd6;
+    --color-on-primary-fixed: #07006c;
+    --color-tertiary-container: #ffb783;
+    --color-secondary-fixed-dim: #adc6ff;
+    --color-surface-variant: #e3e1ee;
+    --color-secondary-fixed: #d8e2ff;
+    --color-error-container: #ffdad6;
+    --color-outline-variant: #c4c3d5;
+    --color-on-surface: #1b1b23;
+}

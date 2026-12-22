@@ -1,11 +1,23 @@
 <!DOCTYPE html>
-<html class="dark" lang="en">
+@php $theme = \App\Services\Display::theme(); @endphp
+<html @class(['dark' => $theme === 'dark']) data-theme="{{ $theme }}" lang="en">
 
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <title>@yield('title', 'Apex Task')</title>
+    @if ($theme === 'system')
+        {{-- Runs before any style loads, so the wrong theme is never painted (G29). --}}
+        <script>
+            (() => {
+                const dark = window.matchMedia('(prefers-color-scheme: dark)');
+                const apply = () => document.documentElement.classList.toggle('dark', dark.matches);
+                apply();
+                dark.addEventListener('change', apply);
+            })();
+        </script>
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{-- display=block keeps icon names invisible until the icon font has loaded (walkthrough 20) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,9 +28,31 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
         rel="stylesheet" />
     <style>
+        :root {
+            color-scheme: light;
+            --page-bg: #f7f6fb;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(196, 195, 213, 0.6);
+            --sidebar-bg: rgba(251, 248, 255, 0.92);
+            --scroll-thumb: #c4c3d5;
+            --scroll-thumb-hover: #a3a2b5;
+            --card-hover-bg: rgba(238, 236, 246, 0.9);
+        }
+
+        html.dark {
+            color-scheme: dark;
+            --page-bg: #09090b;
+            --glass-bg: rgba(24, 24, 27, 0.8);
+            --glass-border: rgba(39, 39, 42, 0.5);
+            --sidebar-bg: rgba(19, 19, 27, 0.9);
+            --scroll-thumb: #27272a;
+            --scroll-thumb-hover: #3f3f46;
+            --card-hover-bg: rgba(31, 31, 39, 0.8);
+        }
+
         body {
-            background-color: #09090b;
-            color: #e4e1ed;
+            background-color: var(--page-bg);
+            color: var(--color-on-surface);
             font-family: 'Inter', sans-serif;
         }
 
@@ -37,19 +71,19 @@
         }
 
         .glass-card {
-            background: rgba(24, 24, 27, 0.8);
+            background: var(--glass-bg);
             backdrop-filter: blur(20px);
-            border: 1px solid rgba(39, 39, 42, 0.5);
+            border: 1px solid var(--glass-border);
         }
 
         .glass-panel {
-            background: rgba(24, 24, 27, 0.8);
+            background: var(--glass-bg);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(39, 39, 42, 0.5);
+            border: 1px solid var(--glass-border);
         }
 
         .sidebar-blur {
-            background: rgba(19, 19, 27, 0.9);
+            background: var(--sidebar-bg);
             backdrop-filter: blur(12px);
         }
 
@@ -68,12 +102,12 @@
         }
 
         .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: #27272a;
+            background: var(--scroll-thumb);
             border-radius: 10px;
         }
 
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: #3f3f46;
+            background: var(--scroll-thumb-hover);
         }
 
         ::-webkit-scrollbar {
@@ -86,7 +120,7 @@
         }
 
         ::-webkit-scrollbar-thumb {
-            background: #27272a;
+            background: var(--scroll-thumb);
             border-radius: 10px;
         }
 
@@ -104,7 +138,7 @@
 
         .project-card-hover:hover {
             border-color: rgba(192, 193, 255, 0.4);
-            background: rgba(31, 31, 39, 0.8);
+            background: var(--card-hover-bg);
         }
 
         .view-transition {

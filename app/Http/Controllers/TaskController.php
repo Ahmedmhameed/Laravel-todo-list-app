@@ -14,6 +14,7 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\Display;
 use App\Services\LikeSearch;
 use App\Services\ProjectService;
 use App\Services\TaskService;
@@ -149,6 +150,7 @@ class TaskController extends Controller
         $assigneeIds = $data['assignee_ids'] ?? [];
         $labelIds = $data['label_ids'] ?? [];
         unset($data['assignee_ids'], $data['label_ids']);
+        $data = Display::datesFromInput($data, ['start_date', 'due_date']);
 
         $task = $this->tasks->create($request->user(), $data);
         $this->tasks->syncLabels($task, $labelIds);
@@ -169,6 +171,7 @@ class TaskController extends Controller
         $assigneeIds = $data['assignee_ids'] ?? null;
         $labelIds = array_key_exists('label_ids', $data) ? (array) $data['label_ids'] : null;
         unset($data['assignee_ids'], $data['label_ids']);
+        $data = Display::datesFromInput($data, ['start_date', 'due_date'], $task);
 
         // Assignees without edit rights may only change status and progress.
         if ($request->user()->cannot('update', $task)) {
@@ -347,7 +350,7 @@ class TaskController extends Controller
     private function buildListLayout(Builder $query): Collection
     {
         $tasks = $query->get();
-        $startOfToday = now()->startOfDay();
+        $startOfToday = Display::today();
         $endOfToday = $startOfToday->copy()->endOfDay();
         // A completed task due earlier is not overdue (G27), so it needs its own bucket.
         $isEarlier = fn (Task $task): bool => $task->due_date !== null && $task->due_date->lessThan($startOfToday);
@@ -357,7 +360,7 @@ class TaskController extends Controller
                 ->filter(fn (Task $task): bool => $task->isOverdue())
                 ->sortBy('due_date'),
             'today' => $tasks
-                ->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->isSameDay($startOfToday))
+                ->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->between($startOfToday, $endOfToday))
                 ->sortBy('due_date'),
             'upcoming' => $tasks
                 ->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->greaterThan($endOfToday))

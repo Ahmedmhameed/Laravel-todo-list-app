@@ -48,7 +48,7 @@ an archived project or team are marked and read-only. Drag to change a date is n
                 <h1 class="font-headline-lg text-headline-lg text-on-surface">{{ $title }}</h1>
                 <nav class="flex items-center gap-xs text-sm text-on-surface-variant">
                     <a href="{{ $link(['date' => $previous->toDateString()]) }}" class="rounded-lg px-2 py-1 hover:bg-surface-variant" aria-label="Previous {{ $view }}">&larr;</a>
-                    <a href="{{ $link(['date' => today()->toDateString()]) }}" class="rounded-lg px-2 py-1 hover:bg-surface-variant">Today</a>
+                    <a href="{{ $link(['date' => \App\Services\Display::today()->toDateString()]) }}" class="rounded-lg px-2 py-1 hover:bg-surface-variant">Today</a>
                     <a href="{{ $link(['date' => $next->toDateString()]) }}" class="rounded-lg px-2 py-1 hover:bg-surface-variant" aria-label="Next {{ $view }}">&rarr;</a>
                 </nav>
             </div>
@@ -90,14 +90,14 @@ an archived project or team are marked and read-only. Drag to change a date is n
                 @php $key = $day->toDateString(); @endphp
                 <div data-calendar-day="{{ $key }}"
                     class="min-w-0 space-y-1 border-b border-r border-outline-variant/20 p-1 {{ $view === 'week' ? 'min-h-[320px]' : 'min-h-[112px]' }} {{ $view === 'month' && ! $day->isSameMonth($date) ? 'opacity-40' : '' }}">
-                    <span class="text-label-md {{ $day->isToday() ? 'rounded-full bg-primary px-2 text-on-primary' : 'text-on-surface-variant' }}">{{ $day->day }}</span>
+                    <span class="text-label-md {{ $day->toDateString() === \App\Services\Display::today()->toDateString() ? 'rounded-full bg-primary px-2 text-on-primary' : 'text-on-surface-variant' }}">{{ $day->day }}</span>
 
                     @foreach ($eventsByDay[$key] ?? [] as $event)
                         @php $archived = $event->project?->isArchived() || $event->team?->isArchived(); @endphp
                         <button type="button" data-calendar-event="{{ $event->id }}" @if ($archived) data-archived title="Archived, read-only" @endif
                             @click="openEvent({{ $event->id }})"
                             class="block w-full truncate rounded border border-tertiary/30 bg-tertiary/10 px-1 text-left text-[11px] text-tertiary {{ $archived ? 'opacity-60' : '' }}">
-                            {{ $event->all_day ? '' : $event->start->format('H:i') }} {{ $event->title }}
+                            {{ $event->all_day ? '' : $event->localStart()->format('H:i') }} {{ $event->title }}
                         </button>
                     @endforeach
 

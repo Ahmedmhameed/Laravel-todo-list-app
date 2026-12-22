@@ -97,56 +97,10 @@
                                         </button>
                                     </div>
                                     <h4 class="mt-lg font-headline-sm text-headline-sm">{{ Auth::user()->name }}</h4>
-                                    <p class="text-on-surface-variant text-body-md">Joined {{ Auth::user()->created_at?->format('F Y') }}</p>
+                                    <p class="text-on-surface-variant text-body-md">Joined {{ \App\Services\Display::format(Auth::user()->created_at, 'F Y') }}</p>
                                 </section>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Preferences Tab -->
-                    <div x-show="activeTab === 'preferences'" x-transition.opacity>
-                        <section class="glass-card rounded-2xl p-xl">
-                            <h3 class="font-headline-sm text-headline-sm mb-lg flex items-center gap-sm">
-                                <span class="material-symbols-outlined text-primary">tune</span>
-                                App Preferences
-                            </h3>
-                            <div class="space-y-md">
-                                <div
-                                    class="flex items-center justify-between p-md rounded-xl hover:bg-surface-container transition-colors">
-                                    <div>
-                                        <p class="font-bold text-body-lg">Automatic Dark Mode</p>
-                                        <p class="text-on-surface-variant text-body-md">Sync the theme with your system
-                                            preferences.</p>
-                                    </div>
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="radio" name="theme" value="system"
-                                            {{ ($settings->theme ?? 'system') === 'system' ? 'checked' : '' }}
-                                            class="sr-only peer" />
-                                        <span
-                                            class="px-4 py-1.5 rounded-full text-sm border border-outline-variant/30 peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary transition-all">System</span>
-                                    </label>
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="radio" name="theme" value="light"
-                                            {{ ($settings->theme ?? '') === 'light' ? 'checked' : '' }}
-                                            class="sr-only peer" />
-                                        <span
-                                            class="px-4 py-1.5 rounded-full text-sm border border-outline-variant/30 peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary transition-all">Light</span>
-                                    </label>
-                                    <label class="relative inline-flex items-center cursor-pointer">
-                                        <input type="radio" name="theme" value="dark"
-                                            {{ ($settings->theme ?? '') === 'dark' ? 'checked' : '' }}
-                                            class="sr-only peer" />
-                                        <span
-                                            class="px-4 py-1.5 rounded-full text-sm border border-outline-variant/30 peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary transition-all">Dark</span>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="mt-xl flex justify-end">
-                                <button type="submit"
-                                    class="px-xl py-sm bg-primary text-on-primary rounded-xl font-bold hover:shadow-[0_0_20px_rgba(192,193,255,0.3)] transition-all">Save
-                                    Changes</button>
-                            </div>
-                        </section>
                     </div>
 
                     <!-- Notifications Tab -->
@@ -203,11 +157,21 @@
                                 <span class="material-symbols-outlined text-primary">palette</span>
                                 Appearance
                             </h3>
+                            <div class="mb-xl space-y-sm max-w-md">
+                                <label for="timezone" class="text-label-md text-on-surface-variant block">Timezone</label>
+                                <select id="timezone" name="timezone"
+                                    class="w-full bg-background border border-outline-variant/30 rounded-xl px-md py-sm text-body-md text-on-surface focus:border-primary">
+                                    @foreach ($timezones as $zone)
+                                        <option value="{{ $zone }}" @selected(old('timezone', $timezone) === $zone)>{{ $zone }}</option>
+                                    @endforeach
+                                </select>
+                                <p class="text-body-md text-on-surface-variant">Dates and times are shown, and read when you type them, in this timezone.</p>
+                            </div>
                             <p class="text-on-surface-variant text-body-md mb-lg">Choose your preferred theme.</p>
                             <div class="grid grid-cols-3 gap-md">
                                 <label class="cursor-pointer">
                                     <input type="radio" name="theme" value="light" class="sr-only peer"
-                                        {{ ($settings->theme ?? 'system') === 'light' ? 'checked' : '' }} />
+                                        {{ old('theme', $theme) === 'light' ? 'checked' : '' }} />
                                     <div
                                         class="p-md rounded-xl border border-outline-variant/30 peer-checked:border-primary peer-checked:ring-2 peer-checked:ring-primary/20 transition-all">
                                         <div class="w-full h-24 rounded-lg bg-white border border-outline-variant/20 mb-sm"></div>
@@ -216,7 +180,7 @@
                                 </label>
                                 <label class="cursor-pointer">
                                     <input type="radio" name="theme" value="dark" class="sr-only peer"
-                                        {{ ($settings->theme ?? 'system') === 'dark' ? 'checked' : '' }} />
+                                        {{ old('theme', $theme) === 'dark' ? 'checked' : '' }} />
                                     <div
                                         class="p-md rounded-xl border border-outline-variant/30 peer-checked:border-primary peer-checked:ring-2 peer-checked:ring-primary/20 transition-all">
                                         <div class="w-full h-24 rounded-lg bg-zinc-900 border border-outline-variant/20 mb-sm"></div>
@@ -225,7 +189,7 @@
                                 </label>
                                 <label class="cursor-pointer">
                                     <input type="radio" name="theme" value="system" class="sr-only peer"
-                                        {{ ($settings->theme ?? 'system') === 'system' ? 'checked' : '' }} />
+                                        {{ old('theme', $theme) === 'system' ? 'checked' : '' }} />
                                     <div
                                         class="p-md rounded-xl border border-outline-variant/30 peer-checked:border-primary peer-checked:ring-2 peer-checked:ring-primary/20 transition-all">
                                         <div class="w-full h-24 rounded-lg bg-gradient-to-r from-white to-zinc-900 border border-outline-variant/20 mb-sm"></div>

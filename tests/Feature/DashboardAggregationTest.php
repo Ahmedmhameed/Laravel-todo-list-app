@@ -175,7 +175,7 @@ describe('the charts', function () {
 describe('queries', function () {
     it('stay the same however many tasks there are', function () {
         $w = dashboardMix();
-        $small = dashboardQueries($w['user']);
+        $small = dashboardQueries($w['user']->fresh());
 
         foreach (range(0, 40) as $i) {
             $task = Task::factory()->create([
@@ -187,7 +187,7 @@ describe('queries', function () {
             Task::factory()->create(['user_id' => $w['user']->id, 'project_id' => $task->project_id, 'parent_task_id' => $task->id, 'status' => 'completed', 'completed_at' => now()]);
             $task->assignees()->attach($w['user']->id, ['assigned_by' => $w['other']->id]);
         }
-        $large = dashboardQueries($w['user']);
+        $large = dashboardQueries($w['user']->fresh());
 
         expect($large)->toBe($small)->and($large)->toBeLessThanOrEqual(12);
     });

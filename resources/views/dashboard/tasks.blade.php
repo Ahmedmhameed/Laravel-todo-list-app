@@ -151,8 +151,8 @@
                                             ...$task->tagPayload(),
                                             'parent_task_id' => $task->parent_task_id,
                                             'assignee_ids' => $task->assignees->pluck('id')->all(),
-                                            'start_date' => $task->start_date?->format('Y-m-d'),
-                                            'due_date' => $task->due_date?->format('Y-m-d'),
+                                            'start_date' => \App\Services\Display::format($task->start_date, 'Y-m-d'),
+                                            'due_date' => \App\Services\Display::format($task->due_date, 'Y-m-d'),
                                             'estimated_hours' => $task->estimated_hours,
                                             'canManage' => $task->canBeManagedBy(auth()->user()),
                                         ];
@@ -194,7 +194,7 @@
                                                             data-due="{{ $task->id }}" class="flex items-center gap-1.5 {{ $task->isOverdue() ? 'text-error' : 'text-on-surface-variant' }}">
                                                             <span
                                                                 class="material-symbols-outlined text-[14px]">{{ $task->isOverdue() ? 'timer' : 'calendar_today' }}</span>
-                                                            <span class="text-[11px]">{{ $task->due_date->format('M d') }}</span>
+                                                            <span class="text-[11px]">{{ \App\Services\Display::format($task->due_date, 'M d') }}</span>
                                                         </div>
                                                     @endif
 
@@ -293,8 +293,8 @@
                                             ...$task->tagPayload(),
                                             'parent_task_id' => $task->parent_task_id,
                                             'assignee_ids' => $task->assignees->pluck('id')->all(),
-                                            'start_date' => $task->start_date?->format('Y-m-d'),
-                                            'due_date' => $task->due_date?->format('Y-m-d'),
+                                            'start_date' => \App\Services\Display::format($task->start_date, 'Y-m-d'),
+                                            'due_date' => \App\Services\Display::format($task->due_date, 'Y-m-d'),
                                             'estimated_hours' => $task->estimated_hours,
                                             'canManage' => $task->canBeManagedBy(auth()->user()),
                                         ];
@@ -359,7 +359,7 @@
                                                         <div
                                                             data-due="{{ $task->id }}" class="flex items-center gap-1 {{ $task->isOverdue() ? 'text-error' : '' }}">
                                                             <span class="material-symbols-outlined text-[14px]">calendar_today</span>
-                                                            <span class="text-[10px]">{{ $task->due_date->format('M d') }}</span>
+                                                            <span class="text-[10px]">{{ \App\Services\Display::format($task->due_date, 'M d') }}</span>
                                                         </div>
                                                     @endif
 
@@ -435,8 +435,8 @@
                                             ...$task->tagPayload(),
                                             'parent_task_id' => $task->parent_task_id,
                                             'assignee_ids' => $task->assignees->pluck('id')->all(),
-                                            'start_date' => $task->start_date?->format('Y-m-d'),
-                                            'due_date' => $task->due_date?->format('Y-m-d'),
+                                            'start_date' => \App\Services\Display::format($task->start_date, 'Y-m-d'),
+                                            'due_date' => \App\Services\Display::format($task->due_date, 'Y-m-d'),
                                             'estimated_hours' => $task->estimated_hours,
                                             'canManage' => $task->canBeManagedBy(auth()->user()),
                                         ];
@@ -479,7 +479,7 @@
                                             @if ($task->due_date)
                                                 <span
                                                     data-due="{{ $task->id }}" class="{{ $task->isOverdue() ? 'text-error' : '' }}">
-                                                    {{ $task->due_date->format('M d, Y') }}
+                                                    {{ \App\Services\Display::format($task->due_date, 'M d, Y') }}
                                                 </span>
                                             @else
                                                 <span class="text-on-surface-variant/40">—</span>

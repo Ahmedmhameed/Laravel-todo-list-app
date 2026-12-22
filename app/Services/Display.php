@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\User;
+use Carbon\CarbonInterface;
+use DateTimeZone;
+use Illuminate\Support\Carbon;
+
+/**
+ * How the signed-in user sees and types times (P3-02, G29), and which theme they chose. The
+ * database keeps UTC; this is the only place a moment is moved into a timezone or back. A guest
+ * and a user who never chose get UTC and the system theme.
+ */
+class Display
+{
+    public const THEMES = ['light', 'dark', 'system'];
+
+    public static function timezone(?User $user = null): string
+    {
+        $zone = ($user ?? auth()->user())?->settings?->timezone;
+
+        return $zone !== null && in_array($zone, DateTimeZone::listIdentifiers(), true) ? $zone : 'UTC';
+    }
+
+    public static function theme(): string
+    {
+        $theme = auth()->user()?->settings?->theme;
+
+        return in_array($theme, self::THEMES, true) ? $theme : 'system';
+    }
+
+    /**
+     * A stored moment as the user's wall clock.
+     */
+    public static function local(?CarbonInterface $moment, ?string $timezone = null): ?Carbon
+    {
+        return $moment === null ? null : Carbon::instance($moment)->setTimezone($timezone ?? self::timezone());
+    }
+
+    public static function format(?CarbonInterface $moment, string $format, ?string $timezone = null): ?string
+    {
+        return self::local($moment, $timezone)?->format($format);
+    }
+
+    /**
+     * The start of the user's today. Convert with `utc()` before putting it in a query.
+     */
+    public static function today(): Carbon
+    {
+        return Carbon::now(self::timezone())->startOfDay();
+    }
+
+    /**
+     * What the user typed, read on their wall clock, as the UTC moment to store.
+     */
+    public static function toUtc(string $typed): Carbon
+    {
+        return Carbon::parse($typed, self::timezone())->utc();
+    }
+
+    /**
+     * Turns the date fields of a form into what is stored. A date field shows only the day, so
+     * sending back the day that was shown keeps the stored moment: someone in another timezone
+     * can save a task without moving its due date.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  list<string>  $fields
+     * @return array<string, mixed>
+     */
+    public static function datesFromInput(array $data, array $fields, ?object $current = null): array
+    {
+        foreach ($fields as $field) {
+            if (blank($data[$field] ?? null)) {
+                continue;
+            }
+
+            $stored = $current?->{$field};
+            $data[$field] = $stored !== null && self::format($stored, 'Y-m-d') === $data[$field] ? $stored : self::toUtc($data[$field]);
+        }
+
+        return $data;
+    }
+}

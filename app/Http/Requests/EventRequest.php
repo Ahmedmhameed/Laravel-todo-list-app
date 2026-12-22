@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\Display;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Validator;
@@ -65,17 +66,21 @@ class EventRequest extends FormRequest
         ];
     }
 
+    /**
+     * A typed time is on the user's wall clock and stored as UTC (G29). An all day event is a
+     * calendar date and is not moved.
+     */
     private function startsAt(): Carbon
     {
-        $day = Carbon::createFromFormat('Y-m-d', $this->input('start_date'))->startOfDay();
-
-        return $this->boolean('all_day') ? $day : $day->setTimeFromTimeString($this->input('start_time'));
+        return $this->boolean('all_day')
+            ? Carbon::createFromFormat('Y-m-d', $this->input('start_date'), 'UTC')->startOfDay()
+            : Display::toUtc($this->input('start_date').' '.$this->input('start_time'));
     }
 
     private function endsAt(): Carbon
     {
-        $day = Carbon::createFromFormat('Y-m-d', $this->input('end_date'))->startOfDay();
-
-        return $this->boolean('all_day') ? $day->setTime(23, 59) : $day->setTimeFromTimeString($this->input('end_time'));
+        return $this->boolean('all_day')
+            ? Carbon::createFromFormat('Y-m-d', $this->input('end_date'), 'UTC')->setTime(23, 59, 0)
+            : Display::toUtc($this->input('end_date').' '.$this->input('end_time'));
     }
 }

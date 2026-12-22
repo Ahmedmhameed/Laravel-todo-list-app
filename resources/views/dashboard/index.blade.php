@@ -97,13 +97,13 @@
                     <div class="h-48 relative pt-8 z-10">
                         <svg class="w-full h-full" viewBox="0 0 400 100" preserveAspectRatio="none">
                             <path d="{{ $monthlySvgPath }}"
-                                fill="none" stroke="#c0c1ff" stroke-linecap="round" stroke-width="3"></path>
+                                fill="none" stroke="var(--color-primary)" stroke-linecap="round" stroke-width="3"></path>
                             @php
                                 $maxRate = max(array_column($monthlyProductivity, 'rate')) ?: 1;
                                 foreach ($monthlyProductivity as $i => $month) {
                                     $x = ($i / (count($monthlyProductivity) - 1)) * 400;
                                     $y = 100 - ($month['rate'] / $maxRate) * 80;
-                                    echo '<circle cx="' . $x . '" cy="' . $y . '" fill="#c0c1ff" r="4"></circle>';
+                                    echo '<circle cx="' . $x . '" cy="' . $y . '" fill="var(--color-primary)" r="4"></circle>';
                                 }
                             @endphp
                         </svg>
@@ -131,7 +131,7 @@
                                 </div>
                                 <div>
                                     <p class="font-bold text-body-md">{{ $task->title }}</p>
-                                    <p class="text-on-surface-variant text-body-sm">{{ $task->due_date ? 'Due '.$task->due_date->format('M d, Y') : 'No due date' }}</p>
+                                    <p class="text-on-surface-variant text-body-sm">{{ $task->due_date ? 'Due '.\App\Services\Display::format($task->due_date, 'M d, Y') : 'No due date' }}</p>
                                 </div>
                             </div>
                             <span class="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider

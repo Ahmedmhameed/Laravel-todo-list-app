@@ -3,6 +3,8 @@
 namespace App\Mail;
 
 use App\Models\Invitation;
+use App\Models\User;
+use App\Services\Display;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -27,6 +29,11 @@ class TeamInvitationMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(view: 'emails.team-invitation');
+        // The recipient's timezone when they already have an account, otherwise UTC (G29).
+        $recipient = User::query()->whereRaw('lower(email) = ?', [mb_strtolower($this->invitation->email)])->first();
+
+        return new Content(view: 'emails.team-invitation', with: [
+            'timezone' => $recipient === null ? 'UTC' : Display::timezone($recipient),
+        ]);
     }
 }

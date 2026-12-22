@@ -52,8 +52,8 @@ class ReportService
         return [
             'projects' => $projects,
             'completed' => $visible()->where('status', TaskStatus::Completed)
-                ->whereRaw($moment.' >= ?', [$from->copy()->startOfDay()])
-                ->whereRaw($moment.' <= ?', [$to->copy()->endOfDay()])
+                ->whereRaw($moment.' >= ?', [$from->copy()->startOfDay()->utc()])
+                ->whereRaw($moment.' <= ?', [$to->copy()->endOfDay()->utc()])
                 ->with('project.team')
                 ->orderByRaw($moment.' desc')
                 ->get(),

@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Services\Display;
 use App\Services\EventService;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 class Event extends Model
 {
@@ -71,5 +73,19 @@ class Event extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * When the event starts on the viewer's wall clock (G29). An all day event is a calendar
+     * date, the same everywhere.
+     */
+    public function localStart(): Carbon
+    {
+        return $this->all_day ? $this->start->copy() : Display::local($this->start);
+    }
+
+    public function localEnd(): Carbon
+    {
+        return $this->all_day ? $this->end->copy() : Display::local($this->end);
     }
 }

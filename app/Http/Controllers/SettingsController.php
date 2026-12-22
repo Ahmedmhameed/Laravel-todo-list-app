@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\UserSetting;
+use App\Services\Display;
 use App\Services\UserService;
+use DateTimeZone;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -22,6 +24,9 @@ class SettingsController extends Controller
             'lastName' => $nameParts[1] ?? '',
             'email' => $user->email,
             'settings' => $settings,
+            'timezones' => DateTimeZone::listIdentifiers(),
+            'timezone' => Display::timezone(),
+            'theme' => Display::theme(),
         ]);
     }
 
@@ -35,7 +40,8 @@ class SettingsController extends Controller
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'theme' => ['nullable', 'string', Rule::in(['light', 'dark', 'system'])],
+            'timezone' => ['nullable', 'string', 'timezone:all'],
+            'theme' => ['nullable', 'string', Rule::in(Display::THEMES)],
             'email_notifications' => ['nullable', 'boolean'],
             'push_notifications' => ['nullable', 'boolean'],
         ]);
@@ -48,6 +54,7 @@ class SettingsController extends Controller
 
         $settings = $user->settings ?? new UserSetting(['user_id' => $user->id]);
         $settings->fill(array_filter([
+            'timezone' => $validated['timezone'] ?? null,
             'theme' => $validated['theme'] ?? null,
             'email_notifications' => $validated['email_notifications'] ?? null,
             'push_notifications' => $validated['push_notifications'] ?? null,

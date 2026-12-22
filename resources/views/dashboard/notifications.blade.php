@@ -39,7 +39,7 @@ marks it read. Reading your own notifications needs no permission.
                                 <a href="{{ route('notifications.open', $item->id) }}" class="text-on-surface font-body-md text-body-md hover:underline">
                                     {{ \App\Services\NotificationPresenter::message($item) }}
                                 </a>
-                                <p class="mt-1 text-xs text-on-surface-variant">{{ $item->created_at->diffForHumans() }}</p>
+                                <p class="mt-1 text-xs text-on-surface-variant"><time title="{{ \App\Services\Display::format($item->created_at, 'M j, Y H:i') }}">{{ $item->created_at->diffForHumans() }}</time></p>
                             </div>
                             @unless ($item->read_at)
                                 <form method="POST" action="{{ route('notifications.read', $item->id) }}">
