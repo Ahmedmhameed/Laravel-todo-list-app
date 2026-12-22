@@ -72,6 +72,15 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P4-05 | **Done.** [09-production-checklist.md](09-production-checklist.md) | P1-02 | S |
 | P4-06 | **Done.** `DemoSeeder` (run by name, refuses in production) and five screenshots in `docs/screenshots/` | P2 | S |
 
+## UI walkthrough fixes (2026-12-22)
+
+| ID | Item | Commit |
+|---|---|---|
+| B1 | **Fixed** (G41). Saving a task from the edit dialog could remove it from its project: the project list held only projects the user created or was added to by name | `030d24b` |
+| B7 | **Fixed.** Edit Team did nothing (`$parent` does not exist in Alpine). An emptied Slug field, which then caused a server error, keeps the current slug | `c2ff6b6` |
+
+The walkthrough's other findings are not scheduled yet.
+
 ## Later
 
 Recorded so it is not forgotten. **Not started.**
