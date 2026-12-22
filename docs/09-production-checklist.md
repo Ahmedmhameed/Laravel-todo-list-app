@@ -10,7 +10,7 @@ Go through this before the app is reachable by anyone else. None of it is done f
 - [ ] `APP_KEY` is set (`php artisan key:generate`) once, then kept and backed up. Changing it signs everyone out, makes stored two-factor secrets unreadable and breaks registered passkeys.
 - [ ] PostgreSQL: `DB_CONNECTION=pgsql` with its own database and a user that is not a superuser. Backups are scheduled and a restore has been tried.
 - [ ] `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `php artisan migrate --force`, then `php artisan config:cache`, `route:cache` and `view:cache`.
-- [ ] `storage/app/private` is kept and backed up: avatars are files there, served by the app to signed-in users only (G38), so no `storage:link` is needed. PHP's `upload_max_filesize` is at least 2M.
+- [ ] `storage/app/private` is kept and backed up: avatars are files there, served by the app to their owner and team mates only (G39), so no `storage:link` is needed. PHP's `upload_max_filesize` is at least 2M.
 - [ ] Never run `php artisan db:seed`: the seeders create accounts whose password is `password`. `DemoSeeder` refuses to run in production; the others do not.
 
 ## Mail
