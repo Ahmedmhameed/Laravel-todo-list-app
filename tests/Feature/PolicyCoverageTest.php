@@ -8,13 +8,13 @@ use App\Policies\TeamPolicy;
 
 /**
  * Every public ability on a policy must appear here, and therefore in a role matrix test
- * (TeamPolicyTest, ProjectPolicyTest, TaskPolicyTest, MemberManagementPolicyTest, CalendarTest).
+ * (TeamPolicyTest, ProjectPolicyTest, TaskPolicyTest, MemberManagementPolicyTest, CalendarTest, TeamReportsTest).
  * Adding an ability without listing it fails this test, which forces a matrix entry.
  */
 dataset('policy abilities', [
     'team' => [TeamPolicy::class, [
         'viewAny', 'create', 'view', 'update', 'archive', 'restore', 'delete', 'invite', 'manageMembers', 'manageTags',
-        'createProject', 'transferOwnership', 'leave', 'removeMember', 'changeRole', 'resendInvitation', 'revokeInvitation',
+        'createProject', 'transferOwnership', 'leave', 'removeMember', 'changeRole', 'resendInvitation', 'revokeInvitation', 'viewReports',
     ]],
     'project' => [ProjectPolicy::class, [
         'viewAny', 'view', 'update', 'archive', 'restore', 'delete', 'manageMembers', 'createTask', 'setMemberRole', 'removeMemberOverride',

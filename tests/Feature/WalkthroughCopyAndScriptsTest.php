@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Task;
+use App\Models\Team;
 use App\Models\User;
 
 /**
@@ -19,7 +20,9 @@ it('tells the user a deleted task goes to Trash and can be restored', function (
 });
 
 it('does not declare `bars` twice on the reports page', function () {
-    $html = $this->actingAs(User::factory()->create())->get(route('dashboard.reports'))->assertOk()->getContent();
+    $team = Team::factory()->create();
+
+    $html = $this->actingAs($team->owner)->get(route('teams.reports', $team))->assertOk()->getContent();
 
     expect(preg_match_all('/\bconst bars\b/', $html))->toBeLessThanOrEqual(1);
 });

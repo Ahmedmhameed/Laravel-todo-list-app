@@ -129,6 +129,15 @@ class TeamPolicy
         };
     }
 
+    /**
+     * The reports page and its CSV export (G25): everyone in the team, on an archived team too,
+     * because reading writes nothing. Which tasks are counted is the task visibility scope.
+     */
+    public function viewReports(User $user, Team $team): Response
+    {
+        return $team->roleFor($user) === null ? DenialReason::NotAMember->deny() : Response::allow();
+    }
+
     public function manageMembers(User $user, Team $team): Response
     {
         return $this->manage($user, $team);

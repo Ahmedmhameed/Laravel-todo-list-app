@@ -75,7 +75,7 @@ describe('14 csrf meta', function () {
         $html = $this->actingAs(User::factory()->create())->get(route($route))->assertOk()->getContent();
 
         expect(polishNodes($html, '//meta[@name="csrf-token"]'))->toHaveCount(1);
-    })->with(['dashboard.index', 'tasks.index', 'projects.index', 'teams.index', 'dashboard.settings', 'dashboard.reports', 'dashboard.search']);
+    })->with(['dashboard.index', 'tasks.index', 'projects.index', 'teams.index', 'dashboard.settings', 'dashboard.search']);
 });
 
 describe('15 buttons that used an undefined class', function () {
@@ -92,7 +92,7 @@ describe('16 titles', function () {
         preg_match('/<title>(.*?)<\/title>/s', $html, $title);
 
         expect($title[1])->toMatch('/^[A-Za-z ]+ \| Apex Task$/');
-    })->with(['dashboard.index', 'tasks.index', 'projects.index', 'teams.index', 'dashboard.settings', 'dashboard.reports', 'dashboard.search', 'dashboard.calendar', 'dashboard.activity', 'dashboard.notifications', 'trash.index']);
+    })->with(['dashboard.index', 'tasks.index', 'projects.index', 'teams.index', 'dashboard.settings', 'dashboard.search', 'dashboard.calendar', 'dashboard.activity', 'dashboard.notifications', 'trash.index']);
 
     it('uses the same pattern on project and team pages', function () {
         $team = Team::factory()->create();

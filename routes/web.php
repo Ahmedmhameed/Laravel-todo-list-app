@@ -9,6 +9,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectMemberController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SubtaskController;
@@ -39,7 +40,6 @@ Route::group([
     Route::get('/teams', [TeamController::class, 'index'])->name('teams');
     Route::get('/teams/{team}', [TeamController::class, 'show'])->name('team-workspace');
     Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar');
-    Route::view('/reports', 'dashboard.reports')->name('reports');
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::get('/activity', [ActivityController::class, 'index'])->name('activity');
@@ -95,6 +95,8 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::post('teams/{team}/transfer-ownership', [TeamMemberController::class, 'transfer'])->name('teams.transfer');
     Route::post('teams/{team}/archive', [TeamController::class, 'archive'])->name('teams.archive');
     Route::post('teams/{team}/restore', [TeamController::class, 'restore'])->name('teams.restore');
+    Route::get('teams/{team}/reports', [ReportController::class, 'index'])->name('teams.reports');
+    Route::get('teams/{team}/reports/export', [ReportController::class, 'export'])->name('teams.reports.export');
     Route::get('teams/{team}/tags', [TeamTagController::class, 'index'])->name('teams.tags.index');
     Route::post('teams/{team}/labels', [TeamTagController::class, 'storeLabel'])->name('teams.labels.store');
     Route::patch('teams/{team}/labels/{label}', [TeamTagController::class, 'updateLabel'])->whereNumber('label')->name('teams.labels.update');

@@ -52,6 +52,8 @@ by G11), its members with roles (P2-03). Every write control is an ability butto
                         <a href="{{ route('teams.tags.index', $team) }}" data-team-tags-link
                             class="inline-flex items-center gap-1 text-label-md text-on-surface-variant underline underline-offset-2 hover:text-on-surface">
                             <span class="material-symbols-outlined text-[18px]">sell</span>Labels &amp; categories</a>
+                        <x-ability-button ability="viewReports" :model="$team" variant="secondary" icon="bar_chart"
+                            :href="route('teams.reports', $team)">Reports</x-ability-button>
                         <x-ability-button ability="createProject" :model="$team" variant="primary" icon="add"
                             @click="createOpen = true">New project</x-ability-button>
                     </div>
