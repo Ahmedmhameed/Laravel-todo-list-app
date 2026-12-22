@@ -29,7 +29,7 @@ Verified at commit `05e9809` (after P1-10).
 
 | Role | Scope | Source |
 |---|---|---|
-| Owner | Team, project | `team_members.role = owner`, `teams.owner_id`. Project owner is the creator |
+| Owner | Team, project | `team_members.role = owner`, `teams.owner_id`. A project owner is the team owner, or the holder of the project's owner membership (written for the creator at creation, G42) |
 | Admin | Team, project | role column |
 | Member | Team, project | role column |
 | Viewer | Team, project | role column (read-only) |
@@ -105,6 +105,8 @@ Team role is the default on every project in the team. A project role **override
 | Restore a task from the Trash (Q20, P2-16): same people as delete, never while the project or its team is archived (Q27), never while the parent is still in the trash (G10) | ✓ | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Any change while the project is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 
+On a project task, the Assignee and Creator columns apply only to people who are current members of the project's team (G42).
+
 ## Calendar and event permissions (G22)
 
 The calendar shows the due dates of the tasks the user can see (the task visibility scope) and the events the user can see. The role below is the team role, or for an event of a project the effective project role (Q3).
@@ -164,7 +166,7 @@ Reading a report writes nothing, so an archived team or project can still be rep
 |---|---|---|---|---|---|
 | Tasks, projects, teams and events the user can see (tasks and events of their own too), archived ones labelled | ✓ | ✓ | ✓ | ✓ | ✗ (no results) |
 
-**Dashboard (P2-17):** every figure reads the visibility scope (`TaskService::queryForUser`), restricted to top-level, live tasks. The overdue figure and banner follow G26: open tasks due before the viewer's today (G29), never completed ones and not tasks due today. A user sees the tasks they created, are assigned to, or reach through a project or team, exactly as on `/tasks`. No new permission.
+**Dashboard (P2-17):** every figure reads the visibility scope (`TaskService::queryForUser`), restricted to top-level, live tasks. The overdue figure and banner follow G26: open tasks due before the viewer's today (G29), never completed ones and not tasks due today. A user sees the tasks of the projects they can access, and the independent tasks they created or are assigned to (G42), exactly as on `/tasks`. No new permission.
 
 **Progress (G14):** with checklist items a task's progress is the share of completed items, and the manual progress field is ignored. Without items the manual field is used. A checklist is part of its task: it follows the task into the Trash and comes back on restore, and an archived project or team refuses every checklist write (Q27).
 
