@@ -228,7 +228,9 @@ describe('access', function () {
     it('does not let a project member of the team without a team role open the team page', function () {
         [$team] = teamWithMember('owner');
         $project = Project::factory()->create(['team_id' => $team->id]);
-        [, $projectOnly] = projectWithMember('member', $project);
+        // A leftover project row for someone outside the team: the app never writes one (G12).
+        $projectOnly = User::factory()->create();
+        $project->members()->attach($projectOnly->id, ['role' => 'member']);
 
         $this->actingAs($projectOnly)->get(route('teams.show', $team))->assertNotFound();
     });

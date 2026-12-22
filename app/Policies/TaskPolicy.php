@@ -24,11 +24,15 @@ class TaskPolicy
         return true;
     }
 
+    /**
+     * A project task is seen with a role on its project; an independent one by its creator
+     * and assignees (G42).
+     */
     public function view(User $user, Task $task): bool
     {
-        return $task->user_id === $user->id
-            || $this->isAssignee($user, $task)
-            || $this->roleFor($user, $task) !== null;
+        return $task->project_id === null
+            ? $task->user_id === $user->id || $this->isAssignee($user, $task)
+            : $this->roleFor($user, $task) !== null;
     }
 
     /**
@@ -63,7 +67,7 @@ class TaskPolicy
 
         $update = $this->update($user, $task);
 
-        return $update->allowed() || $this->isAssignee($user, $task) ? Response::allow() : $update;
+        return $update->allowed() || ($this->view($user, $task) && $this->isAssignee($user, $task)) ? Response::allow() : $update;
     }
 
     /**

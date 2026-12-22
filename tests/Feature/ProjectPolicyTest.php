@@ -69,9 +69,10 @@ it('denies every project ability to a non-member', function (string $ability) {
     expect($stranger->can($ability, $project))->toBeFalse();
 })->with(['view', 'update', 'archive', 'restore', 'delete', 'manageMembers', 'createTask']);
 
-it('treats the project creator as owner when no role row exists', function () {
+it('gives the project creator no role without a membership', function () {
     $creator = User::factory()->create();
     $project = Project::factory()->create(['created_by' => $creator->id]);
 
-    expect($creator->can('update', $project))->toBeTrue();
+    expect($creator->can('view', $project))->toBeFalse()
+        ->and($creator->can('update', $project))->toBeFalse();
 });

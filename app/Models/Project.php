@@ -59,8 +59,8 @@ class Project extends Model
     }
 
     /**
-     * Effective role: a project role overrides the team role, which is the default.
-     * The creator is treated as owner when no other role resolves.
+     * Effective role: a project role overrides the team role, which is the default. Without a
+     * current team membership there is no role (G42); `created_by` is history, not access.
      */
     public function roleFor(User $user): ?MemberRole
     {
@@ -68,13 +68,26 @@ class Project extends Model
             return $this->roleCache[$user->id];
         }
 
-        $projectRole = $this->memberships()->where('user_id', $user->id)->value('role');
+        $role = $this->team?->roleFor($user);
 
-        $role = $projectRole !== null
-            ? MemberRole::from($projectRole)
-            : ($this->team?->roleFor($user) ?? ($this->created_by === $user->id ? MemberRole::Owner : null));
+        if ($role !== null && ($projectRole = $this->memberships()->where('user_id', $user->id)->value('role')) !== null) {
+            $role = MemberRole::from($projectRole);
+        }
 
         return $this->roleCache[$user->id] = $role;
+    }
+
+    /**
+     * The projects a user has a role on: those of the teams they currently own or belong to.
+     * The query form of `roleFor() !== null`, and the only one (G42).
+     *
+     * @param  Builder<Project>  $query
+     */
+    public function scopeAccessibleBy(Builder $query, User $user): void
+    {
+        $query->whereHas('team', fn (Builder $team) => $team->where(fn (Builder $q) => $q
+            ->where('owner_id', $user->id)
+            ->orWhereHas('members', fn (Builder $members) => $members->where('users.id', $user->id))));
     }
 
     /**

@@ -222,6 +222,7 @@ describe('assignee_ids', function () {
 it('lets an assignee submit the edit form without tripping relation checks', function () {
     $task = projectTask(Project::factory()->create());
     $assignee = User::factory()->create();
+    teamWithMember('viewer', $task->project->team, $assignee);
     $task->assignees()->attach($assignee->id, ['assigned_by' => $task->user_id, 'assigned_at' => now()]);
 
     $this->actingAs($assignee)

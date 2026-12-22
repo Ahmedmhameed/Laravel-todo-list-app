@@ -95,6 +95,7 @@ describe('tasks', function () {
         $task = projectTask(Project::factory()->create());
         $task->update(['priority' => 'low', 'status' => 'backlog']);
         $assignee = User::factory()->create();
+        teamWithMember('viewer', $task->project->team, $assignee);
         $task->assignees()->attach($assignee->id, ['assigned_by' => $task->user_id, 'assigned_at' => now()]);
         $originalTitle = $task->title;
 

@@ -26,14 +26,24 @@ function teamWithMember(string $role, ?Team $team = null, ?User $user = null): a
 }
 
 /**
- * Create a project inside a team and attach the user with an explicit project role.
+ * Create a project inside a team and attach the user with an explicit project role, adding them
+ * to the team as a viewer when they are not in it.
  */
 function projectWithMember(string $role, ?Project $project = null, ?User $user = null): array
 {
     $user ??= User::factory()->create();
     $project ??= Project::factory()->create();
 
+    // Only team members hold project roles (G12, G42). The viewer floor is the least a team gives.
+    if ($project->team->owner_id !== $user->id) {
+        $project->team->members()->syncWithoutDetaching(
+            $project->team->members()->whereKey($user->id)->exists() ? [] : [$user->id => ['role' => 'viewer', 'joined_at' => now()]]
+        );
+    }
+
     $project->members()->syncWithoutDetaching([$user->id => ['role' => $role]]);
+    $project->team->forgetRoleCache();
+    $project->refresh();
 
     return [$project, $user];
 }

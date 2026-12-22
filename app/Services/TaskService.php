@@ -16,9 +16,9 @@ use Illuminate\Support\Facades\DB;
 class TaskService
 {
     /**
-     * Base query for every task the user is allowed to see: owned, assigned,
-     * or belonging to a project the user can access (project member, or the
-     * default access every member of the project's team has).
+     * Base query for every task the user is allowed to see: the tasks of the projects they can
+     * access, and the independent tasks they created or are assigned to. Creating or being
+     * assigned to a project task gives nothing without that access (G42).
      *
      * @return Builder<Task>
      */
@@ -26,18 +26,18 @@ class TaskService
     {
         return Task::query()
             ->where(function (Builder $query) use ($user) {
-                $query->where('user_id', $user->id)
-                    ->orWhereHas('assignees', fn (Builder $q) => $q->where('users.id', $user->id))
-                    ->orWhereHas('project.members', fn (Builder $q) => $q->where('users.id', $user->id))
-                    ->orWhereHas('project.team.members', fn (Builder $q) => $q->where('users.id', $user->id))
-                    ->orWhereHas('project.team', fn (Builder $q) => $q->where('owner_id', $user->id));
+                $query->whereIn('project_id', Project::query()->accessibleBy($user)->select('projects.id'))
+                    ->orWhere(fn (Builder $independent) => $independent
+                        ->whereNull('project_id')
+                        ->where(fn (Builder $q) => $q
+                            ->where('user_id', $user->id)
+                            ->orWhereHas('assignees', fn (Builder $q) => $q->where('users.id', $user->id))));
             });
     }
 
     /**
      * Users the actor may assign to a task. For a project task that is everyone
-     * with access to the project (project members, the team and its owner, the
-     * creator). For an independent task it is the actor and their teammates.
+     * with access to the project: the members of its team and the team owner (G42). For an independent task it is the actor and their teammates.
      *
      * @return Builder<User>
      */
@@ -45,10 +45,8 @@ class TaskService
     {
         if ($project instanceof Project) {
             return User::query()->where(fn (Builder $query) => $query
-                ->whereHas('projects', fn (Builder $q) => $q->where('projects.id', $project->id))
-                ->orWhereHas('teams', fn (Builder $q) => $q->where('teams.id', $project->team_id))
-                ->orWhereHas('ownedTeams', fn (Builder $q) => $q->where('teams.id', $project->team_id))
-                ->orWhere('users.id', $project->created_by));
+                ->whereHas('teams', fn (Builder $q) => $q->where('teams.id', $project->team_id))
+                ->orWhereHas('ownedTeams', fn (Builder $q) => $q->where('teams.id', $project->team_id)));
         }
 
         return User::query()->where(fn (Builder $query) => $query

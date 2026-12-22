@@ -118,18 +118,19 @@ describe('saving', function () {
         expect($task->refresh()->project_id)->toBe($s['other']->id);
     })->with(['owner', 'admin', 'member']);
 
-    it('keeps a project the user cannot view', function (array $sent) {
+    it('keeps a project the user cannot view, and refuses their save', function (array $sent) {
         $s = choiceScenario();
         $task = projectTask($s['foreign']);
+        $task->update(['status' => 'backlog']);
         $outsider = User::factory()->create();
         $task->assignees()->attach($outsider->id, ['assigned_at' => now(), 'assigned_by' => $s['owner']->id]);
 
         $this->actingAs($outsider)
             ->put(route('tasks.update', $task), choiceForm(['status' => 'in_progress', ...array_map(fn () => $task->project_id, $sent)]))
-            ->assertSessionHasNoErrors();
+            ->assertNotFound();
 
         expect($task->refresh()->project_id)->toBe($s['foreign']->id)
-            ->and($task->status->value)->toBe('in_progress');
+            ->and($task->status->value)->toBe('backlog');
     })->with([
         'project sent' => [['project_id' => true]],
         'project not sent' => [[]],

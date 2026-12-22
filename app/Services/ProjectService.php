@@ -22,35 +22,23 @@ use Illuminate\Validation\ValidationException;
 class ProjectService
 {
     /**
-     * Base query for every project the user can access: created by them,
-     * belonging to a team they are in, or where they are a direct member.
+     * Base query for every project the user can access: those of their teams (G42).
      *
      * @return Builder<Project>
      */
     public function queryForUser(User $user): Builder
     {
-        return Project::query()
-            ->where(function (Builder $query) use ($user) {
-                $query->where('created_by', $user->id)
-                    ->orWhereHas('team.members', fn (Builder $q) => $q->where('users.id', $user->id))
-                    ->orWhereHas('team', fn (Builder $q) => $q->where('owner_id', $user->id))
-                    ->orWhereHas('members', fn (Builder $q) => $q->where('users.id', $user->id));
-            });
+        return Project::query()->accessibleBy($user);
     }
 
     /**
-     * The projects a task form offers (G41): every project the user can access in a team they
-     * belong to, so the Q29 floor, whoever created it.
+     * The projects a task form offers (G41): every project the user can access.
      *
      * @return EloquentCollection<int, Project>
      */
     public function choicesFor(User $user): EloquentCollection
     {
-        return $this->queryForUser($user)
-            ->whereIn('team_id', app(TeamService::class)->queryForUser($user)->select('teams.id'))
-            ->with('team')
-            ->orderBy('name')
-            ->get();
+        return $this->queryForUser($user)->with('team')->orderBy('name')->get();
     }
 
     /**
@@ -62,14 +50,13 @@ class ProjectService
      */
     public function membersWithRoles(Project $project): Collection
     {
-        $project->loadMissing(['team.members', 'team.owner', 'members', 'creator']);
+        $project->loadMissing(['team.members', 'team.owner', 'members']);
 
         $overrides = $project->members->keyBy('id');
 
         $people = collect($project->team->members ?? [])
             ->when($project->team?->owner, fn (Collection $all, User $owner) => $all->push($owner))
             ->merge($project->members)
-            ->when($project->creator, fn (Collection $all, User $creator) => $all->push($creator))
             ->unique('id');
 
         return $people
@@ -248,7 +235,7 @@ class ProjectService
     }
 
     /**
-     * Only team members (and the creator, at creation) can be project members (G12).
+     * Only team members can be project members (G12, G42).
      *
      * @throws ValidationException
      */
@@ -315,7 +302,7 @@ class ProjectService
 
     private function assertTeamMember(Project $project, User $user): void
     {
-        if ($project->created_by !== $user->id && $project->team?->roleFor($user) === null) {
+        if ($project->team?->roleFor($user) === null) {
             throw ValidationException::withMessages(['member' => DenialReason::NotTeamMember->message()]);
         }
     }

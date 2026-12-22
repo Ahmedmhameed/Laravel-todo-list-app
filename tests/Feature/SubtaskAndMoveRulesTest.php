@@ -318,6 +318,8 @@ describe('Q21: moving a task', function () {
         ['actor' => $actor, 'a' => $a, 'onlyA' => $onlyA, 'both' => $both, 'task' => $task] = moveScenario();
         teamWithMember('member', $a->team, $actor);
         teamWithMember('member', $a->team, $both);
+        // An assignment left over from someone who is no longer in the team, so not a teammate.
+        $a->team->members()->detach($onlyA->id);
 
         $this->actingAs($actor)->put(route('tasks.update', $task), taskForm(['project_id' => null]))->assertSessionHasNoErrors();
 

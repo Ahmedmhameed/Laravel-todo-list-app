@@ -70,7 +70,7 @@ class ProjectController extends Controller
     private function workspace(Request $request, Project $project): View
     {
         $user = $request->user();
-        $project->load(['team.owner', 'creator']);
+        $project->load('team.owner');
 
         $tasks = $this->tasks->queryForUser($user)
             ->where('project_id', $project->id)

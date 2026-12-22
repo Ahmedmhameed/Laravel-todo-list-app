@@ -103,12 +103,12 @@ it('denies every task ability to a stranger', function (string $ability) {
         ->and($stranger->can($ability, Task::factory()->project()->create()))->toBeFalse();
 })->with(['view', 'update', 'updateProgress', 'assign', 'delete', 'comment', 'watch']);
 
-it('shows a former project member only their own task after losing access', function () {
+it('shows a former member nothing of a project, not even a task they created', function () {
     [$project] = projectWithMember('member');
     $ex = User::factory()->create();
     $task = projectTask($project, $ex);
 
-    expect($ex->can('view', $task))->toBeTrue()
+    expect($ex->can('view', $task))->toBeFalse()
         ->and($ex->can('update', $task))->toBeFalse()
         ->and($ex->can('delete', $task))->toBeFalse();
 });
