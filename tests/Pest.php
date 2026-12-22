@@ -146,3 +146,120 @@ function roleOf(Team $team, User $user): ?string
 {
     return DB::table('team_members')->where('team_id', $team->id)->where('user_id', $user->id)->value('role');
 }
+
+function b64url(string $bytes): string
+{
+    return rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+}
+
+/**
+ * The few CBOR types an attestation needs.
+ */
+function cbor(int|string|array $value, bool $bytes = false): string
+{
+    $head = fn (int $major, int $n): string => match (true) {
+        $n < 24 => chr($major << 5 | $n),
+        $n < 256 => chr($major << 5 | 24).chr($n),
+        default => chr($major << 5 | 25).pack('n', $n),
+    };
+
+    if (is_int($value)) {
+        return $value >= 0 ? $head(0, $value) : $head(1, -1 - $value);
+    }
+
+    if (is_string($value)) {
+        return $head($bytes ? 2 : 3, strlen($value)).$value;
+    }
+
+    $map = $head(5, count($value));
+
+    foreach ($value as $key => $item) {
+        $map .= cbor($key).(is_array($item) && array_key_exists('bytes', $item) ? cbor($item['bytes'], true) : cbor($item));
+    }
+
+    return $map;
+}
+
+/**
+ * The key and credential id a passkey device would keep.
+ *
+ * @return array{key: OpenSSLAsymmetricKey, id: string}
+ */
+function softwareAuthenticator(): array
+{
+    return ['key' => openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]), 'id' => random_bytes(32)];
+}
+
+/**
+ * The answer to a registration challenge.
+ *
+ * @param  array<string, mixed>  $options  as sent to the browser
+ * @param  array{key: OpenSSLAsymmetricKey, id: string}|null  $authenticator
+ * @return array<string, mixed>
+ */
+function softwareCredential(array $options, ?array $authenticator = null): array
+{
+    $authenticator ??= softwareAuthenticator();
+    $key = openssl_pkey_get_details($authenticator['key']);
+    $id = $authenticator['id'];
+    $pad = fn (string $coordinate): array => ['bytes' => str_pad($coordinate, 32, "\0", STR_PAD_LEFT)];
+    $publicKey = cbor([1 => 2, 3 => -7, -1 => 1, -2 => $pad($key['ec']['x']), -3 => $pad($key['ec']['y'])]);
+    $authData = hash('sha256', $options['rp']['id'], true).chr(0x45).pack('N', 0).str_repeat("\0", 16).pack('n', strlen($id)).$id.$publicKey;
+
+    return [
+        'id' => b64url($id),
+        'rawId' => b64url($id),
+        'type' => 'public-key',
+        // The extra fields are what a browser's credential.toJSON() also sends.
+        'authenticatorAttachment' => 'platform',
+        'clientExtensionResults' => (object) [],
+        'response' => [
+            'transports' => ['internal'],
+            'publicKeyAlgorithm' => -7,
+            'authenticatorData' => b64url($authData),
+            'clientDataJSON' => b64url(json_encode(['type' => 'webauthn.create', 'challenge' => $options['challenge'], 'origin' => config('passkeys.allowed_origins')[0], 'crossOrigin' => false])),
+            'attestationObject' => b64url(cbor(['fmt' => 'none', 'attStmt' => [], 'authData' => ['bytes' => $authData]])),
+        ],
+    ];
+}
+
+/**
+ * The three requests the settings page makes.
+ *
+ * @param  array{key: OpenSSLAsymmetricKey, id: string}|null  $authenticator
+ */
+function addPasskey(User $user, string $name, string $password = 'password', ?array $authenticator = null)
+{
+    test()->actingAs($user)->postJson('/user/confirm-password', ['password' => $password])->assertCreated();
+    $options = test()->getJson(route('passkey.registration-options'))->assertOk()->json('options');
+
+    return test()->postJson(route('passkey.store'), ['name' => $name, 'current_password' => $password, 'credential' => softwareCredential($options, $authenticator)]);
+}
+
+/**
+ * The answer to a sign-in challenge, signed by the device's key.
+ *
+ * @param  array<string, mixed>  $options  as sent to the browser
+ * @param  array{key: OpenSSLAsymmetricKey, id: string}  $authenticator
+ * @return array<string, mixed>
+ */
+function softwareAssertion(array $options, array $authenticator, User $user): array
+{
+    // User present and verified, signature counter 1.
+    $authData = hash('sha256', $options['rpId'], true).chr(0x05).pack('N', 1);
+    $client = json_encode(['type' => 'webauthn.get', 'challenge' => $options['challenge'], 'origin' => config('passkeys.allowed_origins')[0], 'crossOrigin' => false]);
+    openssl_sign($authData.hash('sha256', $client, true), $signature, $authenticator['key'], OPENSSL_ALGO_SHA256);
+
+    return [
+        'id' => b64url($authenticator['id']),
+        'rawId' => b64url($authenticator['id']),
+        'type' => 'public-key',
+        'clientExtensionResults' => (object) [],
+        'response' => [
+            'authenticatorData' => b64url($authData),
+            'clientDataJSON' => b64url($client),
+            'signature' => b64url($signature),
+            'userHandle' => $user->passkeys()->sole()->credential['userHandle'],
+        ],
+    ];
+}

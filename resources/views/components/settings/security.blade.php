@@ -95,7 +95,7 @@ password. Each form posts to Fortify or the passkey package.
 
     <section class="glass-card rounded-2xl p-xl space-y-md">
         <h3 class="font-headline-sm text-headline-sm">Passkeys</h3>
-        <p class="text-body-md text-on-surface-variant">Signing in with a passkey is not available yet; here you can add and remove them.</p>
+        <p class="text-body-md text-on-surface-variant">A passkey signs you in from the sign-in page without your password. Add and remove them here.</p>
 
         <ul class="space-y-sm">
             @forelse ($passkeys as $passkey)

@@ -118,6 +118,15 @@
                         Login
                     </button>
                 </form>
+                <!-- Passkey sign-in (G34): no password, and outside the wrong-password limit. -->
+                <div class="space-y-sm" x-data="passkeySignIn()" x-show="supported">
+                    <button type="button" data-passkey-signin @click="start()" :disabled="busy"
+                        class="w-full h-12 flex items-center justify-center gap-sm rounded-lg border border-outline-variant/50 text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors disabled:opacity-60">
+                        <span class="material-symbols-outlined" aria-hidden="true">passkey</span>
+                        Sign in with a passkey
+                    </button>
+                    <p role="alert" class="font-label-md text-label-md text-error text-center" x-show="error" x-text="error"></p>
+                </div>
                 <!-- Footer Sign Up -->
                 <p class="text-center text-body-md font-body-md text-on-surface-variant">
                     Don't have an account?
@@ -140,6 +149,46 @@
         </section>
     </main>
     <script>
+        function passkeySignIn() {
+            return {
+                busy: false,
+                error: '',
+                supported: !! window.PublicKeyCredential?.parseRequestOptionsFromJSON,
+                async request(url, body) {
+                    const response = await fetch(url, {
+                        method: body ? 'POST' : 'GET',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        },
+                        body: body ? JSON.stringify(body) : undefined,
+                    });
+                    if (! response.ok) {
+                        throw new Error('The passkey request failed.');
+                    }
+                    return response.json();
+                },
+                async start() {
+                    this.error = '';
+                    this.busy = true;
+                    try {
+                        const { options } = await this.request(@js(route('passkey.login-options')));
+                        const credential = await navigator.credentials.get({ publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(options) });
+                        const { redirect } = await this.request(@js(route('passkey.login')), {
+                            credential: credential.toJSON(),
+                            remember: document.getElementById('remember').checked,
+                        });
+                        window.location.href = redirect;
+                    } catch {
+                        // Cancelled, no passkey on this device, or one this app does not know (G34).
+                        this.error = 'No passkey for this account';
+                        this.busy = false;
+                    }
+                },
+            };
+        }
+
         function togglePassword() {
             const passwordInput = document.getElementById('password');
             const icon = document.getElementById('visibility-icon');
