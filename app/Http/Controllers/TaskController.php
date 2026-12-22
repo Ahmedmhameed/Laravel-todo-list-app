@@ -399,10 +399,12 @@ class TaskController extends Controller
         $tasks = $query->get();
         $startOfToday = now()->startOfDay();
         $endOfToday = $startOfToday->copy()->endOfDay();
+        // A completed task due earlier is not overdue (G27), so it needs its own bucket.
+        $isEarlier = fn (Task $task): bool => $task->due_date !== null && $task->due_date->lessThan($startOfToday);
 
         return collect([
             'overdue' => $tasks
-                ->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->lessThan($startOfToday))
+                ->filter(fn (Task $task): bool => $task->isOverdue())
                 ->sortBy('due_date'),
             'today' => $tasks
                 ->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->isSameDay($startOfToday))
@@ -410,6 +412,9 @@ class TaskController extends Controller
             'upcoming' => $tasks
                 ->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->greaterThan($endOfToday))
                 ->sortBy('due_date'),
+            'completed_earlier' => $tasks
+                ->filter(fn (Task $task): bool => $isEarlier($task) && ! $task->isOverdue())
+                ->sortByDesc('due_date'),
             'unscheduled' => $tasks
                 ->filter(fn (Task $task): bool => $task->due_date === null)
                 ->sortBy('created_at'),

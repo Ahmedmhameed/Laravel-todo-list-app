@@ -109,6 +109,7 @@
                         'overdue' => ['label' => 'Overdue', 'icon' => 'warning', 'color' => 'text-error'],
                         'today' => ['label' => 'Today', 'icon' => 'today', 'color' => 'text-primary'],
                         'upcoming' => ['label' => 'Upcoming', 'icon' => 'event_upcoming', 'color' => 'text-secondary'],
+                        'completed_earlier' => ['label' => 'Completed earlier', 'icon' => 'task_alt', 'color' => 'text-on-surface-variant'],
                         'unscheduled' => ['label' => 'Unscheduled', 'icon' => 'event_busy', 'color' => 'text-on-surface-variant'],
                     ];
                 @endphp
@@ -190,9 +191,9 @@
                                                     {{-- Due Date --}}
                                                     @if ($task->due_date)
                                                         <div
-                                                            class="flex items-center gap-1.5 {{ $task->due_date->isPast() ? 'text-error' : 'text-on-surface-variant' }}">
+                                                            data-due="{{ $task->id }}" class="flex items-center gap-1.5 {{ $task->isOverdue() ? 'text-error' : 'text-on-surface-variant' }}">
                                                             <span
-                                                                class="material-symbols-outlined text-[14px]">{{ $task->due_date->isPast() ? 'timer' : 'calendar_today' }}</span>
+                                                                class="material-symbols-outlined text-[14px]">{{ $task->isOverdue() ? 'timer' : 'calendar_today' }}</span>
                                                             <span class="text-[11px]">{{ $task->due_date->format('M d') }}</span>
                                                         </div>
                                                     @endif
@@ -356,7 +357,7 @@
                                                     {{-- Due Date --}}
                                                     @if ($task->due_date)
                                                         <div
-                                                            class="flex items-center gap-1 {{ $task->due_date->isPast() ? 'text-error' : '' }}">
+                                                            data-due="{{ $task->id }}" class="flex items-center gap-1 {{ $task->isOverdue() ? 'text-error' : '' }}">
                                                             <span class="material-symbols-outlined text-[14px]">calendar_today</span>
                                                             <span class="text-[10px]">{{ $task->due_date->format('M d') }}</span>
                                                         </div>
@@ -477,7 +478,7 @@
                                         <td class="p-4 font-code text-on-surface-variant text-[12px]">
                                             @if ($task->due_date)
                                                 <span
-                                                    class="{{ $task->due_date->isPast() && $task->status !== \App\Enums\TaskStatus::Completed ? 'text-error' : '' }}">
+                                                    data-due="{{ $task->id }}" class="{{ $task->isOverdue() ? 'text-error' : '' }}">
                                                     {{ $task->due_date->format('M d, Y') }}
                                                 </span>
                                             @else
@@ -553,6 +554,7 @@
                 view: '{{ $view ?? 'list' }}',
                 groups: {
                     overdue: true,
+                    completed_earlier: true,
                     today: true,
                     upcoming: false,
                     unscheduled: false,

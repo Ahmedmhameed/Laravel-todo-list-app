@@ -106,7 +106,7 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                                                 <x-task.priority-badge :priority="$task->priority->value" />
                                                 <x-task.chips :task="$task" />
                                                 @if ($task->due_date)
-                                                    <span class="flex items-center gap-1 {{ $task->due_date->isPast() && $statusKey !== 'completed' ? 'text-error' : '' }}">
+                                                    <span data-due="{{ $task->id }}" class="flex items-center gap-1 {{ $task->isOverdue() ? 'text-error' : '' }}">
                                                         <span class="material-symbols-outlined text-[14px]">event</span>{{ $task->due_date->format('M j, Y') }}</span>
                                                 @endif
                                                 @if ($task->subtasks_count > 0)
