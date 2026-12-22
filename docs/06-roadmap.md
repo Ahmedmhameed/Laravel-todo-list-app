@@ -48,7 +48,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P2-15 | **Done.** Team reports: completed in the period, by status, overdue, open per assignee, project filter and CSV export (G25). Removes the reports mockup | P2-14 optional | L | F26 |
 | P2-16 | **Done.** Task trash and restore with subtasks (Q20, G10) and the archive/restore screens. The archive rules themselves are P1-15. The static `/dashboard/archive` mockup is removed (the Trash page replaces it) | P1-12, P1-15 | M | F30 |
 | P2-18 | **Done.** Project role overrides on the project page: set admin, member or viewer for a team member, remove the override (Q3, Q17, Q29, G12) | P2-01, P2-03 | M | F20 |
-| P2-17 | **Done.** Dashboard on the visibility scope with aggregated queries | P1-04 | M | F24 |
+| P2-17 | **Done.** Dashboard on the visibility scope with aggregated queries. Overdue is defined by G26, shared with the reports (P2-15) | P1-04 | M | F24 |
 
 ## Phase 3: Polish (about 1 week)
 

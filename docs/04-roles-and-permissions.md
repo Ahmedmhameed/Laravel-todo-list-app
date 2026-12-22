@@ -133,7 +133,7 @@ A report is for one team and counts only tasks the reader can see.
 
 Reading a report writes nothing, so an archived team or project can still be reported on. Archived projects are included and marked. The range is at most 366 days.
 
-**What is counted (P2-15):** live top-level tasks of the team's projects that the reader can see, as on the dashboard and in progress (G11), so subtasks and independent tasks are left out. "Completed in the period" uses `completed_at`, else `updated_at`. Status, overdue and open-per-assignee describe the moment of reading, not the range. Overdue follows the dashboard: not completed and due before now, so a task due today counts. A task with several assignees counts for each.
+**What is counted (P2-15):** live top-level tasks of the team's projects that the reader can see, as on the dashboard and in progress (G11), so subtasks and independent tasks are left out. "Completed in the period" uses `completed_at`, else `updated_at`. Status, overdue and open-per-assignee describe the moment of reading, not the range. Overdue is G26: not completed and due before today in the app's timezone, so a task due today does not count. The dashboard uses the same definition. A task with several assignees counts for each.
 
 **Routes:** `GET teams/{team}/reports` and `GET teams/{team}/reports/export` with `from`, `to` (`Y-m-d`) and `project_id`. `TeamPolicy::viewReports` (every team role, archived teams too). A non-member, or a project outside the team, gets 404. A refused range returns to the report with the message. CSV cells that look like formulas are prefixed with `'`.
 
@@ -163,7 +163,7 @@ Reading a report writes nothing, so an archived team or project can still be rep
 |---|---|---|---|---|---|
 | Tasks, projects, teams and events the user can see (tasks and events of their own too), archived ones labelled | ✓ | ✓ | ✓ | ✓ | ✗ (no results) |
 
-**Dashboard (P2-17):** every figure reads the visibility scope (`TaskService::queryForUser`), restricted to top-level, live tasks. A user sees the tasks they created, are assigned to, or reach through a project or team, exactly as on `/tasks`. No new permission.
+**Dashboard (P2-17):** every figure reads the visibility scope (`TaskService::queryForUser`), restricted to top-level, live tasks. The overdue figure and banner follow G26: open tasks due before today (app timezone), never completed ones and not tasks due today. A user sees the tasks they created, are assigned to, or reach through a project or team, exactly as on `/tasks`. No new permission.
 
 **Progress (G14):** with checklist items a task's progress is the share of completed items, and the manual progress field is ignored. Without items the manual field is used. A checklist is part of its task: it follows the task into the Trash and comes back on restore, and an archived project or team refuses every checklist write (Q27).
 
