@@ -8,7 +8,7 @@
 
     <h2>What is kept</h2>
     <ul>
-        <li>Your account: name, email address, a hash of your password (not the password itself), and your settings (timezone, theme and notification choices).</li>
+        <li>Your account: name, email address, a hash of your password (not the password itself), your two-factor secret and recovery codes (encrypted) and passkeys if you set them up, and your settings (timezone, theme and notification choices).</li>
         <li>What you create or are part of: teams and memberships, projects, tasks, subtasks, checklists, comments, events, labels, invitations you send, and which tasks you are assigned to or watch.</li>
         <li>A history of changes (the activity log) and your notifications.</li>
         <li>Sign-in data: a session record with your IP address and browser, and a cookie that keeps you signed in if you ask to be remembered.</li>
@@ -24,7 +24,7 @@
     <p>Pages load fonts and icons from Google Fonts, and the sign-in pages load images from Google. Google therefore receives your IP address and browser details when those files are fetched.</p>
 
     <h2>When an account is deleted</h2>
-    <p>There is no button in the app to delete your account yet. When an account is deleted:</p>
+    <p>You can delete your account in Settings, on the Account tab. When an account is deleted:</p>
     <ul>
         <li>It is refused while you are the only owner of a team that has other members. Ownership has to be transferred first.</li>
         <li>Your tasks that belong to no project are deleted with their subtasks, as are your personal events.</li>

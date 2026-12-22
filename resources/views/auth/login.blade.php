@@ -97,6 +97,9 @@
                     <div class="h-px flex-1 bg-outline-variant/30"></div>
                 </div>
                 <!-- Form -->
+                @if (session('status'))
+                    <p role="status" class="rounded-lg border border-primary/30 bg-primary/10 px-md py-sm font-label-md text-label-md text-primary">{{ session('status') }}</p>
+                @endif
                 <form class="space-y-lg" id="loginForm" method="POST" action="{{ route('login') }}">
                     @csrf
                     @if ($errors->any())

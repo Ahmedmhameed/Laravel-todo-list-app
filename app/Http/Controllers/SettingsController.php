@@ -24,6 +24,10 @@ class SettingsController extends Controller
             'lastName' => $nameParts[1] ?? '',
             'email' => $user->email,
             'settings' => $settings,
+            'user' => $user,
+            'passkeys' => $user->passkeys()->orderBy('name')->get(),
+            'deletionImpact' => app(UserService::class)->deletionImpact($user),
+            'tab' => $this->openTab(),
             'timezones' => DateTimeZone::listIdentifiers(),
             'timezone' => Display::timezone(),
             'theme' => Display::theme(),
@@ -61,6 +65,23 @@ class SettingsController extends Controller
         ], fn (mixed $value): bool => $value !== null))->save();
 
         return back()->with('status', 'settings-updated');
+    }
+
+    /**
+     * The tab to come back to after a security or account form.
+     */
+    private function openTab(): string
+    {
+        $errors = session('errors');
+        $has = fn (string $bag): bool => $errors?->getBag($bag)->any() ?? false;
+
+        if ($has('deleteAccount')) {
+            return 'account';
+        }
+
+        $fromSecurity = preg_match('/^(password-updated|two-factor|passkey|recovery-codes)/', (string) session('status')) === 1;
+
+        return $fromSecurity || $has('security') || $has('updatePassword') || $has('confirmTwoFactorAuthentication') ? 'security' : 'profile';
     }
 
     /**

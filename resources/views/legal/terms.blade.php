@@ -17,5 +17,6 @@
     <p>Deleted tasks go to the Trash and can be restored from there. Deleting a team or project for good is only possible after archiving it, and removes its tasks.</p>
 
     <h2>Closing an account</h2>
-    <p>There is no button in the app to delete your account yet. The <a class="text-primary hover:underline" href="{{ route('privacy') }}">privacy page</a> describes what happens to your data when an account is deleted.</p>
+    <p>You can delete your account in Settings, on the Account tab. You are asked for your password and shown what will be deleted. It cannot be undone.</p>
+    <p>Tasks you created in team projects are not deleted: they are handed to the team's owner. Your tasks that belong to no project are deleted. If you are the only owner of a team that has other members, transfer ownership first. The <a class="text-primary hover:underline" href="{{ route('privacy') }}">privacy page</a> lists what happens to the rest of your data.</p>
 @endsection

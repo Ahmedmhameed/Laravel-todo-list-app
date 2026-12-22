@@ -1,10 +1,10 @@
 {{--
 Flash message (walkthrough 17): the `status` of the last redirect, shown once at the top of the
-page under the top bar, and dismissed after a few seconds. The settings page shows its own
-notice for its status key.
+page under the top bar, and dismissed after a few seconds. Status codes from the settings
+forms are left to the settings page, which shows its own notice.
 --}}
 @php $flash = session('error') ?? session('status'); $isError = session()->has('error'); @endphp
-@if (is_string($flash) && $flash !== '' && $flash !== 'settings-updated')
+@if (is_string($flash) && $flash !== '' && preg_match('/^(settings-updated|password-updated|two-factor-|passkey-|recovery-codes-)/', $flash) !== 1)
     <div data-flash role="status" x-data="{ open: true }" x-init="setTimeout(() => open = false, 6000)" x-show="open" x-transition.opacity
         class="fixed left-1/2 top-[72px] z-50 flex -translate-x-1/2 items-center gap-sm rounded-xl border {{ $isError ? 'border-error/40 text-error' : 'border-primary/30 text-primary' }} bg-surface-container-highest px-lg py-sm text-sm shadow-2xl">
         <span class="material-symbols-outlined text-[18px]">{{ $isError ? 'error' : 'check_circle' }}</span>

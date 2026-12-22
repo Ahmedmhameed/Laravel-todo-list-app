@@ -5,7 +5,7 @@
 @php $active = 'settings'; @endphp
 
 @section('page')
-    <div x-data="settingsPage()" class="contents">
+    <div x-data="settingsPage('{{ $tab }}')" class="contents">
         <!-- Main Content Area -->
         <main class="ml-[240px] mt-[64px] h-[calc(100vh-64px)] overflow-y-auto custom-scrollbar p-gutter bg-surface-container-lowest">
             <div class="max-w-[1000px] mx-auto">
@@ -205,6 +205,13 @@
                         </section>
                     </div>
                 </form>
+
+                <div x-show="activeTab === 'security'" style="display: none;">
+                    <x-settings.security :user="$user" :passkeys="$passkeys" />
+                </div>
+                <div x-show="activeTab === 'account'" style="display: none;">
+                    <x-settings.account :impact="$deletionImpact" />
+                </div>
             </div>
         </main>
     </div>
@@ -212,9 +219,9 @@
 
 @push('scripts')
     <script>
-        function settingsPage() {
+        function settingsPage(tab) {
             return {
-                activeTab: 'profile',
+                activeTab: tab,
                 tabs: [
                     { id: 'profile', label: 'Profile' },
                     { id: 'account', label: 'Account' },
