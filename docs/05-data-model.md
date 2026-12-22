@@ -1,6 +1,6 @@
 # 05. Data Model
 
-37 migration files in `database/migrations` create and change the tables below (users, cache and jobs come from the Laravel skeleton). There are 19 models and 19 factories, plus seeders chained in `DatabaseSeeder`.
+38 migration files in `database/migrations` create and change the tables below (users, cache and jobs come from the Laravel skeleton). There are 18 models and 18 factories, plus seeders chained in `DatabaseSeeder`.
 
 ## Relationship overview
 
@@ -40,8 +40,9 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 | `activity_logs` / `ActivityLog` | user_id, team_id, project_id, task_id?, action, properties json | Written by `ActivityRecorder` (P2-10): `action` like `task.status_changed`, `properties` a small array (title, name, from, to, member, email). `team_id` and `project_id` are nullable (D2), so personal tasks are logged. `user_id` is set null when the author is deleted (G9). Entries cascade away with a hard-deleted team, project or task; `description` is unused |
 | `invitations` / `Invitation` | team_id, email, role (string cast to `MemberRole`), token (SHA-256 hash, unique), expires_at, accepted_at, invited_by (reassigned to the team owner when that user is deleted, G9) | Written only by an uncalled service method |
 | `user_settings` / `UserSetting` | timezone, language, theme (default `light`), email/push toggles | Used by Settings. Timezone and language are ignored |
-| `saved_filters` / `SavedFilter` | `id`, timestamps only | Dead (skeleton) |
-| `notification_settings` / `NotificationSetting` | `id`, timestamps only | Dead (skeleton) |
+| `saved_filters` / `SavedFilter` | `id`, timestamps only | Dead (skeleton), kept for Q14 (implement later) |
+
+`notification_settings` was dropped in P3-05 (`drop_notification_settings_table`).
 
 ## Known schema defects
 

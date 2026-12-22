@@ -2,7 +2,7 @@
 
 Status labels are defined in [README.md](README.md). "Target" is the behaviour v1 should reach.
 
-**Tally (after P2-15):** Done 19 · Partial 12 · UI mockup only 0 · Missing 2 · Dead code 3 · Removed 1 (37 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
+**Tally (after P3-05):** Done 19 · Partial 12 · UI mockup only 0 · Missing 2 · Dead code 1 · Removed 3 (37 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
 
 ## A. Account and security
 
@@ -66,7 +66,7 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 
 | ID | Item | Status | Evidence | Action |
 |---|---|---|---|---|
-| F34 | Saved filters | **Dead code** | `saved_filters` table has only `id` and timestamps. Model is empty. Factory and seeder exist | Implement with the filter work (F10) or drop |
-| F35 | Notification settings | **Dead code** | Same skeleton as F34. Overlaps `user_settings` toggles | Merge into `user_settings` or drop |
+| F34 | Saved filters | **Dead code** | `saved_filters` table has only `id` and timestamps. Model is empty. Factory and seeder exist. Kept by P3-05: Q14 decided to implement them later | Implement with the filter work (F10) |
+| F35 | Notification settings | **Removed** (P3-05, Q14) | Model, factory, seeder and table removed. The toggles live in `user_settings` | None |
 | F36 | Legacy `tasks.assignee_id` | **Removed** (P1-10) | Column and `Task::assignee()` remain. Requests never write it. The controller still eager-loads it | Migrate to `task_assignments`, then drop |
-| F37 | Orphan views and routes | **Dead code** | `views/dashboard/team.blade.php`, `views/tasks/index.blade.php` are referenced nowhere. Alias routes `project-workspace.alias`, `team-workspace.alias` | Delete |
+| F37 | Orphan views and routes | **Removed** (P3-05) | The unlinked create, show and edit pages of tasks, projects and teams, `views/tasks/index.blade.php` and 13 unused components. Removed URLs answer 404 | None |
