@@ -6,6 +6,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -155,6 +156,20 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         $words = preg_split('/\s+/u', trim($this->name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
         return mb_strtoupper(implode('', array_map(fn (string $word): string => mb_substr($word, 0, 1), array_slice($words, 0, 2))));
+    }
+
+    /**
+     * Whose avatar `$viewer` may fetch (G39): their own, or that of someone who is in a team with
+     * them now. The one place this is decided; a removed member has no row in `team_members`.
+     *
+     * @param  Builder<User>  $query
+     */
+    public function scopeAvatarVisibleTo(Builder $query, User $viewer): void
+    {
+        $query->where(fn (Builder $owner) => $owner
+            ->whereKey($viewer->id)
+            ->orWhereHas('teamMemberships', fn (Builder $theirs) => $theirs
+                ->whereIn('team_id', TeamMember::query()->select('team_id')->where('user_id', $viewer->id))));
     }
 
     /**

@@ -1,11 +1,13 @@
 <?php
 
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * G38: avatar files are on the private disk and served only to signed-in users.
+ * G38 and G39: avatar files are on the private disk and served only to their owner and to
+ * people who share a team with the owner now.
  */
 beforeEach(function () {
     Storage::fake('local');
@@ -41,15 +43,96 @@ it('answers a guest with 404, not a redirect', function () {
     $this->getJson($user->avatarUrl())->assertNotFound();
 });
 
-it('gives any signed-in user the image, for private caches only', function () {
-    $user = userWithAvatar();
+/**
+ * A new team holding the avatar's owner and one other person.
+ *
+ * @return array{0: Team, 1: User}
+ */
+function teamSharedWith(User $owner, string $role = 'member'): array
+{
+    [$team] = teamWithMember('member', user: $owner);
+    [, $other] = teamWithMember($role, $team);
 
-    $response = $this->actingAs(User::factory()->create())->get($user->avatarUrl())->assertOk()
+    return [$team, $other];
+}
+
+function assertSeesAvatar(User $viewer, User $owner): void
+{
+    $response = test()->actingAs($viewer)->get($owner->avatarUrl())->assertOk()
         ->assertHeader('Content-Type', 'image/png')
         ->assertHeader('X-Content-Type-Options', 'nosniff');
 
     expect($response->headers->get('Cache-Control'))->toContain('private')->not->toContain('public')
-        ->and($response->streamedContent())->toBe(Storage::disk('local')->get($user->avatar_path));
+        ->and($response->streamedContent())->toBe(Storage::disk('local')->get($owner->avatar_path));
+}
+
+it('gives the owner their own avatar, with or without a team', function () {
+    $owner = userWithAvatar();
+
+    assertSeesAvatar($owner, $owner);
+});
+
+it('gives a team mate the image, whatever their role, for private caches only', function (string $role) {
+    $owner = userWithAvatar();
+    [, $mate] = teamSharedWith($owner, $role);
+
+    assertSeesAvatar($mate, $owner);
+})->with(['owner', 'admin', 'member', 'viewer']);
+
+it('still counts an archived shared team', function () {
+    $owner = userWithAvatar();
+    [$team, $mate] = teamSharedWith($owner);
+    $team->forceFill(['archived_at' => now()])->save();
+
+    assertSeesAvatar($mate, $owner);
+});
+
+it('answers a signed-in user who shares no team with 404', function () {
+    $owner = userWithAvatar();
+    teamSharedWith($owner);
+    [, $stranger] = teamWithMember('owner');
+
+    $this->actingAs($stranger)->get($owner->avatarUrl())->assertNotFound();
+    $this->actingAs(User::factory()->create())->get($owner->avatarUrl())->assertNotFound();
+});
+
+it('takes access away at once, at the same address, when the membership ends', function (string $how) {
+    $owner = userWithAvatar();
+    [$team, $mate] = teamSharedWith($owner);
+    [, $admin] = teamWithMember('owner', $team);
+    $url = $owner->avatarUrl();
+    assertSeesAvatar($mate, $owner);
+
+    match ($how) {
+        'the viewer leaves' => $this->actingAs($mate)->post(route('teams.leave', $team)),
+        'the viewer is removed' => $this->actingAs($admin)->delete(route('teams.members.destroy', [$team, $mate->id])),
+        default => $this->actingAs($admin)->delete(route('teams.members.destroy', [$team, $owner->id])),
+    };
+
+    expect($owner->fresh()->avatarUrl())->toBe($url);
+    $this->actingAs($mate)->get($url)->assertNotFound();
+})->with(['the viewer leaves', 'the viewer is removed', 'the owner of the avatar is removed']);
+
+it('keeps access while another team is still shared', function () {
+    $owner = userWithAvatar();
+    [$first, $mate] = teamSharedWith($owner);
+    [$second] = teamWithMember('member', user: $owner);
+    teamWithMember('viewer', $second, $mate);
+
+    $this->actingAs($mate)->post(route('teams.leave', $first));
+
+    assertSeesAvatar($mate, $owner);
+});
+
+it('answers a guest, a stranger and a missing file alike', function () {
+    $owner = userWithAvatar();
+    $url = $owner->avatarUrl();
+    $guest = $this->getJson($url)->assertNotFound()->json('message');
+    $stranger = $this->actingAs(User::factory()->create())->getJson($url)->assertNotFound()->json('message');
+    Storage::disk('local')->delete($owner->avatar_path);
+    $missing = $this->actingAs($owner)->getJson($url)->assertNotFound()->json('message');
+
+    expect([$stranger, $missing])->each->toBe($guest);
 });
 
 it('serves nothing under the old storage address', function () {
