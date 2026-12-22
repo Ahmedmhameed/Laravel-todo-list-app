@@ -1,6 +1,6 @@
 # 05. Data Model
 
-22 migrations create the tables below (users, cache and jobs come from the Laravel skeleton). There are 19 models and 19 factories, plus seeders chained in `DatabaseSeeder`.
+36 migration files in `database/migrations` create and change the tables below (users, cache and jobs come from the Laravel skeleton). There are 19 models and 19 factories, plus seeders chained in `DatabaseSeeder`.
 
 ## Relationship overview
 
