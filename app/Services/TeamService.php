@@ -11,6 +11,7 @@ use App\Models\Invitation;
 use App\Models\ProjectMember;
 use App\Models\Task;
 use App\Models\TaskAssignment;
+use App\Models\TaskWatcher;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\TaskAssignmentsCancelled;
@@ -288,8 +289,8 @@ class TeamService
 
     /**
      * Take the person out of the team and out of everything it grants (Q18): their
-     * project memberships in this team's projects and their task assignments there
-     * (soft-deleted tasks included) are removed, in one transaction. Tasks, creators
+     * project memberships in this team's projects and their task assignments and watches
+     * there (soft-deleted tasks included) are removed, in one transaction. Tasks, creators
      * and other teams are untouched. The last owner cannot be removed. Each creator of an affected live task gets one
      * notification listing those tasks, unless they are the person leaving.
      *
@@ -327,8 +328,8 @@ class TeamService
     }
 
     /**
-     * Remove the user's project memberships and task assignments inside the team's projects
-     * (soft-deleted tasks included) and their team membership. Returns the live tasks that
+     * Remove the user's project memberships, task assignments and watches inside the team's
+     * projects (soft-deleted tasks included) and their team membership. Returns the live tasks that
      * lost an assignment.
      *
      * @return Collection<int, Task>
@@ -340,6 +341,11 @@ class TeamService
         ProjectMember::query()
             ->where('user_id', $user->id)
             ->whereIn('project_id', $projectIds)
+            ->delete();
+
+        TaskWatcher::query()
+            ->where('user_id', $user->id)
+            ->whereIn('task_id', Task::withTrashed()->whereIn('project_id', $projectIds)->select('id'))
             ->delete();
 
         $assignedTaskIds = TaskAssignment::query()

@@ -12,6 +12,7 @@ use App\Http\Controllers\SubtaskController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskStatusController;
+use App\Http\Controllers\TaskWatcherController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TeamInvitationController;
 use App\Http\Controllers\TeamMemberController;
@@ -54,6 +55,9 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::post('tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
     Route::patch('tasks/{task}/comments/{comment}', [TaskCommentController::class, 'update'])->whereNumber('comment')->name('tasks.comments.update');
     Route::delete('tasks/{task}/comments/{comment}', [TaskCommentController::class, 'destroy'])->whereNumber('comment')->name('tasks.comments.destroy');
+    Route::get('tasks/{task}/watchers', [TaskWatcherController::class, 'index'])->name('tasks.watchers.index');
+    Route::post('tasks/{task}/watch', [TaskWatcherController::class, 'store'])->name('tasks.watch');
+    Route::delete('tasks/{task}/watch', [TaskWatcherController::class, 'destroy'])->name('tasks.unwatch');
     Route::get('tasks/{task}/subtasks', [SubtaskController::class, 'index'])->name('tasks.subtasks.index');
     Route::post('tasks/{task}/subtasks', [SubtaskController::class, 'store'])->name('tasks.subtasks.store');
     Route::get('tasks/{task}/checklist', [ChecklistController::class, 'index'])->name('tasks.checklist.index');

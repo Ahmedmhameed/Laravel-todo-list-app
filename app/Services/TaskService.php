@@ -124,6 +124,7 @@ class TaskService
         }
 
         $task = Task::create($data);
+        $task->addWatcher($user);
         app(ActivityRecorder::class)->task('task.created', $task, [], $user);
 
         return $task;
@@ -506,6 +507,7 @@ class TaskService
             'assigned_by' => $assignedBy?->id ?? $user->id,
             'assigned_at' => now(),
         ]);
+        $task->addWatcher($user);
 
         app(ActivityRecorder::class)->task('task.assigned', $task, ['assignee' => $user->name], $assignedBy);
         app(NotificationDispatcher::class)->taskAssigned($task, $user, $assignedBy);

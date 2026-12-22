@@ -143,9 +143,13 @@ class TaskPolicy
         return ($reason = $this->frozenReason($task)) ? $reason->deny() : Response::allow();
     }
 
-    public function watch(User $user, Task $task): bool
+    /**
+     * Watch and unwatch (G21): the same right as viewing, unless the project or its team is
+     * archived (Q27).
+     */
+    public function watch(User $user, Task $task): Response
     {
-        return $this->frozenReason($task) === null && $this->view($user, $task);
+        return $this->comment($user, $task);
     }
 
     /**

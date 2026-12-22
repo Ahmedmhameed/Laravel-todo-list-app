@@ -145,6 +145,14 @@ class Task extends Model
         return $this->belongsToMany(User::class, 'task_watchers')->withTimestamps();
     }
 
+    /**
+     * Start watching. Safe to repeat, also when two requests arrive together (G21).
+     */
+    public function addWatcher(User $user): void
+    {
+        TaskWatcher::query()->firstOrCreate(['task_id' => $this->id, 'user_id' => $user->id]);
+    }
+
     public function comments(): HasMany
     {
         return $this->hasMany(TaskComment::class);
