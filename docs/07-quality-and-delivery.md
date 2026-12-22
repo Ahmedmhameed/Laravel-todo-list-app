@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 1864 passed, 8673 assertions on PostgreSQL; on SQLite 1863 passed, 8671 assertions and 1 skipped, the PostgreSQL migration case (about 90 s on SQLite, about 180 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1861 after Phase 4, 1848 after P3-06, 1784 after the error pages, 1766 after G32, 1751 after the sign-in page cleanup, 1742 after P3-01, 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 1891 passed, 8858 assertions on PostgreSQL; on SQLite 1890 passed, 8856 assertions and 1 skipped, the PostgreSQL migration case (about 90 s on SQLite, about 180 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1864 after the chart fix, 1861 after Phase 4, 1848 after P3-06, 1784 after the error pages, 1766 after G32, 1751 after the sign-in page cleanup, 1742 after P3-01, 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -10,7 +10,7 @@
 | `TaskManagerTest` | 2 | Task create/update/complete/delete, team + project creation |
 | `CalendarTest` | 60 | P2-13, G22, G23: month and week ranges, multi-day events, visibility per role, personal events, team and project filters, create, edit and delete per role, project override, demoted creator, archived read-only, 404, controls and reasons |
 | `DatabaseIndexesTest` | 36 | P3-04: each added index exists, no foreign key is left without one, rollback and rerun keep the rows |
-| `LikeEscapingTest` | 30 | P3-04: `%`, `_`, the escape character and backslash are literal in the task, project and team filters, case ignored, one helper only |
+| `LikeEscapingTest` | 23 | P3-04: `%`, `_`, the escape character and backslash are literal in the task, project and team filters, case ignored, one helper only |
 | `OwnerActionPasswordTest` | 64 | P3-06, G33: transfer, team and project delete and email change per role, with, without and with a wrong password, password fields |
 | `ErrorPagesTest` | 18 | P3-03, G33: 404, 403, 419 and 500 pages without a stack trace, return after sign-in, outside URLs ignored, `/` redirect |
 | `PasswordRateLimitTest` | 15 | G32: sixth try refused with a wait time, works after it, other users and IPs unaffected |
@@ -22,7 +22,9 @@
 | `DueDateTest` | 7 | G30: same day in Gaza and UTC, overdue for both, date-only input, the migration keeps the date and every row |
 | `TimezoneTest` | 18 | G29: event times stored as UTC, round trip between Gaza and New York, comments, activity, notifications, chart and report ranges, invalid timezone, own settings only |
 | `ThemeTest` | 9 | G29: class on `<html>` per choice, system script before the styles, default and data change |
-| `LegalPagesTest` | 7 | G28: public draft pages, linked from the sign-in pages, no dead or support link |
+| `LegalPagesTest` | 9 | G28: public draft pages, linked from the sign-in pages, no dead or support link, statements on passkeys, avatars and deletion |
+| `PasskeySignInTest` | 10 | G34: button, sign-in without a password, intended page, remember, unknown passkey, password still works, outside the G32 limit, the button's script and message (needs `node`) |
+| `AvatarTest` | 22 | G35: type and size, replace, remove, account deletion, own avatar only, shown to team mates, initials without one |
 | `OverdueDisplayTest` | 6 | G27: group and red date per case on the Tasks page and project page, no view decides overdue by itself |
 | `RemovedRoutesTest` | 14 | P3-05: each removed page is 404, non-numeric ids are 404 on both databases, the settings table is gone |
 | `OverdueRuleTest` | 9 | G26: due today, yesterday, completed, and the dashboard and report agree |
@@ -87,7 +89,7 @@
 
 | Area | Now | Target |
 |---|---|---|
-| Auth | Covered | Add 2FA enable/disable and passkey flows |
+| Auth | Covered, 2FA and passkeys included | None |
 | Tasks | Lifecycle, permissions, foreign ids | Filters, three layouts, subtasks, comments |
 | Teams / Projects | Create, update, delete permissions | Members, invitations, archive |
 | Authorization | Every ability × role, IDOR, mass assignment | Q18 to Q29 rules (list below) |
@@ -97,13 +99,13 @@
 
 The default run uses in-memory SQLite (`phpunit.xml`). Run the suite on PostgreSQL too (see the Database paragraph below). SQLite migration caveat is described further down.
 
-**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. It passed on the pushed commit `732c874`, all five jobs: Pint, PHPStan, Tests (SQLite), Tests (PostgreSQL) and Composer audit.
+**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. It passed on the pushed commit `2eb9f6e` (G34 to G36), all five jobs: Pint, PHPStan, Tests (SQLite), Tests (PostgreSQL) and Composer audit.
 
 **Main paths (P4-03):** each area has a feature test of its main path over HTTP, so no test was added.
 
 | Area | Test |
 |---|---|
-| Sign-in and sign-out | `AuthenticationFlowsTest` |
+| Sign-in and sign-out | `AuthenticationFlowsTest`, `PasskeySignInTest` |
 | Team create and invite | `TaskManagerTest`, `InvitationSendingTest` |
 | Project create and archive | `TaskManagerTest`, `ArchiveRestoreScreensTest` |
 | Task create and status change | `TaskManagerTest`, `TaskStatusChangeTest` |
