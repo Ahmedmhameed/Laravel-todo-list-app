@@ -24,6 +24,7 @@ Verified against the code at commit `05e9809` (P1-10, the last code change befor
 | **Done** | Works end to end and is covered by at least one passing test |
 | **Partial** | Some of it works (backend, UI, or both), but it is untested, incomplete, or has a known defect |
 | **UI mockup only** | Static Blade markup with no controller data. Looks finished but shows fixed sample content |
+| **Planned** | Decided as a later feature; not started |
 | **Missing** | Not implemented. A dependency may be installed, but there is no feature code |
 | **Dead code** | Exists in the repo but nothing uses it, or it is broken and unreachable |
 

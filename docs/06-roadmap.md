@@ -72,6 +72,14 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P4-05 | Production config checklist (`APP_DEBUG`, mail, queue, cache) | P1-02 | S |
 | P4-06 | Seeded demo data and screenshots | P2 | S |
 
+## Later
+
+Recorded so it is not forgotten. **Not started.**
+
+| ID | Item | Features |
+|---|---|---|
+| L-01 | Support: a way for users to ask for help (G28). No code, route or link yet | F38 |
+
 ## Order changes versus the report
 
 | Change | Reason found in code |

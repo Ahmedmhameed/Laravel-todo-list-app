@@ -2,7 +2,7 @@
 
 Status labels are defined in [README.md](README.md). "Target" is the behaviour v1 should reach.
 
-**Tally (after P3-05):** Done 19 · Partial 12 · UI mockup only 0 · Missing 2 · Dead code 1 · Removed 3 (37 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
+**Tally (after P3-05):** Done 19 · Partial 12 · UI mockup only 0 · Missing 2 · Dead code 1 · Removed 3 · Planned 1 (38 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
 
 ## A. Account and security
 
@@ -53,6 +53,7 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 | F28 | Notifications | **Done** | P2-11 (G20): one notification class per event (`TaskAssigned`, `TaskCommented`, `TaskStatusChanged`, `TeamInvitationReceived`, plus the older `TaskAssignmentsCancelled`), database for all and mail for the task ones (unless email notifications are off in settings). `NotificationDispatcher` picks recipients. Bell with unread badge (99+) and the latest 5 unread, `GET /dashboard/notifications` with unread filter and 20 per page, mark one / mark all as read, `notifications/{id}/open` checks visibility (404). Dashboard banner for overdue tasks | Mentions and due-date reminders are out of scope (G20); watching is F17 (P2-12) |
 | F29 | Global search | **Done** | P2-14: the top-bar box searches tasks, projects, teams and events the user can see (names and descriptions), from two characters, grouped by type with at most 10 each and a link to each item. `%` and `_` are literal, matching ignores case, and archived items are labelled (`SearchService`, `SearchController`, the visibility scopes) | No full-text search. On SQLite only ASCII letters are case-folded. No date or member filters. Since P3-04 the foreign keys are indexed and every text filter goes through `LikeSearch` |
 | F30 | Archive / restore | **Partial** | P2-16: archive and restore buttons, archived banner and the counted hard-delete dialog on team and project cards and pages, and a real Trash page (`trash.index`) with `tasks.restore`. The old static mockup page `dashboard/archive` (fake data, no logic) is removed, together with its route `dashboard.archive`. The sidebar has a Trash link instead | A list of archived teams and projects is not built: archived items stay in the normal lists with an Archived badge |
+| F38 | Support | **Planned** | Not built. A way for users to ask for help, to be designed later (G28); no page or link exists | Decide the channel, then build |
 
 ## E. Platform
 
