@@ -28,7 +28,7 @@ class NotificationDispatcher
             return;
         }
 
-        $assignee->notify(new TaskAssigned($task->id, $task->title, $actor?->name ?? 'Someone'));
+        $assignee->notify(new TaskAssigned($task->id, $task->title, $actor->name ?? 'Someone'));
     }
 
     public function taskCommented(Task $task, ?User $actor = null): void
@@ -36,7 +36,7 @@ class NotificationDispatcher
         $actor ??= Auth::user();
 
         foreach ($this->followers($task, $actor) as $user) {
-            $user->notify(new TaskCommented($task->id, $task->title, $actor?->name ?? 'Someone'));
+            $user->notify(new TaskCommented($task->id, $task->title, $actor->name ?? 'Someone'));
         }
     }
 
@@ -45,7 +45,7 @@ class NotificationDispatcher
         $actor ??= Auth::user();
 
         foreach ($this->followers($task, $actor) as $user) {
-            $user->notify(new TaskStatusChanged($task->id, $task->title, $actor?->name ?? 'Someone', $to));
+            $user->notify(new TaskStatusChanged($task->id, $task->title, $actor->name ?? 'Someone', $to));
         }
     }
 
@@ -57,7 +57,7 @@ class NotificationDispatcher
             return;
         }
 
-        $user->notify(new TeamInvitationReceived($teamId, $teamName, $inviter?->name ?? 'A team admin'));
+        $user->notify(new TeamInvitationReceived($teamId, $teamName, $inviter->name ?? 'A team admin'));
     }
 
     /**

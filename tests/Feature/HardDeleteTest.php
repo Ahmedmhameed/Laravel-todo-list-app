@@ -325,7 +325,7 @@ describe('over HTTP', function () {
 
         $response = $this->actingAs($owner)->delete(route('projects.destroy', $project), ['confirm_tasks' => 1, 'confirm_subtasks' => 1, 'current_password' => 'password']);
 
-        expect(json_encode($response->baseResponse->getSession()->get('errors')))->toContain('3 tasks')->toContain('trash');
+        expect(json_encode(session()->get('errors')))->toContain('3 tasks')->toContain('trash');
     });
 
     it('forbids deleting a project that is not archived', function () {

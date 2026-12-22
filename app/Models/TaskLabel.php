@@ -17,11 +17,17 @@ class TaskLabel extends Model
         'label_id',
     ];
 
+    /**
+     * @return BelongsTo<Task, $this>
+     */
     public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class);
     }
 
+    /**
+     * @return BelongsTo<Label, $this>
+     */
     public function label(): BelongsTo
     {
         return $this->belongsTo(Label::class);

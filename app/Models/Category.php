@@ -36,6 +36,9 @@ class Category extends Model
         'color',
     ];
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
@@ -43,6 +46,8 @@ class Category extends Model
 
     /**
      * Get all tasks for this category.
+     *
+     * @return HasMany<Task, $this>
      */
     public function tasks(): HasMany
     {

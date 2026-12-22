@@ -23,6 +23,8 @@ class ProjectService
     /**
      * Base query for every project the user can access: created by them,
      * belonging to a team they are in, or where they are a direct member.
+     *
+     * @return Builder<Project>
      */
     public function queryForUser(User $user): Builder
     {
@@ -48,7 +50,7 @@ class ProjectService
 
         $overrides = $project->members->keyBy('id');
 
-        $people = collect($project->team?->members ?? [])
+        $people = collect($project->team->members ?? [])
             ->when($project->team?->owner, fn (Collection $all, User $owner) => $all->push($owner))
             ->merge($project->members)
             ->when($project->creator, fn (Collection $all, User $creator) => $all->push($creator))

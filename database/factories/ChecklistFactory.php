@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Checklist;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

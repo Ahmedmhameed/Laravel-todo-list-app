@@ -5,11 +5,10 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
+pest()->extend(TestCase::class)->in('Feature');
 
 /**
  * Create a team and give an existing or new user the requested team role.
@@ -46,8 +45,19 @@ function projectTask(Project $project, ?User $creator = null): Task
 {
     return Task::factory()->create([
         'project_id' => $project->id,
-        'user_id' => $creator?->id ?? User::factory()->create()->id,
+        'user_id' => $creator->id ?? User::factory()->create()->id,
     ]);
+}
+
+/**
+ * An XPath query whose matches are elements, as every query in these tests is.
+ *
+ * @return DOMNodeList<DOMElement>
+ */
+function elementsAt(DOMXPath $xpath, string $query, ?DOMNode $context = null): DOMNodeList
+{
+    /** @var DOMNodeList<DOMElement> */
+    return $xpath->query($query, $context);
 }
 
 /**
@@ -65,10 +75,10 @@ function controlsIn(string $html, string $ability): array
     $controls = [];
 
     // The top bar repeats the create-task control on every page (walkthrough 7); the page's own controls are counted here.
-    foreach ($xpath->query('//*[@data-ability="'.$ability.'"][not(ancestor::header)]') as $wrapper) {
-        $control = $xpath->query('.//*[@data-ability-control]', $wrapper)->item(0);
+    foreach (elementsAt($xpath, '//*[@data-ability="'.$ability.'"][not(ancestor::header)]') as $wrapper) {
+        $control = elementsAt($xpath, './/*[@data-ability-control]', $wrapper)->item(0);
         $describedBy = $control?->getAttribute('aria-describedby');
-        $reason = $describedBy ? $xpath->query('.//*[@id="'.$describedBy.'"]', $wrapper)->item(0) : null;
+        $reason = $describedBy ? elementsAt($xpath, './/*[@id="'.$describedBy.'"]', $wrapper)->item(0) : null;
 
         $controls[] = [
             'target' => $wrapper->getAttribute('data-target'),

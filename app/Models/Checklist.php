@@ -19,6 +19,9 @@ class Checklist extends Model
         'order',
     ];
 
+    /**
+     * @return BelongsTo<Task, $this>
+     */
     public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class);

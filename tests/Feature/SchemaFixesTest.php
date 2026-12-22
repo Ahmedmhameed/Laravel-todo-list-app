@@ -92,6 +92,7 @@ describe('D2/D3: activity logs and events without a project or team', function (
         $id = match ($table) {
             'activity_logs' => ActivityLog::factory()->create()->id,
             'events' => Event::factory()->create()->id,
+            default => throw new InvalidArgumentException($table),
         };
 
         expect(fn () => DB::table($table)->where('id', $id)->update([$column => 999999]))
@@ -118,7 +119,7 @@ describe('D4: one role enum for invitations', function () {
     });
 
     it('no longer accepts the old reviewer role as a MemberRole', function () {
-        expect(MemberRole::tryFrom('reviewer'))->toBeNull();
+        expect(array_column(MemberRole::cases(), 'value'))->not->toContain('reviewer');
     });
 });
 

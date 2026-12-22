@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\User;
+use App\Models\UserSetting;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

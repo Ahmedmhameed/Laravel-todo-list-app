@@ -1,0 +1,16 @@
+# P4-01. Level 5 over the application and the tests, with no baseline.
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/mrpunyapal/peststan/extension.neon
+
+parameters:
+    level: 5
+    # Read enum and date casts from each model's casts() method.
+    parseModelCastsMethod: true
+    paths:
+        - app
+        - tests
+    peststan:
+        testCaseClass: Tests\TestCase
+        pestConfigFiles:
+            - tests/Pest.php

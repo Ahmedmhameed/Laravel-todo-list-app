@@ -21,6 +21,9 @@ class UserSetting extends Model
         'push_notifications',
     ];
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

@@ -27,17 +27,17 @@ it('keeps every dialog and the new task button inside the taskPage root', functi
     $html = $this->actingAs($user)->get(route('tasks.index', ['view' => $view]))->assertOk()->getContent();
     $xpath = tasksPageXpath($html);
 
-    $roots = $xpath->query('//*[@x-data="taskPage()"]');
+    $roots = elementsAt($xpath, '//*[@x-data="taskPage()"]');
     expect($roots)->toHaveCount(1);
 
     foreach (['createOpen', 'editOpen', 'deleteOpen', 'detailsOpen'] as $flag) {
-        $all = $xpath->query('//*[@x-show="'.$flag.'"]')->length;
-        $inside = $xpath->query('//*[@x-data="taskPage()"]//*[@x-show="'.$flag.'"]')->length;
+        $all = elementsAt($xpath, '//*[@x-show="'.$flag.'"]')->length;
+        $inside = elementsAt($xpath, '//*[@x-data="taskPage()"]//*[@x-show="'.$flag.'"]')->length;
 
         expect($all)->toBeGreaterThan(0)->and($inside)->toBe($all, "dialog {$flag} sits outside the taskPage root");
     }
 
-    expect($xpath->query('//*[@x-data="taskPage()"]//*[@data-ability="create" or @data-ability="createTask"]')->length)->toBeGreaterThan(0);
+    expect(elementsAt($xpath, '//*[@x-data="taskPage()"]//*[@data-ability="create" or @data-ability="createTask"]')->length)->toBeGreaterThan(0);
 })->with(['list', 'board', 'table']);
 
 it('has exactly one x-data root for the page content', function () {

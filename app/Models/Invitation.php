@@ -106,11 +106,17 @@ class Invitation extends Model
         $query->whereNull('accepted_at')->whereNull('revoked_at')->whereNull('declined_at')->where('expires_at', '>', now());
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function inviter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'invited_by');

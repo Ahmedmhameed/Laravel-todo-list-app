@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Gate;
 /**
  * Walkthrough group 4 (items 12 to 20): small defects in labels, badges, colors, titles,
  * messages and the disabled-control reason.
+ *
+ * @return DOMNodeList<DOMElement>
  */
 function polishNodes(string $html, string $query): DOMNodeList
 {
@@ -16,7 +18,7 @@ function polishNodes(string $html, string $query): DOMNodeList
     $dom = new DOMDocument;
     $dom->loadHTML('<?xml encoding="utf-8"?>'.$html);
 
-    return (new DOMXPath($dom))->query($query);
+    return elementsAt(new DOMXPath($dom), $query);
 }
 
 describe('12 disabled controls keep the reason out of the row', function () {

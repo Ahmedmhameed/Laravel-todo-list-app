@@ -8,6 +8,8 @@ use App\Models\User;
 /**
  * Walkthrough bug 8: /tasks shows search, status, priority and project controls, and they
  * change the results.
+ *
+ * @return DOMNodeList<DOMElement>
  */
 function filterBarNodes(string $html, string $query): DOMNodeList
 {
@@ -15,7 +17,7 @@ function filterBarNodes(string $html, string $query): DOMNodeList
     $dom = new DOMDocument;
     $dom->loadHTML('<?xml encoding="utf-8"?>'.$html);
 
-    return (new DOMXPath($dom))->query($query);
+    return elementsAt(new DOMXPath($dom), $query);
 }
 
 function filterBarWorld(): array

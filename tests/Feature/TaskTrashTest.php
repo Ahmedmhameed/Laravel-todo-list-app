@@ -126,6 +126,7 @@ describe('restore', function () {
             'owner', 'admin' => [$ownResponse->assertRedirect(), $othersResponse->assertRedirect()],
             'member' => [$ownResponse->assertRedirect(), $othersResponse->assertForbidden()],
             'viewer' => [$ownResponse->assertForbidden(), $othersResponse->assertForbidden()],
+            default => throw new InvalidArgumentException($role),
         };
 
         expect(isTrashed($own))->toBe($role === 'viewer')

@@ -86,7 +86,7 @@ class ReportController extends Controller
         return [
             [
                 ['Report', $data['team']->name],
-                ['Project', $data['project']?->name ?? 'All projects'],
+                ['Project', $data['project']->name ?? 'All projects'],
                 ['From', $data['from']->toDateString()],
                 ['To', $data['to']->toDateString()],
             ],

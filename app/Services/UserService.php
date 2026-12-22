@@ -176,7 +176,7 @@ class UserService
     /**
      * G24: whoever a task is handed to watches it, trashed tasks included.
      *
-     * @param  Collection<int, int>  $taskIds
+     * @param  \Illuminate\Support\Collection<int, int>  $taskIds
      */
     private function watchForNewCreators(\Illuminate\Support\Collection $taskIds): void
     {

@@ -346,6 +346,9 @@ class TaskController extends Controller
 
     /**
      * List view: bucket tasks into timeline groups based on their due date.
+     *
+     * @param  Builder<Task>  $query
+     * @return Collection<string, \Illuminate\Database\Eloquent\Collection<int, Task>>
      */
     private function buildListLayout(Builder $query): Collection
     {
@@ -378,6 +381,9 @@ class TaskController extends Controller
     /**
      * Board view: group tasks strictly by their status enum value. Every
      * status column is always present (even when empty) for a stable Kanban.
+     *
+     * @param  Builder<Task>  $query
+     * @return Collection<string, \Illuminate\Database\Eloquent\Collection<int, Task>>
      */
     private function buildBoardLayout(Builder $query): Collection
     {

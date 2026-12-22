@@ -30,6 +30,8 @@ class TeamService
 {
     /**
      * Base query for every team the user owns or belongs to.
+     *
+     * @return Builder<Team>
      */
     public function queryForUser(User $user): Builder
     {
@@ -531,7 +533,7 @@ class TeamService
             'team_id' => $team->id,
             'email' => $email,
             'role' => $role,
-            'invited_by' => $invitedBy?->id ?? $team->owner_id,
+            'invited_by' => $invitedBy->id ?? $team->owner_id,
             'token' => Invitation::hashToken($plainToken),
             'expires_at' => now()->addDays(7),
         ]);

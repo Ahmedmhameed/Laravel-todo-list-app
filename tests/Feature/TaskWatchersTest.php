@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Notification;
 /**
  * A project task created by a user outside the roster's roles, plus one user per role.
  *
- * @return array{team: Team, project: Project, task: Task, owner: User, admin: User, member: User, viewer: User}
+ * @return array{team: Team, project: Project, task: Task, owner: User, admin: User, admin2: User, member: User, member2: User, viewer: User}
  */
 function watchWorld(): array
 {

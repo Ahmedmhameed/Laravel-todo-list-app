@@ -34,7 +34,7 @@ class EventController extends Controller
 
         Event::create([
             ...$request->eventData(),
-            'team_id' => $project?->team_id ?? $team?->id,
+            'team_id' => $project->team_id ?? $team?->id,
             'project_id' => $project?->id,
             'created_by' => $user->id,
         ]);

@@ -21,7 +21,7 @@ function teamPageNode(string $html, string $query): ?DOMElement
     $dom = new DOMDocument;
     $dom->loadHTML('<?xml encoding="utf-8"?>'.$html);
 
-    $node = (new DOMXPath($dom))->query($query)->item(0);
+    $node = elementsAt(new DOMXPath($dom), $query)->item(0);
 
     return $node instanceof DOMElement ? $node : null;
 }

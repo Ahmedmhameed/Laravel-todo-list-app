@@ -60,6 +60,8 @@ class Task extends Model
     /**
      * A calendar date (G30): stored as `Y-m-d`, read as that day at midnight. It has no timezone,
      * so never convert it.
+     *
+     * @return Attribute<Carbon|null, DateTimeInterface|string|null>
      */
     protected function dueDate(): Attribute
     {
@@ -71,6 +73,8 @@ class Task extends Model
 
     /**
      * Get the user that owns the task.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -79,22 +83,33 @@ class Task extends Model
 
     /**
      * Get the category that owns the task.
+     *
+     * @return BelongsTo<Category, $this>
      */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return BelongsTo<Task, $this>
+     */
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Task::class, 'parent_task_id');
@@ -135,16 +150,25 @@ class Task extends Model
         return $levels;
     }
 
+    /**
+     * @return HasMany<Task, $this>
+     */
     public function subtasks(): HasMany
     {
         return $this->hasMany(Task::class, 'parent_task_id');
     }
 
+    /**
+     * @return HasMany<TaskAssignment, $this>
+     */
     public function assignments(): HasMany
     {
         return $this->hasMany(TaskAssignment::class);
     }
 
+    /**
+     * @return BelongsToMany<User, $this>
+     */
     public function assignees(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -154,6 +178,9 @@ class Task extends Model
             ->withTimestamps();
     }
 
+    /**
+     * @return BelongsToMany<User, $this>
+     */
     public function watchers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'task_watchers')->withTimestamps();
@@ -171,7 +198,7 @@ class Task extends Model
      * The one definition of overdue (G26): open, and due before the viewer's today (G29). A
      * task due today is not overdue. Returned as SQL so a single aggregate can count with it.
      *
-     * @return array{0: string, 1: array{0: string, 1: Carbon}}
+     * @return array{0: string, 1: array{0: string, 1: string}}
      */
     public static function overdueCondition(): array
     {
@@ -194,6 +221,9 @@ class Task extends Model
         return $this->status !== TaskStatus::Completed && $this->due_date !== null && $this->due_date->toDateString() < Display::today()->toDateString();
     }
 
+    /**
+     * @return HasMany<TaskComment, $this>
+     */
     public function comments(): HasMany
     {
         return $this->hasMany(TaskComment::class);
@@ -215,6 +245,9 @@ class Task extends Model
         ]);
     }
 
+    /**
+     * @return HasMany<Checklist, $this>
+     */
     public function checklist(): HasMany
     {
         return $this->hasMany(Checklist::class)->orderBy('order')->orderBy('id');
@@ -236,6 +269,9 @@ class Task extends Model
         });
     }
 
+    /**
+     * @return BelongsToMany<Label, $this>
+     */
     public function labels(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -244,6 +280,9 @@ class Task extends Model
         )->withTimestamps();
     }
 
+    /**
+     * @return HasMany<ActivityLog, $this>
+     */
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class);

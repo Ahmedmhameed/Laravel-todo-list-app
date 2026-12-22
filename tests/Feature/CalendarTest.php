@@ -73,10 +73,10 @@ function calendarCells(string $html, string $kind): array
     $xpath = new DOMXPath($dom);
     $cells = [];
 
-    foreach ($xpath->query('//*[@data-calendar-day]') as $day) {
+    foreach (elementsAt($xpath, '//*[@data-calendar-day]') as $day) {
         $ids = [];
 
-        foreach ($xpath->query('.//*[@data-calendar-'.$kind.']', $day) as $chip) {
+        foreach (elementsAt($xpath, './/*[@data-calendar-'.$kind.']', $day) as $chip) {
             $ids[] = (int) $chip->getAttribute('data-calendar-'.$kind);
         }
 

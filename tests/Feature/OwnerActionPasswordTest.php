@@ -44,6 +44,7 @@ function ownerAction(string $action, string $role): array
         'delete project' => [$send('delete', route('projects.destroy', $project), $counts), fn () => Project::find($project->id) === null, in_array($role, ['owner', 'admin'], true)],
         'change email' => [$send('post', route('dashboard.settings.update'), ['first_name' => 'A', 'email' => 'new@example.com']), fn () => $actor->fresh()->email === 'new@example.com', true],
         'change email (Fortify)' => [$send('put', route('user-profile-information.update'), ['name' => 'A', 'email' => 'new@example.com']), fn () => $actor->fresh()->email === 'new@example.com', true],
+        default => throw new InvalidArgumentException($action),
     };
 
     return ['actor' => $actor, 'run' => $run, 'done' => $done, 'allowed' => $allowed];

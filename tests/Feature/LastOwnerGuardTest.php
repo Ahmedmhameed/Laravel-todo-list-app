@@ -57,7 +57,7 @@ it('counts teams.owner_id as an owner even without a pivot row', function () {
 });
 
 it('is a domain exception', function () {
-    expect(new LastOwnerException)->toBeInstanceOf(DomainException::class);
+    expect((new ReflectionClass(LastOwnerException::class))->isSubclassOf(DomainException::class))->toBeTrue();
 });
 
 it('removes one of two owners', function () {
@@ -116,7 +116,7 @@ it('demotes one of two owners', function () {
 
     app(TeamService::class)->updateMemberRole($team, $second, 'admin');
 
-    expect($team->members()->where('users.id', $second->id)->first()->pivot->role)->toBe('admin');
+    expect($team->members()->where('users.id', $second->id)->first()->pivot->getAttribute('role'))->toBe('admin');
 });
 
 it('allows promotions and a no-op owner update on the only owner', function () {
@@ -127,5 +127,5 @@ it('allows promotions and a no-op owner update on the only owner', function () {
     app(TeamService::class)->updateMemberRole($team, $member, 'admin');
 
     expect($team->roleFor($owner))->toBe(MemberRole::Owner)
-        ->and($team->members()->where('users.id', $member->id)->first()->pivot->role)->toBe('admin');
+        ->and($team->members()->where('users.id', $member->id)->first()->pivot->getAttribute('role'))->toBe('admin');
 });

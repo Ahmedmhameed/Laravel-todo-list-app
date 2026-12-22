@@ -79,16 +79,25 @@ class Team extends Model
         return $this->archived_at !== null;
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
     }
 
+    /**
+     * @return HasMany<TeamMember, $this>
+     */
     public function memberships(): HasMany
     {
         return $this->hasMany(TeamMember::class);
     }
 
+    /**
+     * @return BelongsToMany<User, $this>
+     */
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -98,11 +107,17 @@ class Team extends Model
             ->withTimestamps();
     }
 
+    /**
+     * @return HasMany<Project, $this>
+     */
     public function projects(): HasMany
     {
         return $this->hasMany(Project::class);
     }
 
+    /**
+     * @return HasMany<Category, $this>
+     */
     public function categories(): HasMany
     {
         return $this->hasMany(Category::class);
@@ -118,21 +133,33 @@ class Team extends Model
         }
     }
 
+    /**
+     * @return HasMany<Label, $this>
+     */
     public function labels(): HasMany
     {
         return $this->hasMany(Label::class);
     }
 
+    /**
+     * @return HasMany<Invitation, $this>
+     */
     public function invitations(): HasMany
     {
         return $this->hasMany(Invitation::class);
     }
 
+    /**
+     * @return HasMany<Event, $this>
+     */
     public function events(): HasMany
     {
         return $this->hasMany(Event::class);
     }
 
+    /**
+     * @return HasMany<ActivityLog, $this>
+     */
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class);

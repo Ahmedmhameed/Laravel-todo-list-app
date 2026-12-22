@@ -18,7 +18,7 @@ function projectNode(string $html, string $query): ?DOMElement
     $dom = new DOMDocument;
     $dom->loadHTML('<?xml encoding="utf-8"?>'.$html);
 
-    $node = (new DOMXPath($dom))->query($query)->item(0);
+    $node = elementsAt(new DOMXPath($dom), $query)->item(0);
 
     return $node instanceof DOMElement ? $node : null;
 }
@@ -33,7 +33,7 @@ function taskIdsInGroup(string $html, string $status): array
     $dom->loadHTML('<?xml encoding="utf-8"?>'.$html);
     $ids = [];
 
-    foreach ((new DOMXPath($dom))->query('//*[@data-status-group="'.$status.'"]//*[@data-task-row]') as $row) {
+    foreach (elementsAt(new DOMXPath($dom), '//*[@data-status-group="'.$status.'"]//*[@data-task-row]') as $row) {
         $ids[] = (int) $row->getAttribute('data-task-row');
     }
 

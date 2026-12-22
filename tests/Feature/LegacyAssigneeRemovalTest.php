@@ -20,7 +20,7 @@ it('drops the legacy assignee_id column', function () {
 it('removes the single assignee relation and its fillable entry', function () {
     $task = new Task;
 
-    expect(method_exists($task, 'assignee'))->toBeFalse()
+    expect((new ReflectionClass($task))->hasMethod('assignee'))->toBeFalse()
         ->and($task->getFillable())->not->toContain('assignee_id');
 });
 

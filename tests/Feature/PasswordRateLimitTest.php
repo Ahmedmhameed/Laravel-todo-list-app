@@ -30,6 +30,7 @@ function tryPassword(string $form, User $user, string $password): TestResponse
         'remove passkey' => $from()->delete(route('passkey.destroy', $user->passkeys()->firstOrCreate(['credential_id' => 'c'.$user->id], ['name' => 'Key', 'credential' => []])), ['current_password' => $password]),
         'delete account' => $from()->delete(route('dashboard.account.destroy'), ['current_password' => $password, 'independent' => ['tasks' => 0, 'subtasks' => 0]]),
         'confirm password' => $from()->post('/user/confirm-password', ['password' => $password]),
+        default => throw new InvalidArgumentException($form),
     };
 }
 
@@ -60,6 +61,7 @@ function formWorked(string $form, User $user): bool
         'remove passkey' => $user->passkeys()->count() === 0,
         'delete account' => User::find($user->id) === null,
         'confirm password' => session()->has('auth.password_confirmed_at') && passwordMessage() === '',
+        default => throw new InvalidArgumentException($form),
     };
 }
 

@@ -20,7 +20,7 @@ class SettingsController extends Controller
         $nameParts = explode(' ', $user->name, 2);
 
         return view('dashboard.settings', [
-            'firstName' => $nameParts[0] ?? '',
+            'firstName' => $nameParts[0],
             'lastName' => $nameParts[1] ?? '',
             'email' => $user->email,
             'settings' => $settings,

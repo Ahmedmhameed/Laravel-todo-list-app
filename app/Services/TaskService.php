@@ -20,6 +20,8 @@ class TaskService
      * Base query for every task the user is allowed to see: owned, assigned,
      * or belonging to a project the user can access (project member, or the
      * default access every member of the project's team has).
+     *
+     * @return Builder<Task>
      */
     public function queryForUser(User $user): Builder
     {
@@ -274,7 +276,7 @@ class TaskService
      * ones included, plus all their descendants even if a legacy subtask sits outside.
      *
      * @param  array<int, int>  $projectIds
-     * @return Collection<int, object{id: int, parent_task_id: int|null, deleted_at: string|null}>
+     * @return Collection<int, \stdClass>
      */
     public function tasksRemovedWithProjects(array $projectIds): Collection
     {
@@ -287,7 +289,7 @@ class TaskService
      * Every task an account deletion removes (Q23): the user's independent tasks, trashed
      * ones included, plus all their descendants, whoever created them.
      *
-     * @return Collection<int, object{id: int, title: string, parent_task_id: int|null, deleted_at: string|null}>
+     * @return Collection<int, \stdClass>
      */
     public function independentTasksOf(User $user): Collection
     {
@@ -315,8 +317,8 @@ class TaskService
     /**
      * Add every descendant (trashed ones too) of the given task rows.
      *
-     * @param  Collection<int, object{id: int, title: string, parent_task_id: int|null, deleted_at: string|null}>  $roots
-     * @return Collection<int, object{id: int, title: string, parent_task_id: int|null, deleted_at: string|null}>
+     * @param  Collection<int, \stdClass>  $roots
+     * @return Collection<int, \stdClass>
      */
     private function withDescendants(Collection $roots): Collection
     {
@@ -339,7 +341,7 @@ class TaskService
     }
 
     /**
-     * @param  Collection<int, object{id: int, parent_task_id: int|null, deleted_at: string|null}>  $rows
+     * @param  Collection<int, \stdClass>  $rows
      */
     private function impactOf(Collection $rows): DeletionImpact
     {
@@ -351,7 +353,7 @@ class TaskService
     }
 
     /**
-     * @param  Collection<int, object{id: int}>  $rows
+     * @param  Collection<int, \stdClass>  $rows
      */
     private function purge(Collection $rows): void
     {
@@ -386,7 +388,7 @@ class TaskService
      * members of the target's team, or, for an independent target, the actor and their
      * teammates. Live tasks only. This is the Q21 warning shown before saving.
      *
-     * @return Collection<int, array{user_id: int, name: string, task_ids: list<int>}>
+     * @return Collection<int, array{user_id: int, name: string, task_ids: array<int, int>}>
      */
     public function assignmentsLostOnMove(Task $task, ?Project $target, User $actor): Collection
     {
@@ -409,7 +411,7 @@ class TaskService
      * and cancel the assignments that lose access there. A subtask cannot move away
      * from its parent on its own. Returns the cancelled assignments of live tasks.
      *
-     * @return Collection<int, array{user_id: int, name: string, task_ids: list<int>}>
+     * @return Collection<int, array{user_id: int, name: string, task_ids: array<int, int>}>
      *
      * @throws DomainException
      */
@@ -501,7 +503,7 @@ class TaskService
         }
 
         $task->assignees()->attach($user->id, [
-            'assigned_by' => $assignedBy?->id ?? $user->id,
+            'assigned_by' => $assignedBy->id ?? $user->id,
             'assigned_at' => now(),
         ]);
         $task->addWatcher($user);

@@ -39,22 +39,33 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
     /**
      * Get all tasks for this user.
+     *
+     * @return HasMany<Task, $this>
      */
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
     }
 
+    /**
+     * @return HasMany<Team, $this>
+     */
     public function ownedTeams(): HasMany
     {
         return $this->hasMany(Team::class, 'owner_id');
     }
 
+    /**
+     * @return HasMany<TeamMember, $this>
+     */
     public function teamMemberships(): HasMany
     {
         return $this->hasMany(TeamMember::class);
     }
 
+    /**
+     * @return BelongsToMany<Team, $this>
+     */
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -64,11 +75,17 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             ->withTimestamps();
     }
 
+    /**
+     * @return HasMany<Project, $this>
+     */
     public function createdProjects(): HasMany
     {
         return $this->hasMany(Project::class, 'created_by');
     }
 
+    /**
+     * @return BelongsToMany<Project, $this>
+     */
     public function projects(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -78,6 +95,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             ->withTimestamps();
     }
 
+    /**
+     * @return BelongsToMany<Task, $this>
+     */
     public function assignedTasks(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -87,26 +107,41 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             ->withTimestamps();
     }
 
+    /**
+     * @return HasMany<TaskComment, $this>
+     */
     public function taskComments(): HasMany
     {
         return $this->hasMany(TaskComment::class);
     }
 
+    /**
+     * @return HasMany<ActivityLog, $this>
+     */
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class);
     }
 
+    /**
+     * @return HasMany<Invitation, $this>
+     */
     public function invitations(): HasMany
     {
         return $this->hasMany(Invitation::class, 'invited_by');
     }
 
+    /**
+     * @return HasOne<UserSetting, $this>
+     */
     public function settings(): HasOne
     {
         return $this->hasOne(UserSetting::class);
     }
 
+    /**
+     * @return HasMany<Event, $this>
+     */
     public function events(): HasMany
     {
         return $this->hasMany(Event::class, 'created_by');

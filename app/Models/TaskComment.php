@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int|null $user_id null once the author's account is deleted
+ */
 #[ObservedBy(TaskCommentObserver::class)]
 class TaskComment extends Model
 {
@@ -32,11 +35,17 @@ class TaskComment extends Model
         return ['edited_at' => 'datetime'];
     }
 
+    /**
+     * @return BelongsTo<Task, $this>
+     */
     public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -47,14 +56,20 @@ class TaskComment extends Model
      */
     public function authorName(): string
     {
-        return $this->user?->name ?? 'deleted user';
+        return $this->user->name ?? 'deleted user';
     }
 
+    /**
+     * @return BelongsTo<TaskComment, $this>
+     */
     public function parent(): BelongsTo
     {
         return $this->belongsTo(TaskComment::class, 'parent_id');
     }
 
+    /**
+     * @return HasMany<TaskComment, $this>
+     */
     public function replies(): HasMany
     {
         return $this->hasMany(TaskComment::class, 'parent_id');

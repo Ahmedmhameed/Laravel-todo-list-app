@@ -33,6 +33,8 @@ class Display
 
     /**
      * A stored moment as the user's wall clock.
+     *
+     * @return ($moment is null ? null : Carbon)
      */
     public static function local(?CarbonInterface $moment, ?string $timezone = null): ?Carbon
     {

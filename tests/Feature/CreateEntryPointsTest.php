@@ -9,6 +9,8 @@ use App\Models\User;
  * Walkthrough bugs 7, 9 and 11: the top-bar Create Task button follows the create ability and
  * opens the dialog, the task dialog preselects the current project, and the project dialog
  * preselects the team and shows its validation error.
+ *
+ * @return DOMNodeList<DOMElement>
  */
 function createEntryNodes(string $html, string $query): DOMNodeList
 {
@@ -16,7 +18,7 @@ function createEntryNodes(string $html, string $query): DOMNodeList
     $dom = new DOMDocument;
     $dom->loadHTML('<?xml encoding="utf-8"?>'.$html);
 
-    return (new DOMXPath($dom))->query($query);
+    return elementsAt(new DOMXPath($dom), $query);
 }
 
 function createEntryTeamAs(string $role): array

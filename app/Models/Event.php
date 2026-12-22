@@ -60,16 +60,25 @@ class Event extends Model
             ->first();
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -81,11 +90,11 @@ class Event extends Model
      */
     public function localStart(): Carbon
     {
-        return $this->all_day ? $this->start->copy() : Display::local($this->start);
+        return $this->all_day ? Carbon::instance($this->start) : Display::local($this->start);
     }
 
     public function localEnd(): Carbon
     {
-        return $this->all_day ? $this->end->copy() : Display::local($this->end);
+        return $this->all_day ? Carbon::instance($this->end) : Display::local($this->end);
     }
 }

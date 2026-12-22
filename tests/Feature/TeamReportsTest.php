@@ -295,7 +295,7 @@ describe('csv export', function () {
 describe('the old mockup', function () {
     it('is gone', function () {
         expect(Route::has('dashboard.reports'))->toBeFalse()
-            ->and(view()->exists('dashboard.reports'))->toBeFalse();
+            ->and(file_exists(resource_path('views/dashboard/reports.blade.php')))->toBeFalse();
         $this->actingAs(User::factory()->create())->get('/dashboard/reports')->assertNotFound();
     });
 
