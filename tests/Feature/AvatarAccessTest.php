@@ -87,6 +87,36 @@ it('still counts an archived shared team', function () {
     assertSeesAvatar($mate, $owner);
 });
 
+it('lets the owner and a member who share only an archived team see each other (G40)', function () {
+    $owner = userWithAvatar();
+    $member = userWithAvatar();
+    [$team] = teamWithMember('owner', user: $owner);
+    teamWithMember('member', $team, $member);
+    $team->forceFill(['archived_at' => now()])->save();
+
+    assertSeesAvatar($member, $owner);
+    assertSeesAvatar($owner, $member);
+});
+
+it('ends access at once for a member removed from an archived team (G40)', function () {
+    $owner = userWithAvatar();
+    [$team] = teamWithMember('owner', user: $owner);
+    [, $member] = teamWithMember('member', $team);
+    $team->forceFill(['archived_at' => now()])->save();
+    $remove = fn () => $this->actingAs($owner)->delete(route('teams.members.destroy', [$team, $member->id]));
+
+    // An archived team is read-only (Q27): the removal is refused and nothing changes.
+    $remove();
+    assertSeesAvatar($member, $owner);
+
+    $this->actingAs($owner)->post(route('teams.restore', $team));
+    $remove();
+    $this->actingAs($owner)->post(route('teams.archive', $team));
+
+    expect($team->fresh()->isArchived())->toBeTrue();
+    $this->actingAs($member)->get($owner->avatarUrl())->assertNotFound();
+});
+
 it('answers a signed-in user who shares no team with 404', function () {
     $owner = userWithAvatar();
     teamSharedWith($owner);
