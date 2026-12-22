@@ -112,13 +112,13 @@ The calendar shows the due dates of the tasks the user can see (the task visibil
 |---|---|---|---|---|---|
 | See a team or project event | ✓ | ✓ | ✓ | ✓ | ✗ (404) |
 | Create a team or project event | ✓ | ✓ | ✓ | ✗ | ✗ (404) |
-| Edit or delete an event you created | ✓ | ✓ | ✓ | ✓ | ✗ (404) |
+| Edit or delete an event you created (G23: only while you may still create it) | ✓ | ✓ | ✓ | ✗ | ✗ (404) |
 | Edit or delete someone else's event | ✓ | ✓ | ✗ | ✗ | ✗ (404) |
 | Create, edit or delete while the project or its team is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ |
 
 A **personal event** has no team or project. Only its owner creates, sees, edits and deletes it; everyone else gets 404.
 
-**Rules in the code (P2-13):** `EventPolicy` (`view`, `create`, `update`, `delete`). The creator keeps edit and delete after becoming a viewer, as G22 says, but loses them with the event when they can no longer see it (404). On a project event the effective project role counts, so a team admin narrowed to viewer on that project cannot change someone else's event there. Where an event belongs is fixed when it is created. A scope the user cannot create in is listed, disabled, with the reason.
+**Rules in the code (P2-13):** `EventPolicy` (`view`, `create`, `update`, `delete`). A creator who is demoted to viewer loses edit and delete (G23), and one who can no longer see the event gets 404. On a project event the effective project role counts, so a team admin narrowed to viewer on that project cannot change someone else's event there. Where an event belongs is fixed when it is created. A scope the user cannot create in is listed, disabled, with the reason.
 
 **Routes:** `GET /dashboard/calendar` (`view` month or week, `date`, `team_id`, `project_id`; a team or project the user cannot see is 404), `GET calendar/tasks/{task}` (opens the task, visibility scope), `POST events`, `GET events/{event}` (the fragment in the dialog), `PATCH` and `DELETE events/{event}`. Events are read through `EventService::queryForUser`, tasks through `TaskService::queryForUser`.
 
