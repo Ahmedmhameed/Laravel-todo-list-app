@@ -28,8 +28,7 @@
                         Streamline your <span class="text-primary">workflow</span> with precision.
                     </h2>
                     <p class="mt-lg text-body-lg font-body-lg text-on-surface-variant leading-relaxed">
-                        Join thousands of high-performance teams using Apex Task to manage projects, track time, and
-                        automate productivity.
+                        Manage your projects and tasks with your team in Apex Task.
                     </p>
                 </div>
                 <!-- 3D Abstract Illustration (Using Placeholder with detailed prompt) -->
@@ -111,7 +110,7 @@
                             class="w-4 h-4 rounded border-outline-variant bg-surface-container-lowest text-primary focus:ring-primary focus:ring-offset-background"
                             id="remember" name="remember" type="checkbox" {{ old('remember') ? 'checked' : '' }} />
                         <label class="ml-sm font-label-md text-label-md text-on-surface-variant cursor-pointer select-none"
-                            for="remember">Remember me for 30 days</label>
+                            for="remember">Remember me</label>
                     </div>
                     <button
                         class="w-full h-12 login-gradient text-white font-headline-sm rounded-lg shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all active:scale-[0.98] mt-md"
