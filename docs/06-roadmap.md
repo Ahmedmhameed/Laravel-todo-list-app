@@ -57,7 +57,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P3-01 | Settings: password, 2FA enrollment and recovery codes, passkeys, avatar | P1-07 | L | F05, F06, F07 |
 | P3-02 | Apply theme, timezone and language settings. Remove duplicated inputs | none | S | F07 |
 | P3-03 | Redirect `/` to the dashboard for signed-in users. 403/404 pages. Empty states | P1-04 | S | |
-| P3-04 | Indexes on `tasks.status`, `due_date` and common FKs. Escape `LIKE` | P2-17 | S | F10 |
+| P3-04 | **Done.** Indexes on `tasks.status`, `due_date` and common FKs. Escape `LIKE` | P2-17 | S | F10 |
 | P3-05 | Remove dead code F34 to F37 (or implement saved filters) | P1-10 | S | F34 to F37 |
 | P3-06 | Use `password.confirm` before sensitive actions | P3-01 | S | F04 |
 

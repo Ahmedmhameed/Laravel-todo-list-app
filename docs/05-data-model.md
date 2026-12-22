@@ -1,6 +1,6 @@
 # 05. Data Model
 
-36 migration files in `database/migrations` create and change the tables below (users, cache and jobs come from the Laravel skeleton). There are 19 models and 19 factories, plus seeders chained in `DatabaseSeeder`.
+37 migration files in `database/migrations` create and change the tables below (users, cache and jobs come from the Laravel skeleton). There are 19 models and 19 factories, plus seeders chained in `DatabaseSeeder`.
 
 ## Relationship overview
 
@@ -45,7 +45,7 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 
 ## Known schema defects
 
-D1 to D5 were fixed in Phase 1 (P1-09, migrations dated 2026-12-20). D6 and D7 remain open. The table keeps the original description for history.
+D1 to D5 were fixed in Phase 1 (P1-09, migrations dated 2026-12-20). D7 was fixed in P3-04. D6 remains open. The table keeps the original description for history.
 
 | # | Defect | Effect | Fix |
 |---|---|---|---|
@@ -55,7 +55,35 @@ D1 to D5 were fixed in Phase 1 (P1-09, migrations dated 2026-12-20). D6 and D7 r
 | D4 (fixed) | Invitation roles (`reviewer`) differ from member roles (`viewer`) | Accepting an invite cannot map cleanly | Use one role enum for all three tables |
 | D5 (fixed) | Invitation `token` is plain, not unique, no default expiry | Guessable lifetime, collisions | Hash token, unique index, set `expires_at` |
 | D6 | Roles are DB `enum` columns | Changing allowed values needs a migration per driver (PostgreSQL uses a check constraint) | Decide the DB (Q4) before adding roles. Consider a PHP enum on a string column |
-| D7 | Many FKs have no indexes beyond the foreign key itself. No index on `tasks.status`, `tasks.due_date` | Slower filters at scale | Add composite indexes after Phase 2 |
+| D7 (fixed) | Many FKs have no indexes beyond the foreign key itself. No index on `tasks.status`, `tasks.due_date` | Slower filters at scale | Indexes added in P3-04, listed under Indexes |
+
+## Indexes
+
+Primary keys are left out. "Added (P3-04)" comes from `add_indexes_for_foreign_keys_and_list_filters`; neither PostgreSQL nor SQLite indexes a foreign key by itself.
+
+| Table | Added (P3-04) | Already there |
+|---|---|---|
+| `tasks` | `user_id`; `project_id`; `category_id`; `parent_task_id`; `status`; `due_date` | `deleted_with_task_id` |
+| `task_assignments` | `task_id`; `user_id`; `assigned_by` | none |
+| `task_comments` | `task_id`; `user_id`; `parent_id` | none |
+| `task_watchers` | `user_id` | unique (`task_id`, `user_id`) |
+| `task_labels` | `label_id` | unique (`task_id`, `label_id`) |
+| `checklists` | `task_id` | none |
+| `teams` | `owner_id` | unique `slug`; `archived_at` |
+| `team_members` | `team_id`; `user_id` | none |
+| `projects` | `team_id`; `created_by` | unique `slug` |
+| `project_members` | `project_id`; `user_id` | none |
+| `labels` | `team_id` | none |
+| `categories` | none | unique (`team_id`, `name`) |
+| `events` | `team_id`; `project_id`; `created_by` | none |
+| `invitations` | `team_id`; `invited_by` | unique `token`; (`email`, `team_id`) |
+| `activity_logs` | (`team_id`, `created_at`); `user_id`; `project_id`; `task_id` | none |
+| `notifications` | (`notifiable_id`, `read_at`) | (`notifiable_type`, `notifiable_id`) |
+| `user_settings` | `user_id` | none |
+| `users` | none | unique `email` |
+| `passkeys` | none | `user_id`; unique `credential_id` |
+
+Not indexed: the other columns that lists filter or sort on (`tasks.priority`, `created_at`, `deleted_at`; `projects.status`; names and titles; `events.start` and `end`). The `LIKE` filters match anywhere in the text, so a plain index would not help them.
 
 ## Legacy `assignee_id` vs `task_assignments` (resolved in P1-10)
 
