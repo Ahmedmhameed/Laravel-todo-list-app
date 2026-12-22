@@ -27,3 +27,19 @@ it('leaves no dead link and no support link on the sign-in pages', function (str
 
     expect(preg_match('/<a\b[^>]*>[^<]*Support/i', $html))->toBe(0);
 })->with(['/login', '/register', '/forgot-password']);
+
+it('says what the app does with passkeys, avatars and deletion', function (string $url, array $statements) {
+    $response = $this->get($url)->assertOk();
+
+    foreach ($statements as $statement) {
+        $response->assertSee($statement);
+    }
+})->with([
+    'privacy' => ['/privacy', [
+        'passkey', 'the private key stays on your device', 'avatar', 'Anyone who has its address can open it',
+        'Your avatar file, passkeys, settings and notifications are deleted',
+        'Invitations that others sent to your email address are kept',
+        'until it expires',
+    ]],
+    'terms' => ['/terms', ['passkey', 'does not ask for your password or a two-factor code', 'avatar']],
+]);
