@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-@php $theme = \App\Services\Display::theme(); @endphp
+@php $theme = rescue(fn () => \App\Services\Display::theme(), 'system', false); @endphp
 <html @class(['dark' => $theme === 'dark']) data-theme="{{ $theme }}" lang="en">
 
 <head>

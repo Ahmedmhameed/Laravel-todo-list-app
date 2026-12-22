@@ -30,9 +30,7 @@ foreach (['team', 'project', 'task', 'event'] as $parameter) {
     Route::pattern($parameter, '[0-9]+');
 }
 
-Route::get('/', function () {
-    return view('auth.login');
-});
+Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard.index') : view('auth.login'));
 
 // Public, for visitors who have no account yet (G28).
 Route::view('terms', 'legal.terms')->name('terms');
@@ -119,3 +117,6 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::delete('teams/{team}/categories/{category}', [TeamTagController::class, 'destroyCategory'])->whereNumber('category')->name('teams.categories.destroy');
     Route::resource('teams', TeamController::class)->except(['create', 'edit']);
 });
+
+// An unknown address still gets the session, so its 404 page knows who is signed in (G33).
+Route::fallback(fn () => abort(404));
