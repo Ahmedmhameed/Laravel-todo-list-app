@@ -122,6 +122,17 @@ A **personal event** has no team or project. Only its owner creates, sees, edits
 
 **Routes:** `GET /dashboard/calendar` (`view` month or week, `date`, `team_id`, `project_id`; a team or project the user cannot see is 404), `GET calendar/tasks/{task}` (opens the task, visibility scope), `POST events`, `GET events/{event}` (the fragment in the dialog), `PATCH` and `DELETE events/{event}`. Events are read through `EventService::queryForUser`, tasks through `TaskService::queryForUser`.
 
+## Reports (G25)
+
+A report is for one team and counts only tasks the reader can see.
+
+| Action | Owner | Admin | Member | Viewer | Non-member |
+|---|---|---|---|---|---|
+| See the team's reports page | ✓ | ✓ | ✓ | ✓ | ✗ (404) |
+| Export the report as CSV | ✓ | ✓ | ✓ | ✓ | ✗ (404) |
+
+Reading a report writes nothing, so an archived team or project can still be reported on. Archived projects are included and marked. The range is at most 366 days.
+
 **Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees change status and progress only, comment and watch (Q1); on an independent task the creator and assignees are the only people who can comment, and the creator may delete any comment there (G13). Subtasks of an independent task are independent (Q19). A task moved to no project keeps the assignees who share a team with the actor and loses the others, with the Q21 warning (G6).
 
 **Checklist routes (P2-06):** `GET tasks/{task}/checklist` (the fragment), `POST` (add), `PATCH tasks/{task}/checklist/{item}` (edit), `POST …/{item}/toggle` (tick, `updateProgress`), `POST …/{item}/move` (`direction` up or down), `DELETE …/{item}`. All but the tick use `update`. `TaskPolicy::updateProgress` now returns the denial reason like the other task abilities. Non-members get 404 through the task binding.
