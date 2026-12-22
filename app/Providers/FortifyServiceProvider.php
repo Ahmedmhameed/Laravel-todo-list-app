@@ -53,6 +53,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::authenticateUsing($this->signIn(...));
         Fortify::confirmPasswordsUsing($this->confirmPassword(...));
         RateLimiter::for('login', fn () => Limit::none());
+        RateLimiter::for('confirm-password', fn () => Limit::none());
 
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
