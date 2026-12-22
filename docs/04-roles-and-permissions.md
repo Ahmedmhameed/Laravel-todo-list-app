@@ -104,6 +104,20 @@ Team role is the default on every project in the team. A project role **override
 | Restore a task from the Trash (Q20, P2-16): same people as delete, never while the project or its team is archived (Q27), never while the parent is still in the trash (G10) | ✓ | own tasks only | ✗ | ✗ | ✓ (independent tasks) | ✗ |
 | Any change while the project is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 
+## Calendar and event permissions (G22)
+
+The calendar shows the due dates of the tasks the user can see (the task visibility scope) and the events the user can see. The role below is the team role, or for an event of a project the effective project role (Q3).
+
+| Action | Owner | Admin | Member | Viewer | Non-member |
+|---|---|---|---|---|---|
+| See a team or project event | ✓ | ✓ | ✓ | ✓ | ✗ (404) |
+| Create a team or project event | ✓ | ✓ | ✓ | ✗ | ✗ (404) |
+| Edit or delete an event you created | ✓ | ✓ | ✓ | ✓ | ✗ (404) |
+| Edit or delete someone else's event | ✓ | ✓ | ✗ | ✗ | ✗ (404) |
+| Create, edit or delete while the project or its team is archived (Q27) | ✗ | ✗ | ✗ | ✗ | ✗ |
+
+A **personal event** has no team or project. Only its owner creates, sees, edits and deletes it; everyone else gets 404.
+
 **Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees change status and progress only, comment and watch (Q1); on an independent task the creator and assignees are the only people who can comment, and the creator may delete any comment there (G13). Subtasks of an independent task are independent (Q19). A task moved to no project keeps the assignees who share a team with the actor and loses the others, with the Q21 warning (G6).
 
 **Checklist routes (P2-06):** `GET tasks/{task}/checklist` (the fragment), `POST` (add), `PATCH tasks/{task}/checklist/{item}` (edit), `POST …/{item}/toggle` (tick, `updateProgress`), `POST …/{item}/move` (`direction` up or down), `DELETE …/{item}`. All but the tick use `update`. `TaskPolicy::updateProgress` now returns the denial reason like the other task abilities. Non-members get 404 through the task binding.
