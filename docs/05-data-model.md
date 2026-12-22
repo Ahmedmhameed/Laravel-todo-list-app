@@ -44,7 +44,7 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 
 `notification_settings` was dropped in P3-05 (`drop_notification_settings_table`).
 
-**Times (G29):** every timestamp and `dateTime` column holds UTC. A due date typed as a day is stored as the start of that day in the typist's timezone, so it can be the previous date in UTC. All day events (`00:00` to `23:59`) and the `projects` date columns are calendar dates and are not converted.
+**Times (G29):** every timestamp and `dateTime` column holds UTC. `tasks.due_date` is the exception (G30): a `date` column, a calendar day with no time or timezone. All day events (`00:00` to `23:59`) and the `projects` date columns are calendar dates and are not converted.
 
 ## Known schema defects
 
