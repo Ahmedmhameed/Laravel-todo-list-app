@@ -9,10 +9,10 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * G35: one avatar per user on the public disk, initials without one, changed only by its owner
+ * G35: one avatar per user on the private disk, initials without one, changed only by its owner
  * and seen by team mates wherever they already see that person.
  */
-beforeEach(fn () => Storage::fake('public'));
+beforeEach(fn () => Storage::fake('local'));
 
 function uploadAvatar(User $user, UploadedFile $file)
 {
@@ -48,8 +48,8 @@ it('saves a valid image and shows it', function (string $name) {
 
     $path = $user->fresh()->avatar_path;
     expect($path)->toStartWith('avatars/')->not->toContain('me.');
-    Storage::disk('public')->assertExists($path);
-    $this->get(route('dashboard.settings'))->assertSee(Storage::disk('public')->url($path), false);
+    Storage::disk('local')->assertExists($path);
+    $this->get(route('dashboard.settings'))->assertSee($user->fresh()->avatarUrl(), false);
 })->with(['me.png', 'me.jpg', 'me.webp']);
 
 it('refuses a file that is too large, the wrong type, or missing', function (Closure $file) {
@@ -58,7 +58,7 @@ it('refuses a file that is too large, the wrong type, or missing', function (Clo
     uploadAvatar($user, $file())->assertSessionHasErrorsIn('avatar', 'avatar');
 
     expect($user->fresh()->avatar_path)->toBeNull()
-        ->and(Storage::disk('public')->allFiles())->toBe([]);
+        ->and(Storage::disk('local')->allFiles())->toBe([]);
 })->with([
     'over 2 MB' => [fn () => UploadedFile::fake()->image('big.png')->size(2049)],
     'a PDF' => [fn () => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf')],
@@ -89,7 +89,7 @@ it('deletes the old file when the avatar is replaced', function () {
     $second = $user->fresh()->avatar_path;
 
     expect($second)->not->toBe($first)
-        ->and(Storage::disk('public')->allFiles())->toBe([$second]);
+        ->and(Storage::disk('local')->allFiles())->toBe([$second]);
 });
 
 it('keeps the old avatar when the new file is refused', function () {
@@ -100,7 +100,7 @@ it('keeps the old avatar when the new file is refused', function () {
     uploadAvatar($user, UploadedFile::fake()->create('cv.pdf', 10, 'application/pdf'));
 
     expect($user->fresh()->avatar_path)->toBe($first);
-    Storage::disk('public')->assertExists($first);
+    Storage::disk('local')->assertExists($first);
 });
 
 it('restores the initials when the avatar is removed', function () {
@@ -110,8 +110,8 @@ it('restores the initials when the avatar is removed', function () {
     $this->actingAs($user)->delete(route('dashboard.avatar.destroy'))->assertSessionHasNoErrors();
 
     expect($user->fresh()->avatar_path)->toBeNull()
-        ->and(Storage::disk('public')->allFiles())->toBe([]);
-    $this->get(route('dashboard.settings'))->assertSee('data-initials="MM"', false)->assertDontSee('/storage/avatars/', false);
+        ->and(Storage::disk('local')->allFiles())->toBe([]);
+    $this->get(route('dashboard.settings'))->assertSee('data-initials="MM"', false)->assertDontSee('/avatars/', false);
 });
 
 it('changes only the signed-in user\'s avatar', function () {
@@ -124,14 +124,14 @@ it('changes only the signed-in user\'s avatar', function () {
     $this->actingAs($other)->delete(route('dashboard.avatar.destroy'), ['user_id' => $owner->id]);
 
     expect($owner->fresh()->avatar_path)->toBe($mine);
-    Storage::disk('public')->assertExists($mine);
+    Storage::disk('local')->assertExists($mine);
 });
 
 it('refuses a guest', function () {
     $this->post(route('dashboard.avatar.store'), ['avatar' => UploadedFile::fake()->image('me.png')])->assertRedirect(route('login'));
     $this->delete(route('dashboard.avatar.destroy'))->assertRedirect(route('login'));
 
-    expect(Storage::disk('public')->allFiles())->toBe([]);
+    expect(Storage::disk('local')->allFiles())->toBe([]);
 });
 
 it('deletes the file with the account', function () {
@@ -140,7 +140,7 @@ it('deletes the file with the account', function () {
 
     app(UserService::class)->deleteAccount($user->fresh(), ['independent' => ['tasks' => 0, 'subtasks' => 0]]);
 
-    expect(Storage::disk('public')->allFiles())->toBe([]);
+    expect(Storage::disk('local')->allFiles())->toBe([]);
 });
 
 it('shows a team mate\'s image, or their initials, on team and task screens', function (bool $hasImage) {
@@ -150,7 +150,7 @@ it('shows a team mate\'s image, or their initials, on team and task screens', fu
         uploadAvatar($mate, UploadedFile::fake()->image('mona.png'));
     }
 
-    $expected = $hasImage ? Storage::disk('public')->url($mate->fresh()->avatar_path) : 'data-initials="MM"';
+    $expected = $hasImage ? $mate->fresh()->avatarUrl() : 'data-initials="MM"';
 
     $pages = [
         'team cards' => route('teams.index'),
@@ -175,7 +175,7 @@ it('gives the task dialog the assignee\'s image and initials', function () {
 
     uploadAvatar($mate, UploadedFile::fake()->image('mona.png'));
 
-    expect($task->fresh()->dialogPayload($owner)['assignee_avatar_url'])->toBe(Storage::disk('public')->url($mate->fresh()->avatar_path));
+    expect($task->fresh()->dialogPayload($owner)['assignee_avatar_url'])->toBe($mate->fresh()->avatarUrl());
 
     $this->actingAs($owner)->get(route('tasks.index'))->assertSee('data-dialog-assignee-avatar', false);
 });

@@ -12,7 +12,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passkeys\Contracts\PasskeyUser;
 use Laravel\Passkeys\PasskeyAuthenticatable;
@@ -158,8 +157,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return mb_strtoupper(implode('', array_map(fn (string $word): string => mb_substr($word, 0, 1), array_slice($words, 0, 2))));
     }
 
+    /**
+     * The one place an avatar address is built (G38). Null without an avatar.
+     */
     public function avatarUrl(): ?string
     {
-        return $this->avatar_path === null ? null : Storage::disk('public')->url($this->avatar_path);
+        return $this->avatar_path === null ? null : route('avatars.show', basename($this->avatar_path));
     }
 }

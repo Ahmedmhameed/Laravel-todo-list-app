@@ -137,7 +137,7 @@ class UserService
      */
     public function replaceAvatar(User $user, UploadedFile $file): void
     {
-        $path = $file->store('avatars', 'public');
+        $path = $file->store('avatars', 'local');
 
         if ($path === false) {
             throw new RuntimeException('The avatar could not be stored.');
@@ -158,7 +158,7 @@ class UserService
     private function deleteAvatarFile(?string $path): void
     {
         if ($path !== null) {
-            Storage::disk('public')->delete($path);
+            Storage::disk('local')->delete($path);
         }
     }
 

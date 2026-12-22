@@ -37,6 +37,9 @@ Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard.index') 
 Route::view('terms', 'legal.terms')->name('terms');
 Route::view('privacy', 'legal.privacy')->name('privacy');
 
+// Signed-in users only, checked in the controller so that a guest gets 404 and not a redirect (G38).
+Route::get('avatars/{file}', [AvatarController::class, 'show'])->where('file', '[A-Za-z0-9]+\.[a-z]+')->name('avatars.show');
+
 Route::group([
     'as' => 'dashboard.',
     'prefix' => 'dashboard',

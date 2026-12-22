@@ -3,17 +3,42 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\AvatarRequest;
+use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * The signed-in user's own avatar (G35). No route takes a user id.
+ * Avatars (G35, G38). Upload and removal are of the signed-in user's own: no route takes a user
+ * id. A file is streamed only to a signed-in user.
  */
 class AvatarController extends Controller
 {
     public function __construct(private readonly UserService $users) {}
+
+    /**
+     * The address holds the file's random name, not a user id, so pictures cannot be listed by
+     * counting. A guest gets 404, not a redirect to sign-in.
+     */
+    public function show(Request $request, string $file): StreamedResponse
+    {
+        abort_unless($request->user() !== null, 404);
+
+        $path = 'avatars/'.$file;
+
+        abort_unless(User::query()->where('avatar_path', $path)->exists() && Storage::disk('local')->exists($path), 404);
+
+        // An image is not a page: without this the session would remember it as the previous one.
+        $request->headers->set('X-Requested-With', 'XMLHttpRequest');
+
+        return Storage::disk('local')->response($path, null, [
+            'Cache-Control' => 'private, no-cache',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
 
     public function store(AvatarRequest $request): RedirectResponse
     {
