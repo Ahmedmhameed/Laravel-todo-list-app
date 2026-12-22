@@ -33,6 +33,10 @@ Route::get('/', function () {
     return view('auth.login');
 });
 
+// Public, for visitors who have no account yet (G28).
+Route::view('terms', 'legal.terms')->name('terms');
+Route::view('privacy', 'legal.privacy')->name('privacy');
+
 Route::group([
     'as' => 'dashboard.',
     'prefix' => 'dashboard',

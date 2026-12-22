@@ -162,11 +162,9 @@
                 <footer
                     class="pt-2xl border-t border-outline-variant/10 flex flex-wrap justify-center lg:justify-start gap-lg">
                     <a class="text-label-md font-label-md text-outline hover:text-on-surface transition-colors"
-                        href="#">Privacy Policy</a>
+                        href="{{ route('privacy') }}">Privacy Policy</a>
                     <a class="text-label-md font-label-md text-outline hover:text-on-surface transition-colors"
-                        href="#">Terms of Service</a>
-                    <a class="text-label-md font-label-md text-outline hover:text-on-surface transition-colors"
-                        href="#">Contact Support</a>
+                        href="{{ route('terms') }}">Terms of Service</a>
                 </footer>
             </div>
             <!-- Absolute decorative glow for mobile/small screens -->

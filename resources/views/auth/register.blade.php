@@ -203,8 +203,8 @@
                         </button>
                         <p class="text-center font-label-md text-label-md text-on-surface-variant px-md leading-relaxed">
                             By creating an account, you agree to our
-                            <a class="text-primary hover:underline" href="#">Terms of Service</a> and
-                            <a class="text-primary hover:underline" href="#">Privacy Policy</a>.
+                            <a class="text-primary hover:underline" href="{{ route('terms') }}">Terms of Service</a> and
+                            <a class="text-primary hover:underline" href="{{ route('privacy') }}">Privacy Policy</a>.
                         </p>
                     </div>
                 </form>
