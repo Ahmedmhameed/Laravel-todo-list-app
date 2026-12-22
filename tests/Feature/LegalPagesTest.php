@@ -36,10 +36,18 @@ it('says what the app does with passkeys, avatars and deletion', function (strin
     }
 })->with([
     'privacy' => ['/privacy', [
-        'passkey', 'the private key stays on your device', 'avatar', 'Anyone who has its address can open it',
+        'passkey', 'the private key stays on your device', 'Avatar images are shown only to signed-in users',
+        'If two-factor authentication is on, you are still asked for a code',
         'Your avatar file, passkeys, settings and notifications are deleted',
         'Invitations that others sent to your email address are kept',
         'until it expires',
     ]],
-    'terms' => ['/terms', ['passkey', 'does not ask for your password or a two-factor code', 'avatar']],
+    'terms' => ['/terms', [
+        'passkey', 'does not ask for your password', 'If two-factor authentication is on, you are still asked for a code',
+        'Avatar images are shown only to signed-in users',
+    ]],
 ]);
+
+it('no longer says an avatar is open to anyone or that a passkey skips the code', function (string $url) {
+    $this->get($url)->assertOk()->assertDontSee('public web address')->assertDontSee('or a two-factor code');
+})->with(['/terms', '/privacy']);

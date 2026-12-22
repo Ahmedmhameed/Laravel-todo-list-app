@@ -9,7 +9,7 @@
     <h2>What is kept</h2>
     <ul>
         <li>Your account: name, email address, a hash of your password (not the password itself), your two-factor secret and recovery codes (encrypted), and your settings (timezone, theme and notification choices).</li>
-        <li>If you set up a passkey: its public key, the name you gave it, and when it was added and last used. With a passkey the private key stays on your device and is never sent to the app.</li>
+        <li>If you set up a passkey: its public key, the name you gave it, and when it was added and last used. With a passkey the private key stays on your device and is never sent to the app. Signing in with a passkey does not ask for your password. If two-factor authentication is on, you are still asked for a code.</li>
         <li>If you upload an avatar: that image, until you replace or remove it.</li>
         <li>What you create or are part of: teams and memberships, projects, tasks, subtasks, checklists, comments, events, labels, invitations you send, and which tasks you are assigned to or watch.</li>
         <li>A history of changes (the activity log) and your notifications.</li>
@@ -17,7 +17,7 @@
     </ul>
 
     <h2>Who sees it</h2>
-    <p>Members of your teams see your name and the team content their role allows, and your email address where you are invited or listed as a member. Your team members also see your avatar beside your name. The image is stored at a public web address with a random name: it is not listed anywhere, but it is not protected by sign-in. Anyone who has its address can open it. Whoever runs the server this app is on can read the database.</p>
+    <p>Members of your teams see your name and the team content their role allows, and your email address where you are invited or listed as a member. Your team members also see your avatar beside your name. Avatar images are shown only to signed-in users: signed out, the address of an image shows nothing. Its address has a random name, and any signed-in user who has that address can open it. Whoever runs the server this app is on can read the database.</p>
 
     <h2>Email</h2>
     <p>Your email address is used to confirm your account, to reset your password, to send team invitations, and to tell you about tasks: being assigned, new comments and status changes. You can turn task notification email off in Settings. Account and invitation email is still sent.</p>
