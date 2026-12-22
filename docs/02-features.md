@@ -2,7 +2,7 @@
 
 Status labels are defined in [README.md](README.md). "Target" is the behaviour v1 should reach.
 
-**Tally (after G34):** Done 23 · Partial 9 · UI mockup only 0 · Missing 2 · Dead code 1 · Removed 3 · Planned 1 (39 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
+**Tally (after G35):** Done 24 · Partial 9 · UI mockup only 0 · Missing 2 · Dead code 1 · Removed 3 · Planned 1 (40 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
 
 **Phase 4 (quality and delivery):** P4-01 to P4-06 are done: PHPStan level 5, a CI workflow (passing on GitHub), the README, the [production checklist](09-production-checklist.md) and demo data with screenshots.
 
@@ -16,7 +16,8 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 | F04 | Password confirmation | **Done** | P3-01 (G31) and P3-06 (G33): security and account changes, team transfer, team delete, project hard delete and an email change each ask for the current password (`AskForCurrentPassword`), under the G32 limit. Passkey registration also uses Fortify's confirm step | Keep |
 | F05 | Two-factor authentication | **Done** | P3-01: Settings, Security tab: enable (QR code and key), confirm with a code, recovery codes shown once, disable. Enable and disable ask for the current password (G31). Code or recovery code asked at sign-in | Keep |
 | F06 | Passkeys | **Done** | P3-01: Settings, Security tab lists, adds and removes passkeys, each with the current password (`laravel/passkeys`, installed with Fortify). G34: "Sign in with a passkey" on the sign-in page, without the password and outside the wrong-password limit (G32); a sign-in by passkey asks for no two-factor code. Passkeys cannot be renamed | Rename |
-| F07 | Settings | **Partial** | Profile, notification, timezone and theme settings are saved (P3-02, G29). P3-01: password change, 2FA, passkeys and account deletion (G31, G24). Due dates are calendar dates (G30). No avatar or language form | Avatar upload and initials (G35, decided); language |
+| F07 | Settings | **Partial** | Profile, notification, timezone and theme settings are saved (P3-02, G29). P3-01: password change, 2FA, passkeys and account deletion (G31, G24). Due dates are calendar dates (G30). Avatar: F40 (G35). No language form | Language |
+| F40 | Avatar | **Done** | G35: upload and remove on Settings, Profile, with a preview. JPG, PNG or WebP up to 2 MB (`AvatarRequest`), on the public disk under a random name, old file deleted on replace, remove and account deletion. Initials without one (`x-user-avatar`): sidebar, top bar, team cards and members, project cards and page, task list, board, table and dialog, watchers | Keep |
 
 ## B. Tasks
 

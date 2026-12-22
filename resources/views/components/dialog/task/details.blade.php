@@ -95,7 +95,18 @@ Task Details Dialog
                     <div
                         class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
                         <template x-if="detailsTask.assignee_name">
-                            <span class="text-sm" x-text="detailsTask.assignee_name"></span>
+                            <span class="flex items-center gap-2">
+                                <span data-dialog-assignee-avatar aria-hidden="true">
+                                    <template x-if="detailsTask.assignee_avatar_url">
+                                        <img class="w-6 h-6 rounded-full object-cover" :src="detailsTask.assignee_avatar_url" alt="">
+                                    </template>
+                                    <template x-if="!detailsTask.assignee_avatar_url">
+                                        <span class="flex w-6 h-6 items-center justify-center rounded-full bg-surface-container-highest text-[10px] font-bold text-on-surface-variant"
+                                            x-text="detailsTask.assignee_initials"></span>
+                                    </template>
+                                </span>
+                                <span class="text-sm" x-text="detailsTask.assignee_name"></span>
+                            </span>
                         </template>
                         <template x-if="!detailsTask.assignee_name">
                             <span class="text-sm text-on-surface-variant">Unassigned</span>

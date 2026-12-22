@@ -45,14 +45,6 @@
         ->map(fn (string $word): string => \Illuminate\Support\Str::substr($word, 0, 1))
         ->join('');
     $initials = \Illuminate\Support\Str::upper($initials);
-
-    $memberInitials = fn (\App\Models\User $user): string => \Illuminate\Support\Str::upper(
-        (string) \Illuminate\Support\Str::of($user->name)
-            ->explode(' ')
-            ->take(2)
-            ->map(fn (string $word): string => \Illuminate\Support\Str::substr($word, 0, 1))
-            ->join('')
-    );
 @endphp
 
 <div data-team-card
@@ -111,7 +103,7 @@
     <div class="flex items-center justify-between mt-auto">
         <div class="flex -space-x-2">
             @forelse ($visibleMembers as $member)
-                <x-ui.avatar size="md" fallback="{{ $memberInitials($member) }}" />
+                <x-user-avatar :user="$member" />
             @empty
                 <x-ui.avatar size="md" fallback="0" />
             @endforelse

@@ -146,7 +146,8 @@
                                             'project_id' => $task->project_id,
                                             'project_name' => $task->project?->name,
                                             'assignee_name' => $task->assignees->first()?->name,
-                                            'assignee_initials' => $task->assignees->first() ? strtoupper(substr($task->assignees->first()->name, 0, 2)) : null,
+                                            'assignee_initials' => $task->assignees->first()?->initials(),
+                                            'assignee_avatar_url' => $task->assignees->first()?->avatarUrl(),
                                             'category_id' => $task->category_id,
                                             ...$task->tagPayload(),
                                             'parent_task_id' => $task->parent_task_id,
@@ -214,8 +215,7 @@
 
                                         {{-- Assignee Avatar --}}
                                         @if ($task->assignees->first())
-                                            <x-ui.avatar :src="$task->assignees->first()->profile_photo_url ?? null" :alt="$task->assignees->first()->name"
-                                                :fallback="strtoupper(substr($task->assignees->first()->name, 0, 2))" size="sm" class="shrink-0" />
+                                            <x-user-avatar :user="$task->assignees->first()" size="sm" class="shrink-0" />
                                         @endif
 
                                         {{-- Actions --}}
@@ -288,7 +288,8 @@
                                             'project_id' => $task->project_id,
                                             'project_name' => $task->project?->name,
                                             'assignee_name' => $task->assignees->first()?->name,
-                                            'assignee_initials' => $task->assignees->first() ? strtoupper(substr($task->assignees->first()->name, 0, 2)) : null,
+                                            'assignee_initials' => $task->assignees->first()?->initials(),
+                                            'assignee_avatar_url' => $task->assignees->first()?->avatarUrl(),
                                             'category_id' => $task->category_id,
                                             ...$task->tagPayload(),
                                             'parent_task_id' => $task->parent_task_id,
@@ -334,8 +335,7 @@
                                         {{-- Footer: avatar + metadata icons + actions --}}
                                         <div class="flex items-center justify-between">
                                             @if ($task->assignees->first())
-                                                <x-ui.avatar :src="$task->assignees->first()->profile_photo_url ?? null" :alt="$task->assignees->first()->name"
-                                                    :fallback="strtoupper(substr($task->assignees->first()->name, 0, 2))" size="sm" />
+                                                <x-user-avatar :user="$task->assignees->first()" size="sm" />
                                             @else
                                                 <div></div>
                                             @endif
@@ -430,7 +430,8 @@
                                             'project_id' => $task->project_id,
                                             'project_name' => $task->project?->name,
                                             'assignee_name' => $task->assignees->first()?->name,
-                                            'assignee_initials' => $task->assignees->first() ? strtoupper(substr($task->assignees->first()->name, 0, 2)) : null,
+                                            'assignee_initials' => $task->assignees->first()?->initials(),
+                                            'assignee_avatar_url' => $task->assignees->first()?->avatarUrl(),
                                             'category_id' => $task->category_id,
                                             ...$task->tagPayload(),
                                             'parent_task_id' => $task->parent_task_id,
@@ -490,9 +491,7 @@
                                         <td class="p-4">
                                             @if ($task->assignees->first())
                                                 <div class="flex items-center gap-2">
-                                                    <x-ui.avatar :src="$task->assignees->first()->profile_photo_url ?? null"
-                                                        :alt="$task->assignees->first()->name"
-                                                        :fallback="strtoupper(substr($task->assignees->first()->name, 0, 2))" size="sm" />
+                                                    <x-user-avatar :user="$task->assignees->first()" size="sm" />
                                                     <span class="text-body-md truncate">{{ $task->assignees->first()->name }}</span>
                                                 </div>
                                             @else

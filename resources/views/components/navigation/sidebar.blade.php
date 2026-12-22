@@ -35,8 +35,7 @@
 
 
         <div class="flex items-center gap-3 px-sm pt-md border-t border-outline-variant/10">
-            <img class="w-8 h-8 rounded-full bg-surface-container-highest object-cover"
-                src="{{ Auth::user()->profile_photo_url ?? asset('user.png') }}" />
+            <x-user-avatar :user="Auth::user()" class="shrink-0" />
             <div class="flex-1 min-w-0">
                 <p class="font-label-md text-label-md text-on-surface truncate">{{ Auth::user()->name }}</p>
                 <p class="text-[10px] text-on-surface-variant truncate">{{ Auth::user()->email }}</p>

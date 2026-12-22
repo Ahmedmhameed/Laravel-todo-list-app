@@ -88,18 +88,28 @@
                                 </section>
                             </div>
                             <div class="col-span-12 lg:col-span-4 space-y-lg">
-                                <!-- Avatar Upload -->
-                                <section class="glass-card rounded-2xl p-xl flex flex-col items-center text-center">
-                                    <div class="relative group">
-                                        <div
-                                            class="w-32 h-32 rounded-3xl overflow-hidden border-2 border-primary/30 group-hover:border-primary transition-all">
-                                            <img class="w-full h-full object-cover"
-                                                src="{{ asset('user.png') }}" />
-                                        </div>
-                                        <button type="button"
-                                            class="absolute -bottom-2 -right-2 w-10 h-10 bg-primary text-on-primary rounded-xl flex items-center justify-center shadow-lg hover:scale-110 transition-transform">
-                                            <span class="material-symbols-outlined text-[18px]">photo_camera</span>
-                                        </button>
+                                <!-- Avatar (G35). Its inputs belong to the forms after the settings form. -->
+                                <section class="glass-card rounded-2xl p-xl flex flex-col items-center text-center gap-sm"
+                                    data-avatar-card x-data="{ preview: null }">
+                                    <img x-show="preview" :src="preview" alt="Preview of the new avatar" style="display: none"
+                                        class="w-32 h-32 rounded-full border-2 border-primary/30 object-cover">
+                                    <div x-show="!preview">
+                                        <x-user-avatar :user="$user" size="xl" />
+                                    </div>
+                                    <label for="avatar" class="text-label-md text-on-surface-variant">JPG, PNG or WebP, up to 2 MB</label>
+                                    <input id="avatar" type="file" name="avatar" form="avatar-form" required
+                                        accept="image/jpeg,image/png,image/webp" class="w-full text-body-md"
+                                        @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null">
+                                    @error('avatar', 'avatar')
+                                        <p role="alert" class="text-body-md text-error">{{ $message }}</p>
+                                    @enderror
+                                    <div class="flex flex-wrap justify-center gap-sm">
+                                        <button type="submit" form="avatar-form"
+                                            class="px-lg py-sm rounded-xl bg-primary text-on-primary font-bold">Upload</button>
+                                        @if ($user->avatar_path)
+                                            <button type="submit" form="avatar-remove-form" formnovalidate
+                                                class="px-lg py-sm rounded-xl border border-outline-variant/50 text-on-surface">Remove</button>
+                                        @endif
                                     </div>
                                     <h4 class="mt-lg font-headline-sm text-headline-sm">{{ Auth::user()->name }}</h4>
                                     <p class="text-on-surface-variant text-body-md">Joined {{ \App\Services\Display::format(Auth::user()->created_at, 'F Y') }}</p>
@@ -209,6 +219,14 @@
                             </div>
                         </section>
                     </div>
+                </form>
+
+                <form id="avatar-form" method="POST" action="{{ route('dashboard.avatar.store') }}" enctype="multipart/form-data">
+                    @csrf
+                </form>
+                <form id="avatar-remove-form" method="POST" action="{{ route('dashboard.avatar.destroy') }}">
+                    @csrf
+                    @method('DELETE')
                 </form>
 
                 <div x-show="activeTab === 'security'" style="display: none;">

@@ -27,6 +27,7 @@ cp .env.example .env
 php artisan key:generate
 createdb todo_list              # then set the DB_* values in .env
 php artisan migrate
+php artisan storage:link        # serves uploaded avatars
 npm install
 npm run build
 php artisan serve

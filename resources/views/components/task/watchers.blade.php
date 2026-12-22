@@ -14,7 +14,7 @@ watchers who can still see the task are listed, because only they are notified.
         @forelse ($watchers as $watcher)
             <li class="flex items-center gap-xs" data-watcher="{{ $watcher->id }}">
                 <span data-watcher-avatar aria-hidden="true">
-                    <x-ui.avatar size="sm" :fallback="strtoupper(mb_substr($watcher->name, 0, 2))" />
+                    <x-user-avatar :user="$watcher" size="sm" />
                 </span>
                 <span class="text-sm text-on-surface">{{ $watcher->name }}</span>
             </li>

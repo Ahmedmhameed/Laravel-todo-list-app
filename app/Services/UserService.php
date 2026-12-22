@@ -7,7 +7,10 @@ use App\Exceptions\UnconfirmedAccountDeletionException;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class UserService
 {
@@ -85,8 +88,8 @@ class UserService
      */
     public function deleteAccount(User $user, array $confirmation): void
     {
-        DB::transaction(function () use ($user, $confirmation): void {
-            User::query()->whereKey($user->id)->lockForUpdate()->first();
+        $avatar = DB::transaction(function () use ($user, $confirmation): ?string {
+            $avatar = User::query()->whereKey($user->id)->lockForUpdate()->first()?->avatar_path;
 
             $teams = $this->teamsOf($user, lock: true);
 
@@ -121,7 +124,42 @@ class UserService
 
             $user->notifications()->delete();
             $user->delete();
+
+            return $avatar;
         });
+
+        // Only once the account is gone: a refused deletion keeps the file.
+        $this->deleteAvatarFile($avatar);
+    }
+
+    /**
+     * Store a new avatar and delete the one it replaces (G35).
+     */
+    public function replaceAvatar(User $user, UploadedFile $file): void
+    {
+        $path = $file->store('avatars', 'public');
+
+        if ($path === false) {
+            throw new RuntimeException('The avatar could not be stored.');
+        }
+
+        $old = $user->avatar_path;
+        $user->forceFill(['avatar_path' => $path])->save();
+        $this->deleteAvatarFile($old);
+    }
+
+    public function removeAvatar(User $user): void
+    {
+        $old = $user->avatar_path;
+        $user->forceFill(['avatar_path' => null])->save();
+        $this->deleteAvatarFile($old);
+    }
+
+    private function deleteAvatarFile(?string $path): void
+    {
+        if ($path !== null) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     /**

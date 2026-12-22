@@ -123,8 +123,9 @@ button. The existing task dialogs are reused. No board and no drag and drop here
 
                                         <div class="flex shrink-0 -space-x-2" aria-label="Assignees">
                                             @foreach ($task->assignees as $assignee)
-                                                <span title="{{ $assignee->name }}"
-                                                    class="flex h-7 w-7 items-center justify-center rounded-full border-2 border-surface bg-surface-container-highest text-[10px] font-bold text-on-surface">{{ strtoupper(substr($assignee->name, 0, 2)) }}</span>
+                                                <span title="{{ $assignee->name }}">
+                                                    <x-user-avatar :user="$assignee" size="row" />
+                                                </span>
                                             @endforeach
                                             <span class="sr-only">{{ $task->assignees->pluck('name')->join(', ') }}</span>
                                         </div>

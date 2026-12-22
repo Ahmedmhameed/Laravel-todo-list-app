@@ -116,18 +116,9 @@
                                 <div class="flex justify-between items-center">
                                     <div class="flex -space-x-1.5">
                                         @foreach ($members as $member)
-                                            <div class="w-6 h-6 rounded-full border-2 border-surface bg-slate-500 overflow-hidden"
-                                                title="{{ $member->name }}">
-                                                @if ($member->profile_photo_url)
-                                                    <img class="w-full h-full object-cover" src="{{ $member->profile_photo_url }}"
-                                                        alt="{{ $member->name }}" />
-                                                @else
-                                                    <div
-                                                        class="w-full h-full flex items-center justify-center text-[10px] font-bold text-on-surface">
-                                                        {{ strtoupper(substr($member->name, 0, 2)) }}
-                                                    </div>
-                                                @endif
-                                            </div>
+                                            <span title="{{ $member->name }}">
+                                                <x-user-avatar :user="$member" size="sm" />
+                                            </span>
                                         @endforeach
                                         @if ($extraCount > 0)
                                             <div

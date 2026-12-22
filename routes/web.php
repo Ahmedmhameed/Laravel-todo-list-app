@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\DashboardController;
@@ -50,6 +51,8 @@ Route::group([
     Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar');
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::post('/settings/avatar', [AvatarController::class, 'store'])->name('avatar.store');
+    Route::delete('/settings/avatar', [AvatarController::class, 'destroy'])->name('avatar.destroy');
     Route::get('/activity', [ActivityController::class, 'index'])->name('activity');
     Route::delete('/account', [AccountController::class, 'destroy'])->name('account.destroy');
     Route::get('/search', [SearchController::class, 'index'])->name('search');

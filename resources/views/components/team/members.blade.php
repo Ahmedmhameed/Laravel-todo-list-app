@@ -52,7 +52,7 @@ the reason (Q26). Adding people is not here: it goes through invitations (P2-04)
             <li class="flex flex-col gap-md p-md md:flex-row md:items-start md:justify-between" data-member-row="{{ $member->id }}"
                 data-member-role="{{ $row['role'] }}">
                 <div class="flex items-center gap-md min-w-0">
-                    <x-ui.avatar size="md" :fallback="strtoupper(substr($member->name, 0, 2))" />
+                    <x-user-avatar :user="$member" />
                     <div class="min-w-0">
                         <p class="font-label-md text-label-md text-on-surface truncate">{{ $member->name }}@if ($isMe) <span class="text-on-surface-variant">(you)</span>@endif</p>
                         <p class="text-xs text-on-surface-variant truncate">{{ $member->email }}</p>

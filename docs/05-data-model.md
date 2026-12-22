@@ -1,6 +1,6 @@
 # 05. Data Model
 
-40 migration files in `database/migrations` create and change the tables below (users, cache and jobs come from the Laravel skeleton). There are 18 models and 18 factories, plus seeders chained in `DatabaseSeeder`.
+41 migration files in `database/migrations` create and change the tables below (users, cache and jobs come from the Laravel skeleton). There are 18 models and 18 factories, plus seeders chained in `DatabaseSeeder`.
 
 ## Relationship overview
 
@@ -21,7 +21,7 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 
 | Table / Model | Key columns | Usage |
 |---|---|---|
-| `users` / `User` | name, email, password, 2FA columns, `email_verified_at` | Used |
+| `users` / `User` | name, email, password, 2FA columns, `email_verified_at`, `avatar_path` (G35, null for initials) | Used |
 | `passkeys` | user_id, credential_id, credential, name | Used by Passkeys package, no app UI |
 | `notifications` | standard Laravel | Used (P2-11): `data` carries `kind` (task, invitation), `task_id` or `team_id`, `message`. `task_watchers` is read for recipients (P2-12) |
 | `categories` / `Category` | team_id, name (unique per team), description, color | Used (P2-07, G15): team scoped, seeded per team |
