@@ -55,7 +55,7 @@ class EventPolicy
     }
 
     /**
-     * The creator, or an owner or admin (G22).
+     * An owner or admin, or the creator while they may still create it (G22, G23).
      */
     private function change(User $user, Event $event): Response
     {
@@ -69,8 +69,10 @@ class EventPolicy
 
         return match (true) {
             ($role = $this->roleFor($user, $event->team, $event->project)) === null => DenialReason::NotAMember->deny(),
-            $event->created_by === $user->id, $role->canManage() => Response::allow(),
-            default => DenialReason::EventCreatorOrManager->deny(),
+            $role->canManage() => Response::allow(),
+            $event->created_by !== $user->id => DenialReason::EventCreatorOrManager->deny(),
+            $role->atLeast(MemberRole::Member) => Response::allow(),
+            default => DenialReason::ViewerReadOnly->deny(),
         };
     }
 

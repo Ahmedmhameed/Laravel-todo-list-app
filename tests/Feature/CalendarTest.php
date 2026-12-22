@@ -313,6 +313,31 @@ describe('editing and deleting events', function () {
         expect($w['event']->fresh()->title)->toBe('Planning');
     })->with(['member2', 'viewer']);
 
+    it('refuses a creator who was demoted to viewer (G23)', function (string $kind, string $where) {
+        $w = calendarWorld();
+        $event = $kind === 'team' ? calendarEvent($w['team'], $w['member']) : $w['event'];
+
+        $where === 'team'
+            ? $w['team']->members()->updateExistingPivot($w['member']->id, ['role' => 'viewer'])
+            : $w['project']->members()->attach($w['member']->id, ['role' => 'viewer']);
+
+        $this->actingAs($w['member'])->patch(route('events.update', $event), eventInput())->assertForbidden();
+        $this->actingAs($w['member'])->delete(route('events.destroy', $event))->assertForbidden();
+        expect($event->fresh())->not->toBeNull()->title->not->toBe('Demo day');
+
+        $html = $this->actingAs($w['member'])->get(route('events.show', $event))->assertOk()->getContent();
+
+        foreach (['update', 'delete'] as $ability) {
+            expectDisabledWith(controlFor($html, $ability, 'event:'.$event->id), DenialReason::ViewerReadOnly);
+        }
+
+        $this->actingAs($w['owner'])->patch(route('events.update', $event), eventInput())->assertRedirect();
+    })->with([
+        'team event, team viewer' => ['team', 'team'],
+        'project event, team viewer' => ['project', 'team'],
+        'project event, project viewer' => ['project', 'project'],
+    ]);
+
     it('lets the owner of a personal event change and delete it', function () {
         $user = User::factory()->create();
         $event = calendarEvent(null, $user);
