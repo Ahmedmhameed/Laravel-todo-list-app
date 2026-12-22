@@ -54,7 +54,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 
 | ID | Item | Depends on | Effort | Features |
 |---|---|---|---|---|
-| P3-01 | Settings: password, 2FA enrollment and recovery codes, passkeys and account deletion, each asking for the current password (G31). Due dates become calendar dates (G30). **Done.** Passkey sign-in (G34, F06) **done**; avatar upload (G35, F40) **done**. Two-factor after a passkey (G37) **done**; signed-in-only avatars (G38) **done** | P1-07 | L | F05, F06, F07 |
+| P3-01 | Settings: password, 2FA enrollment and recovery codes, passkeys and account deletion, each asking for the current password (G31). Due dates become calendar dates (G30). **Done.** Passkey sign-in (G34, F06) **done**; avatar upload (G35, F40) **done**. Two-factor after a passkey (G37) **done**; signed-in-only avatars (G38) **done**. Decided next: avatars for the owner and team mates only (G39), open | P1-07 | L | F05, F06, F07 |
 | P3-02 | **Done.** Apply theme and timezone settings (G29: dates shown and entered in the user's timezone, stored UTC; theme light, dark or system). Language is not covered. Remove duplicated inputs. Terms and Privacy pages (G28) | none | S | F07 |
 | P3-03 | Redirect `/` to the dashboard for signed-in users. 403, 404, 419 and 500 pages and the return after sign-in (G33). Empty states. **Done** | P1-04 | S | |
 | P3-04 | **Done.** Indexes on `tasks.status`, `due_date` and common FKs. Escape `LIKE` | P2-17 | S | F10 |
