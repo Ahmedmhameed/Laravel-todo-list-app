@@ -2,7 +2,7 @@
 
 Apex Task is a Laravel to-do and task manager for individuals and groups (teams). These docs describe what the code does **today** and what it should do **next**.
 
-Current test run, at commit `2eb9f6e`: `php artisan test` passes on PostgreSQL (1891 tests, 8858 assertions) and on SQLite (1890 passed and 1 skipped, 8856 assertions). Where an earlier report and the code disagree, the code wins and the difference is noted in the relevant file.
+Current test run, at commit `fa9091a`: `php artisan test` passes on PostgreSQL (1912 tests, 9010 assertions) and on SQLite (1911 passed and 1 skipped, 9008 assertions). Where an earlier report and the code disagree, the code wins and the difference is noted in the relevant file.
 
 ## Index
 
@@ -45,7 +45,7 @@ Per-feature detail is in [02-features.md](02-features.md).
 | 1. Security and foundations | P1-01 to P1-17 done |
 | 2. Replace mockups with real features | P2-01 to P2-18 done |
 | 3. Polish | P3-01 to P3-06 done |
-| 4. Quality and delivery | P4-01 to P4-06 done. CI passed on `2eb9f6e` |
+| 4. Quality and delivery | P4-01 to P4-06 done. CI passed on `fa9091a` |
 
 ## Known disagreements with the preliminary report
 
