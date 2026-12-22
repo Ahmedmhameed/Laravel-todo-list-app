@@ -118,6 +118,10 @@ The calendar shows the due dates of the tasks the user can see (the task visibil
 
 A **personal event** has no team or project. Only its owner creates, sees, edits and deletes it; everyone else gets 404.
 
+**Rules in the code (P2-13):** `EventPolicy` (`view`, `create`, `update`, `delete`). The creator keeps edit and delete after becoming a viewer, as G22 says, but loses them with the event when they can no longer see it (404). On a project event the effective project role counts, so a team admin narrowed to viewer on that project cannot change someone else's event there. Where an event belongs is fixed when it is created. A scope the user cannot create in is listed, disabled, with the reason.
+
+**Routes:** `GET /dashboard/calendar` (`view` month or week, `date`, `team_id`, `project_id`; a team or project the user cannot see is 404), `GET calendar/tasks/{task}` (opens the task, visibility scope), `POST events`, `GET events/{event}` (the fragment in the dialog), `PATCH` and `DELETE events/{event}`. Events are read through `EventService::queryForUser`, tasks through `TaskService::queryForUser`.
+
 **Independent tasks (no project):** only the creator and assignees can see them. The creator has full rights. Assignees change status and progress only, comment and watch (Q1); on an independent task the creator and assignees are the only people who can comment, and the creator may delete any comment there (G13). Subtasks of an independent task are independent (Q19). A task moved to no project keeps the assignees who share a team with the actor and loses the others, with the Q21 warning (G6).
 
 **Checklist routes (P2-06):** `GET tasks/{task}/checklist` (the fragment), `POST` (add), `PATCH tasks/{task}/checklist/{item}` (edit), `POST …/{item}/toggle` (tick, `updateProgress`), `POST …/{item}/move` (`direction` up or down), `DELETE …/{item}`. All but the tick use `update`. `TaskPolicy::updateProgress` now returns the denial reason like the other task abilities. Non-members get 404 through the task binding.

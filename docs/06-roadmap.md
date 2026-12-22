@@ -43,7 +43,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | P2-10 | **Done.** Activity log: the services write entries, the page reads them (G18 trend card, G19) | P1-09 | L | F27 |
 | P2-11 | **Done.** Notifications (database + mail), badge, mark as read (G20; mentions and reminders excluded, overdue banner instead) | P2-05, P2-04 | L | F28, F17 |
 | P2-12 | **Done.** Watch and unwatch on the task details dialog, watcher list, creator and assignees watch by default (G21) | P2-11 | S | F17 |
-| P2-13 | Calendar: month and week views of task due dates and events, filter by team and project, event create, edit and delete (G22). Drag to change a date is deferred | P1-09 | L | F25 |
+| P2-13 | **Done.** Calendar: month and week views of task due dates and events, filter by team and project, event create, edit and delete (G22). Drag to change a date is deferred | P1-09 | L | F25 |
 | P2-14 | Global search across tasks, projects, teams | P1-04 | M | F29 |
 | P2-15 | Reports (completion, workload, overdue) | P2-14 optional | L | F26 |
 | P2-16 | **Done.** Task trash and restore with subtasks (Q20, G10) and the archive/restore screens. The archive rules themselves are P1-15. The static `/dashboard/archive` mockup is removed (the Trash page replaces it) | P1-12, P1-15 | M | F30 |
