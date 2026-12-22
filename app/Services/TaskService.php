@@ -85,10 +85,7 @@ class TaskService
         }
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(fn (Builder $q) => $q
-                ->where('title', 'like', "%{$search}%")
-                ->orWhere('description', 'like', "%{$search}%"));
+            LikeSearch::apply($query, ['title', 'description'], (string) $filters['search']);
         }
 
         return $query

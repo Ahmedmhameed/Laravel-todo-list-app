@@ -14,6 +14,7 @@ use App\Models\Project;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\LikeSearch;
 use App\Services\ProjectService;
 use App\Services\TaskService;
 use App\Services\TeamService;
@@ -357,10 +358,7 @@ class TaskController extends Controller
     private function applyFilters(Builder $query, Request $request): void
     {
         if ($search = (string) $request->string('q')->trim()) {
-            $query->where(function (Builder $q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
-            });
+            LikeSearch::apply($query, ['title', 'description'], $search);
         }
 
         if ($request->filled('status')) {

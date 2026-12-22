@@ -85,10 +85,7 @@ class ProjectService
         }
 
         if (! empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(fn (Builder $q) => $q
-                ->where('name', 'like', "%{$search}%")
-                ->orWhere('description', 'like', "%{$search}%"));
+            LikeSearch::apply($query, ['name', 'description'], (string) $filters['search']);
         }
 
         return $query

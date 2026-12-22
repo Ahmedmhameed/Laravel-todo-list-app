@@ -20,8 +20,6 @@ class SearchService
 
     public const PER_GROUP = 10;
 
-    private const ESCAPE = '!';
-
     public function __construct(
         private readonly TaskService $tasks,
         private readonly ProjectService $projects,
@@ -43,8 +41,7 @@ class SearchService
     }
 
     /**
-     * Case-insensitive on both databases, with `%` and `_` in the term matched literally.
-     * The database lowers both sides, so they are folded the same way (SQLite folds ASCII only).
+     * The first matches of one group, by name.
      *
      * @template TModel of \Illuminate\Database\Eloquent\Model
      *
@@ -53,20 +50,9 @@ class SearchService
      */
     private function matching(Builder $query, string $nameColumn, string $term): Collection
     {
-        $pattern = '%'.str_replace(
-            [self::ESCAPE, '%', '_'],
-            [self::ESCAPE.self::ESCAPE, self::ESCAPE.'%', self::ESCAPE.'_'],
-            $term,
-        ).'%';
-
         $model = $query->getModel();
 
-        return $query
-            ->where(function (Builder $either) use ($model, $nameColumn, $pattern): void {
-                foreach ([$nameColumn, 'description'] as $column) {
-                    $either->orWhereRaw('lower('.$model->qualifyColumn($column).") like lower(?) escape '".self::ESCAPE."'", [$pattern]);
-                }
-            })
+        return LikeSearch::apply($query, [$nameColumn, 'description'], $term)
             ->orderBy($model->qualifyColumn($nameColumn))
             ->orderBy($model->getQualifiedKeyName())
             ->limit(self::PER_GROUP)
