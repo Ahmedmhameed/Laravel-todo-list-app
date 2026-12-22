@@ -10,7 +10,7 @@ Verified at commit `05e9809` (after P1-10).
 |---|---|
 | Guest or unverified user | Redirected to login or to the verification notice on every app route |
 | Any verified user | Create a team (becomes owner). Create independent tasks. Create a project only in a team where they are Member or above. Create a project task only where they hold at least Member. Attach only parents and assignees they are allowed to use (validation error otherwise) |
-| Non-member of a record | 404 when loading a task, project or team by id, or by `project_id` / `project_slug` |
+| Non-member of a record | 404 when loading a task, project, team or event by id, or by `project_id` / `project_slug`, and on everything under it. For a project and what belongs to it, a member is a current member of the project's team (G42). Anyone else is a non-member, even for a project or a project task they created or were assigned to, and every change they send is refused |
 | Member who can see a record but lacks the right | 403 (the policies in this document are enforced on every existing route) |
 | Assignee without edit rights | Can change status and progress only. Other fields in the request are dropped |
 | Team member without a project row | Has the team role on every project in the team, and sees its tasks |
@@ -37,7 +37,7 @@ Verified at commit `05e9809` (after P1-10).
 | Creator | Task | `tasks.user_id` |
 | Non-member | none | no row |
 
-Team role is the default on every project in the team. A project role **overrides** it, whether it raises or narrows it (Q3). Nothing narrows below viewer: a team member always has at least viewer access to every project in the team, and v1 has no per-project exclusion (Q29). **G12:** a project role is admin, member or viewer. The owner role is not assignable at project level: the project creator keeps it and the team owner is owner on every project. Only team members can have a project role. Removing the override returns the person to the team default. The project owner (creator or team owner) sets and changes project admins; a project admin manages members and viewers only. Nobody changes their own project role or the owner's, and an archived project or team refuses every change (Q27).
+Team role is the default on every project in the team. A project role **overrides** it, whether it raises or narrows it (Q3). Nothing narrows below viewer: a team member always has at least viewer access to every project in the team, and v1 has no per-project exclusion (Q29). **G12:** a project role is admin, member or viewer. The owner role is not assignable at project level: the creator holds it through the project membership written at creation, and the team owner is owner on every project. **G42:** creating a project gives no role by itself. A role comes only from current team and project memberships (Q18), and the creator field is history, not access. Only team members can have a project role. Removing the override returns the person to the team default. The project owner (project membership or team owner) sets and changes project admins; a project admin manages members and viewers only. Nobody changes their own project role or the owner's, and an archived project or team refuses every change (Q27).
 
 ## Team permissions
 
