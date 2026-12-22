@@ -21,7 +21,7 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 
 | Table / Model | Key columns | Usage |
 |---|---|---|
-| `users` / `User` | name, email, password, 2FA columns, `email_verified_at`, `avatar_path` (G35, null for initials) | Used |
+| `users` / `User` | name, email, password, 2FA columns, `email_verified_at`, `avatar_path` (G35, null for initials; the file moves from the public to the private disk, G38) | Used |
 | `passkeys` | user_id, credential_id, credential, name | Used by Passkeys package, no app UI |
 | `notifications` | standard Laravel | Used (P2-11): `data` carries `kind` (task, invitation), `task_id` or `team_id`, `message`. `task_watchers` is read for recipients (P2-12) |
 | `categories` / `Category` | team_id, name (unique per team), description, color | Used (P2-07, G15): team scoped, seeded per team |
