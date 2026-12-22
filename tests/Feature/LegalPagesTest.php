@@ -37,7 +37,7 @@ it('says what the app does with passkeys, avatars and deletion', function (strin
 })->with([
     'privacy' => ['/privacy', [
         'passkey', 'the private key stays on your device',
-        'Your avatar is shown only to you and to people who share a team with you',
+        'Your avatar is shown only to you and to people who currently share a team with you.',
         'If two-factor authentication is on, you are still asked for a code',
         'Your avatar file, passkeys, settings and notifications are deleted',
         'Invitations that others sent to your email address are kept',
@@ -45,7 +45,7 @@ it('says what the app does with passkeys, avatars and deletion', function (strin
     ]],
     'terms' => ['/terms', [
         'passkey', 'does not ask for your password', 'If two-factor authentication is on, you are still asked for a code',
-        'Avatar images are shown only to signed-in users',
+        'Your avatar is shown only to you and to people who currently share a team with you.',
     ]],
 ]);
 
@@ -57,3 +57,9 @@ it('no longer says any signed-in user can open an avatar', function () {
     $this->get('/privacy')->assertOk()->assertSee('Draft for owner review. Not legal advice.')
         ->assertDontSee('any signed-in user')->assertDontSee('shown only to signed-in users');
 });
+
+it('says the same about who sees an avatar on both pages', function (string $url) {
+    $this->get($url)->assertOk()->assertSee('Draft for owner review. Not legal advice.')
+        ->assertSee('Your avatar is shown only to you and to people who currently share a team with you.')
+        ->assertDontSee('signed-in users')->assertDontSee('which your team members see');
+})->with(['/terms', '/privacy']);
