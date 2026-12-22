@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\AccountDeletionBlockedException;
 use App\Exceptions\UnconfirmedAccountDeletionException;
+use App\Rules\CurrentPassword;
 use App\Services\UserService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class AccountController extends Controller
     public function destroy(Request $request, UserService $users): RedirectResponse
     {
         $request->validateWithBag('deleteAccount', [
-            'current_password' => ['required', 'string', 'current_password:web'],
+            'current_password' => ['bail', 'required', 'string', new CurrentPassword],
         ]);
 
         try {

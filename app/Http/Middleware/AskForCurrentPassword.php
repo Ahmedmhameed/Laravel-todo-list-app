@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Rules\CurrentPassword;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -31,7 +32,7 @@ class AskForCurrentPassword
 
         if (in_array($route, self::ROUTES, true) && $request->user() !== null) {
             Validator::make($request->only('current_password'), [
-                'current_password' => ['required', 'string', 'current_password:web'],
+                'current_password' => ['bail', 'required', 'string', new CurrentPassword],
             ])->validateWithBag('security');
 
             $request->session()->passwordConfirmed();
