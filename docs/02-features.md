@@ -2,16 +2,16 @@
 
 Status labels are defined in [README.md](README.md). "Target" is the behaviour v1 should reach.
 
-**Tally (after P3-01):** Done 21 · Partial 11 · UI mockup only 0 · Missing 2 · Dead code 1 · Removed 3 · Planned 1 (39 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
+**Tally (after P3-06):** Done 22 · Partial 10 · UI mockup only 0 · Missing 2 · Dead code 1 · Removed 3 · Planned 1 (39 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
 
 ## A. Account and security
 
 | ID | Feature | Status | Current state in code | Target |
 |---|---|---|---|---|
-| F01 | Registration, login, logout | **Done** | Fortify with custom views (`FortifyServiceProvider`), `CreateNewUser`, login rate limit 5/min. Tested in `AuthenticationFlowsTest` | Keep |
+| F01 | Registration, login, logout | **Done** | Fortify with custom views (`FortifyServiceProvider`), `CreateNewUser`. P3-03: no social buttons; after sign-in you return to the page you asked for, only inside this app (G33); a signed-in visitor to `/` goes to the dashboard; 404, 403, 419 and 500 have their own pages. Wrong passwords are limited to 5 a minute per user and IP (G32) | Keep |
 | F02 | Password reset | **Done** | Request link, reset page and reset action all tested | Keep |
 | F03 | Email verification | **Done** | Notice, resend and signed link are tested. Since P1-07 every app route uses `verified`, so unverified users are redirected to the notice (tested) | Keep | **Walkthrough fix (group 4):** the Resend button on the notice (and three other auth buttons) used the undefined class `gradient-button`, giving dark text on no background; the class is defined now.
-| F04 | Password confirmation | **Partial** | Screen renders (tested). Only passkey registration asks for it. P3-01 (G31) asks for the current password on each security and account change instead | Require it for other sensitive actions (P3-06) |
+| F04 | Password confirmation | **Done** | P3-01 (G31) and P3-06 (G33): security and account changes, team transfer, team delete, project hard delete and an email change each ask for the current password (`AskForCurrentPassword`), under the G32 limit. Passkey registration also uses Fortify's confirm step | Keep |
 | F05 | Two-factor authentication | **Done** | P3-01: Settings, Security tab: enable (QR code and key), confirm with a code, recovery codes shown once, disable. Enable and disable ask for the current password (G31). Code or recovery code asked at sign-in | Keep |
 | F06 | Passkeys | **Partial** | P3-01: Settings, Security tab lists, adds and removes passkeys, each with the current password (`laravel/passkeys`, installed with Fortify). They cannot be used to sign in: the login page has no passkey button | Login button; rename |
 | F07 | Settings | **Partial** | Profile, notification, timezone and theme settings are saved (P3-02, G29). P3-01: password change, 2FA, passkeys and account deletion (G31, G24). Due dates are calendar dates (G30). No avatar or language form | Avatar, language |
