@@ -150,7 +150,7 @@ class TaskController extends Controller
         $assigneeIds = $data['assignee_ids'] ?? [];
         $labelIds = $data['label_ids'] ?? [];
         unset($data['assignee_ids'], $data['label_ids']);
-        $data = Display::datesFromInput($data, ['start_date', 'due_date']);
+        $data = Display::datesFromInput($data, ['start_date']);
 
         $task = $this->tasks->create($request->user(), $data);
         $this->tasks->syncLabels($task, $labelIds);
@@ -171,7 +171,7 @@ class TaskController extends Controller
         $assigneeIds = $data['assignee_ids'] ?? null;
         $labelIds = array_key_exists('label_ids', $data) ? (array) $data['label_ids'] : null;
         unset($data['assignee_ids'], $data['label_ids']);
-        $data = Display::datesFromInput($data, ['start_date', 'due_date'], $task);
+        $data = Display::datesFromInput($data, ['start_date'], $task);
 
         // Assignees without edit rights may only change status and progress.
         if ($request->user()->cannot('update', $task)) {
@@ -350,20 +350,21 @@ class TaskController extends Controller
     private function buildListLayout(Builder $query): Collection
     {
         $tasks = $query->get();
-        $startOfToday = Display::today();
-        $endOfToday = $startOfToday->copy()->endOfDay();
+        // Due dates are calendar dates, compared with the viewer's today (G30).
+        $today = Display::today()->toDateString();
+        $day = fn (Task $task): ?string => $task->due_date?->toDateString();
         // A completed task due earlier is not overdue (G27), so it needs its own bucket.
-        $isEarlier = fn (Task $task): bool => $task->due_date !== null && $task->due_date->lessThan($startOfToday);
+        $isEarlier = fn (Task $task): bool => $day($task) !== null && $day($task) < $today;
 
         return collect([
             'overdue' => $tasks
                 ->filter(fn (Task $task): bool => $task->isOverdue())
                 ->sortBy('due_date'),
             'today' => $tasks
-                ->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->between($startOfToday, $endOfToday))
+                ->filter(fn (Task $task): bool => $day($task) === $today)
                 ->sortBy('due_date'),
             'upcoming' => $tasks
-                ->filter(fn (Task $task): bool => $task->due_date !== null && $task->due_date->greaterThan($endOfToday))
+                ->filter(fn (Task $task): bool => $day($task) !== null && $day($task) > $today)
                 ->sortBy('due_date'),
             'completed_earlier' => $tasks
                 ->filter(fn (Task $task): bool => $isEarlier($task) && ! $task->isOverdue())

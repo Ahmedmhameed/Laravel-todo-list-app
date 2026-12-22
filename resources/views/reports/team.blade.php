@@ -138,7 +138,7 @@ number in text, so nothing is told by colour or length alone. Archived projects 
                             <tr>
                                 <td class="{{ $cell }}">{{ $task->title }}</td>
                                 <td class="{{ $cell }}">{{ $task->project?->name }}{{ $task->project?->isArchived() ? ' (Archived)' : '' }}</td>
-                                <td class="{{ $cell }}">{{ \App\Services\Display::format($task->due_date, 'M j, Y') }}</td>
+                                <td class="{{ $cell }}">{{ \App\Services\Display::date($task->due_date, 'M j, Y') }}</td>
                                 <td class="{{ $cell }}">{{ $task->assignees->pluck('name')->join(', ') ?: 'Unassigned' }}</td>
                             </tr>
                         @endforeach

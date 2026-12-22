@@ -8,6 +8,7 @@ use App\Services\Display;
 use App\Services\ProgressService;
 use App\Services\TaskService;
 use Database\Factories\TaskFactory;
+use DateTimeInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -50,11 +51,22 @@ class Task extends Model
             'status' => TaskStatus::class,
             'priority' => TaskPriority::class,
             'progress_percentage' => 'integer',
-            'due_date' => 'datetime',
             'start_date' => 'datetime',
             'estimated_hours' => 'integer',
             'completed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * A calendar date (G30): stored as `Y-m-d`, read as that day at midnight. It has no timezone,
+     * so never convert it.
+     */
+    protected function dueDate(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?Carbon => $value === null ? null : Carbon::createFromFormat('!Y-m-d', substr($value, 0, 10), 'UTC'),
+            set: fn (DateTimeInterface|string|null $value): ?string => blank($value) ? null : ($value instanceof DateTimeInterface ? $value : Carbon::parse($value))->format('Y-m-d'),
+        );
     }
 
     /**
@@ -163,7 +175,7 @@ class Task extends Model
      */
     public static function overdueCondition(): array
     {
-        return ['status <> ? and due_date < ?', [TaskStatus::Completed->value, Display::today()->utc()]];
+        return ['status <> ? and due_date < ?', [TaskStatus::Completed->value, Display::today()->toDateString()]];
     }
 
     /**
@@ -179,7 +191,7 @@ class Task extends Model
      */
     public function isOverdue(): bool
     {
-        return $this->status !== TaskStatus::Completed && $this->due_date !== null && $this->due_date->lt(Display::today());
+        return $this->status !== TaskStatus::Completed && $this->due_date !== null && $this->due_date->toDateString() < Display::today()->toDateString();
     }
 
     public function comments(): HasMany
@@ -287,7 +299,7 @@ class Task extends Model
             'parent_task_id' => $this->parent_task_id,
             'assignee_ids' => $this->assignees->pluck('id')->all(),
             'start_date' => Display::format($this->start_date, 'Y-m-d'),
-            'due_date' => Display::format($this->due_date, 'Y-m-d'),
+            'due_date' => Display::date($this->due_date, 'Y-m-d'),
             'estimated_hours' => $this->estimated_hours,
             'canManage' => $this->canBeManagedBy($viewer),
         ];

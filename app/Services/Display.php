@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use Carbon\CarbonInterface;
+use DateTimeInterface;
 use DateTimeZone;
 use Illuminate\Support\Carbon;
 
@@ -41,6 +42,14 @@ class Display
     public static function format(?CarbonInterface $moment, string $format, ?string $timezone = null): ?string
     {
         return self::local($moment, $timezone)?->format($format);
+    }
+
+    /**
+     * A calendar date, such as a due date (G30), written out. It is never converted.
+     */
+    public static function date(?DateTimeInterface $date, string $format): ?string
+    {
+        return $date?->format($format);
     }
 
     /**

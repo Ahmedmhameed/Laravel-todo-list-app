@@ -71,7 +71,7 @@ class CalendarController extends Controller
 
         $tasks = $this->tasks->queryForUser($user)
             ->with('project.team')
-            ->whereBetween('due_date', [$from, $until])
+            ->whereBetween('due_date', [$first->toDateString(), $last->toDateString()])
             ->when($project, fn (Builder $query) => $query->where('project_id', $project->id))
             ->when($team, fn (Builder $query) => $query->whereHas('project', fn (Builder $q) => $q->where('team_id', $team->id)))
             ->orderBy('title')
@@ -92,7 +92,7 @@ class CalendarController extends Controller
             'view' => $view,
             'date' => $date,
             'days' => $this->days($first, $last),
-            'tasksByDay' => $tasks->groupBy(fn (Task $task): string => Display::format($task->due_date, 'Y-m-d')),
+            'tasksByDay' => $tasks->groupBy(fn (Task $task): string => $task->due_date->toDateString()),
             'eventsByDay' => $this->eventsByDay($events, $first, $last),
             'previous' => $view === 'month' ? $date->copy()->startOfMonth()->subMonth() : $date->copy()->subWeek(),
             'next' => $view === 'month' ? $date->copy()->startOfMonth()->addMonth() : $date->copy()->addWeek(),

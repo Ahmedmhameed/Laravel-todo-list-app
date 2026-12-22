@@ -106,7 +106,7 @@ class ReportController extends Controller
             [
                 ['Overdue open tasks', $data['overdue']->count()],
                 ['Task', 'Project', 'Due', 'Assignees'],
-                ...$data['overdue']->map(fn (Task $task): array => [$task->title, $projectName($task), Display::format($task->due_date, 'Y-m-d'), $task->assignees->pluck('name')->join(', ')])->all(),
+                ...$data['overdue']->map(fn (Task $task): array => [$task->title, $projectName($task), Display::date($task->due_date, 'Y-m-d'), $task->assignees->pluck('name')->join(', ')])->all(),
             ],
             [
                 ['Assignee', 'Open tasks'],

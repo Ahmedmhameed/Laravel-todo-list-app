@@ -128,65 +128,6 @@ describe('events', function () {
     });
 });
 
-describe('due dates', function () {
-    it('shows a task due at 00:30 in Gaza on the right day for each viewer', function () {
-        $w = zoneWorld();
-        $task = zoneTask($w, ['due_date' => '2026-12-14 22:30:00']);
-
-        foreach (['gaza' => ['2026-12-15', 'Dec 15'], 'utc' => ['2026-12-14', 'Dec 14']] as $who => [$day, $label]) {
-            $calendar = $this->actingAs($w[$who])->get(route('dashboard.calendar', ['date' => '2026-12-15']))->getContent();
-            expect(dayCell($calendar, $day))->toContain('data-calendar-task="'.$task->id.'"');
-
-            $this->get(route('tasks.index'))->assertSee($label);
-            $this->get(route('projects.show', $w['project']))->assertSee($label.', 2026');
-        }
-
-        expect($this->actingAs($w['gaza'])->get(route('tasks.index'))->viewData('listTasks')->get('today')->pluck('id')->all())->toBe([$task->id])
-            ->and($this->actingAs($w['utc'])->get(route('tasks.index'))->viewData('listTasks')->get('overdue')->pluck('id')->all())->toBe([$task->id]);
-    });
-
-    it('counts overdue by the viewer\'s today, the same on the dashboard and the report', function () {
-        $w = zoneWorld();
-        zoneTask($w, ['due_date' => '2026-12-14 22:30:00']);
-
-        foreach (['gaza' => 0, 'utc' => 1] as $who => $expected) {
-            $report = $this->actingAs($w[$who])->get(route('teams.reports', $w['team']))->getContent();
-
-            expect($this->get(route('dashboard.index'))->viewData('overdueTasks'))->toBe($expected)
-                ->and($report)->toContain('data-overdue-count="'.$expected.'"');
-        }
-    });
-
-    it('reads an entered date in the user\'s timezone', function () {
-        $w = zoneWorld();
-
-        $this->actingAs($w['gaza'])->post(route('tasks.store'), [
-            'title' => 'Entered in Gaza', 'status' => 'backlog', 'priority' => 'low', 'project_id' => $w['project']->id, 'due_date' => '2026-12-15',
-        ])->assertSessionHasNoErrors();
-        $task = Task::query()->where('title', 'Entered in Gaza')->sole();
-
-        expect(stored('tasks', $task->id, 'due_date'))->toBe('2026-12-14 22:00:00');
-
-        $this->post(route('tasks.subtasks.store', $task), ['title' => 'Child', 'due_date' => '2026-12-16'])->assertSessionHasNoErrors();
-        expect(stored('tasks', Task::query()->where('title', 'Child')->sole()->id, 'due_date'))->toBe('2026-12-15 22:00:00');
-    });
-
-    it('leaves the moment alone when someone elsewhere saves the date they were shown', function () {
-        $w = zoneWorld();
-        $task = zoneTask($w, ['due_date' => '2026-12-14 22:00:00']);
-        $form = ['title' => 'Renamed', 'status' => 'backlog', 'priority' => 'low'];
-
-        $this->actingAs($w['newYork'])->put(route('tasks.update', $task), [...$form, 'due_date' => '2026-12-14'])->assertSessionHasNoErrors();
-        expect(stored('tasks', $task->id, 'due_date'))->toBe('2026-12-14 22:00:00');
-
-        $this->put(route('tasks.update', $task), [...$form, 'due_date' => '2026-12-20'])->assertSessionHasNoErrors();
-        expect(stored('tasks', $task->id, 'due_date'))->toBe('2026-12-20 05:00:00');
-
-        $this->put(route('tasks.update', $task), [...$form, 'due_date' => ''])->assertSessionHasNoErrors();
-        expect(stored('tasks', $task->id, 'due_date'))->toBeNull();
-    });
-});
-
 describe('other times', function () {
     it('shows comment and activity times in the viewer\'s timezone', function () {
         $w = zoneWorld();

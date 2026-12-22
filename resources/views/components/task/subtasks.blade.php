@@ -30,7 +30,7 @@ delete follow the normal rules. The add button is an ability button on `addSubta
             <span class="min-w-0 flex-1 truncate {{ $child->status === \App\Enums\TaskStatus::Completed ? 'line-through opacity-60' : '' }} text-on-surface">{{ $child->title }}</span>
             <span class="shrink-0 text-xs text-on-surface-variant">{{ $child->status->label() }}</span>
             <span class="shrink-0 text-xs text-on-surface-variant">{{ $child->assignees->first()?->name ?? 'Unassigned' }}</span>
-            <span class="shrink-0 text-xs text-on-surface-variant">{{ \App\Services\Display::format($child->due_date, 'M j, Y') ?? 'No due date' }}</span>
+            <span class="shrink-0 text-xs text-on-surface-variant">{{ \App\Services\Display::date($child->due_date, 'M j, Y') ?? 'No due date' }}</span>
         </div>
     @empty
         <p class="text-sm text-on-surface-variant" data-no-subtasks>No subtasks yet.</p>

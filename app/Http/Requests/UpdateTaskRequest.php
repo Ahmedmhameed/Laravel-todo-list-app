@@ -33,7 +33,7 @@ class UpdateTaskRequest extends FormRequest
             'priority' => ['sometimes', 'required', Rule::in(array_map(fn (TaskPriority $p): string => $p->value, TaskPriority::cases()))],
             'progress_percentage' => ['nullable', 'integer', 'min:0', 'max:100'],
             'start_date' => ['nullable', 'date'],
-            'due_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'due_date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'estimated_hours' => ['nullable', 'integer', 'min:0'],
             'project_id' => ['nullable', 'exists:projects,id'],
             'category_id' => ['nullable', 'exists:categories,id'],
