@@ -16,6 +16,7 @@ Verified against the code at commit `05e9809` (P1-10, the last code change befor
 | [06-roadmap.md](06-roadmap.md) | Phased plan with IDs, dependencies, effort |
 | [07-quality-and-delivery.md](07-quality-and-delivery.md) | Tests, Pint, PHPStan, CI, environments |
 | [08-open-questions.md](08-open-questions.md) | Decisions the owner must make |
+| [09-production-checklist.md](09-production-checklist.md) | What to set and check before the app goes online |
 
 ## Status labels
 
