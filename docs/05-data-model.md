@@ -1,6 +1,6 @@
 # 05. Data Model
 
-38 migration files in `database/migrations` create and change the tables below (users, cache and jobs come from the Laravel skeleton). There are 18 models and 18 factories, plus seeders chained in `DatabaseSeeder`.
+39 migration files in `database/migrations` create and change the tables below (users, cache and jobs come from the Laravel skeleton). There are 18 models and 18 factories, plus seeders chained in `DatabaseSeeder`.
 
 ## Relationship overview
 
@@ -39,10 +39,12 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 | `events` / `Event` | team_id, project_id, created_by, title, description, start, end, all_day | Used (P2-13, G22). Both null is a personal event, `team_id` alone a team event, both a project event (`project_id` always with its team). `start` and `end` are stored as entered (UTC), an all day event runs from 00:00 to 23:59. `team_id` and `project_id` are nullable since P1-09 (D3). No migration was needed for P2-13 |
 | `activity_logs` / `ActivityLog` | user_id, team_id, project_id, task_id?, action, properties json | Written by `ActivityRecorder` (P2-10): `action` like `task.status_changed`, `properties` a small array (title, name, from, to, member, email). `team_id` and `project_id` are nullable (D2), so personal tasks are logged. `user_id` is set null when the author is deleted (G9). Entries cascade away with a hard-deleted team, project or task; `description` is unused |
 | `invitations` / `Invitation` | team_id, email, role (string cast to `MemberRole`), token (SHA-256 hash, unique), expires_at, accepted_at, invited_by (reassigned to the team owner when that user is deleted, G9) | Written only by an uncalled service method |
-| `user_settings` / `UserSetting` | timezone (PHP identifier, default `UTC`), language, theme (`light`, `dark` or `system`; default `system`, G29), email/push toggles | Used by Settings. Timezone and theme are applied in P3-02. Language is ignored |
+| `user_settings` / `UserSetting` | timezone (PHP identifier, default `UTC`), language, theme (`light`, `dark` or `system`; default `system`, G29), email/push toggles | Used by Settings. Timezone and theme are applied since P3-02 (`default_theme_to_system` changed the default from `light` and moved stored `light` rows). Language is ignored. A user may have no row: UTC and `system` then apply |
 | `saved_filters` / `SavedFilter` | `id`, timestamps only | Dead (skeleton), kept for Q14 (implement later) |
 
 `notification_settings` was dropped in P3-05 (`drop_notification_settings_table`).
+
+**Times (G29):** every timestamp and `dateTime` column holds UTC. A due date typed as a day is stored as the start of that day in the typist's timezone, so it can be the previous date in UTC. All day events (`00:00` to `23:59`) and the `projects` date columns are calendar dates and are not converted.
 
 ## Known schema defects
 
