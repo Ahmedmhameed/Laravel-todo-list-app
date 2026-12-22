@@ -17,7 +17,7 @@
     </ul>
 
     <h2>Who sees it</h2>
-    <p>Members of your teams see your name and the team content their role allows, and your email address where you are invited or listed as a member. Your team members also see your avatar beside your name. Avatar images are shown only to signed-in users: signed out, the address of an image shows nothing. Its address has a random name, and any signed-in user who has that address can open it. Whoever runs the server this app is on can read the database.</p>
+    <p>Members of your teams see your name and the team content their role allows, and your email address where you are invited or listed as a member. Your avatar is shown only to you and to people who share a team with you, beside your name. Anyone else, signed in or not, gets nothing at the image's address, and someone who stops sharing a team with you can no longer open it there. Whoever runs the server this app is on can read the database.</p>
 
     <h2>Email</h2>
     <p>Your email address is used to confirm your account, to reset your password, to send team invitations, and to tell you about tasks: being assigned, new comments and status changes. You can turn task notification email off in Settings. Account and invitation email is still sent.</p>
