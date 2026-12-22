@@ -271,13 +271,15 @@ describe('non-members', function () {
 describe('the comments panel', function () {
     it('lists comments with replies, the author and an edited mark with the time', function () {
         $w = commentWorld();
+        // An apostrophe is escaped in the page, so the names are matched escaped.
+        $w['member']->update(['name' => "Siobhan O'Conner"]);
         $parent = commentBy($w['member'], $w['task'], ['comment' => 'Top level']);
         commentBy($w['viewer'], $w['task'], ['comment' => 'A reply', 'parent_id' => $parent->id]);
         $edited = commentBy($w['admin'], $w['task'], ['comment' => 'Fixed text', 'edited_at' => now()->subHour()]);
 
         $html = $this->actingAs($w['owner'])->get(route('tasks.comments.index', $w['task']))->assertOk()->getContent();
 
-        expect($html)->toContain('Top level')->toContain('A reply')->toContain($w['member']->name)->toContain($w['viewer']->name)
+        expect($html)->toContain('Top level')->toContain('A reply')->toContain(e($w['member']->name))->toContain(e($w['viewer']->name))
             ->and(preg_replace('/\s+/', ' ', $html))->toContain('edited '.$edited->edited_at->format('M j, Y H:i'))
             ->and(substr_count($html, 'edited '))->toBe(1);
     });
