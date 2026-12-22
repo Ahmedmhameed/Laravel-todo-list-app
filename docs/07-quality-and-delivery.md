@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 1861 passed, 8631 assertions on PostgreSQL; on SQLite 1860 passed, 8629 assertions and 1 skipped, the PostgreSQL migration case (about 90 s on SQLite, about 180 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1848 after P3-06, 1784 after the error pages, 1766 after G32, 1751 after the sign-in page cleanup, 1742 after P3-01, 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 1864 passed, 8673 assertions on PostgreSQL; on SQLite 1863 passed, 8671 assertions and 1 skipped, the PostgreSQL migration case (about 90 s on SQLite, about 180 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1861 after Phase 4, 1848 after P3-06, 1784 after the error pages, 1766 after G32, 1751 after the sign-in page cleanup, 1742 after P3-01, 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -80,6 +80,7 @@
 | `EmailChangeReverificationTest` | 8 | Q25: unverify, one notification, `verified` redirect, unchanged email, invalid or taken email, in the settings form and the Fortify action (P1-16) |
 | `TeamOwnershipTest` | 28 | Ownership transfer, owner_id sync, service-level admin rules (P1-13) |
 | `SubtaskAndMoveRulesTest` | 26 | Q19 subtask project rule, Q20 cascade and restore, Q21 move rule, preview and assignment cancellation, assignee sync on update (P1-12) |
+| `DashboardWeeklyChartTest` | 3 | One bar per day with its count and label, a height to be a percentage of, an empty bar and 0 for a day with nothing |
 | `DemoSeederTest` | 7 | P4-06: team, roles, data in every status, refuses in production, not part of the default seeding |
 | `DeleteProjectDialogTest` | 2 | Archive then delete: password asked, wrong one refused, right one deletes; the dialog's script runs (needs `node`) |
 | `ExampleTest` (Feature, Unit) | 1 + 1 | Skeleton placeholders |
@@ -96,7 +97,7 @@
 
 The default run uses in-memory SQLite (`phpunit.xml`). Run the suite on PostgreSQL too (see the Database paragraph below). SQLite migration caveat is described further down.
 
-**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. It has **not run on GitHub yet**: nothing has been pushed. Its steps were run by hand on a clean clone.
+**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. It passed on the pushed commit `732c874`, all five jobs: Pint, PHPStan, Tests (SQLite), Tests (PostgreSQL) and Composer audit.
 
 **Main paths (P4-03):** each area has a feature test of its main path over HTTP, so no test was added.
 
@@ -151,7 +152,7 @@ One line per decision. Write each test before the code (Pest, run on SQLite and 
 | Pint | Installed, clean | Run `vendor/bin/pint --dirty --format agent` before each commit |
 | PHPStan 2.4 with Larastan 3 | Level 5 over `app` and `tests` (`phpstan.neon`), no baseline, no ignores. `RefreshDatabase` sits in `Tests\TestCase` so test closures are typed | Raise the level later |
 | Pest 4 | Installed. Existing tests are PHPUnit-style classes | Write new tests in Pest style or keep one style |
-| CI | GitHub Actions workflow, PHP 8.4 (`composer.json` requires `^8.4`), Node 24 | Push, then check the first run |
+| CI | GitHub Actions workflow, PHP 8.4 (`composer.json` requires `^8.4`), Node 24 | None |
 | `mrpunyapal/peststan` | Types Pest tests for PHPStan. Marked abandoned | Replace with `pestphp/pest-plugin-phpstan` when moving to Pest 5 |
 | Dependencies | Updated in P4-02 to clear 189 advisories; `laravel/ai` removed; `composer audit` clean | CI reports new advisories |
 | Pail / Boost | Installed (dev) | None |

@@ -5,21 +5,21 @@ Order follows the preliminary report (Security → Real features → Polish → 
 **Effort:** S = under 0.5 day, M = 0.5 to 1.5 days, L = 2 to 4 days. Totals are rough solo estimates.
 **Feature IDs** refer to [02-features.md](02-features.md). Open questions (Q#) are in [08](08-open-questions.md).
 
-## Phase 1: Security and foundations (about 5 to 7 days for P1-01 to P1-10, **complete** 2026-12-20; P1-11 to P1-17 added 2026-12-20 for Q18 to Q29, about 7 to 10 more days, **open**)
+## Phase 1: Security and foundations (about 5 to 7 days for P1-01 to P1-10, **complete** 2026-12-20; P1-11 to P1-17 added 2026-12-20 for Q18 to Q29, about 7 to 10 more days, **complete**)
 
 | ID | Item | Depends on | Effort | Features |
 |---|---|---|---|---|
-| P1-01 | Decide Q1 to Q5 (assignee rights, DB, role inheritance, leave rules) | none | S | F31 |
-| P1-02 | Pick one DB for dev, test and prod. Align `.env.example` | P1-01 (Q4) | S | |
-| P1-03 | `TeamPolicy`, `ProjectPolicy`, `TaskPolicy` per [04](04-roles-and-permissions.md) | P1-01 | L | F31 |
-| P1-04 | Enforce policies in controllers. Route model binding through the visibility scope | P1-03 | M | F31 |
-| P1-05 | Ownership validation for `team_id`, `project_id`, `parent_task_id`, `assignee_ids` in Form Requests | P1-03 | M | F13, F18 |
-| P1-06 | Guard project scope lookup (`project_id`, `project_slug`) with the visibility scope | P1-04 | S | F10 |
-| P1-07 | Apply `verified` middleware to app routes | none | S | F03 |
-| P1-08 | Policy tests for every role and an IDOR test per foreign id | P1-03 | L | F31 |
-| P1-09 | Schema fixes D1 to D5: `task_labels`, nullable log/event FKs, one role enum, invitation token | P1-02 | M | F16, F21, F27 |
-| P1-10 | Migrate legacy `assignee_id` into `task_assignments`, then drop it | P1-09 | S | F36 |
-| P1-11 | Remove memberships and cancel assignments on leave or removal. Notify the task creator, tasks stay (Q18) | P1-03, P1-10; uses the existing `notifications` table (the inbox UI stays in P2-11) | M | F20, F13 |
+| P1-01 | **Done.** Decide Q1 to Q5 (assignee rights, DB, role inheritance, leave rules) | none | S | F31 |
+| P1-02 | **Done.** Pick one DB for dev, test and prod. Align `.env.example` | P1-01 (Q4) | S | |
+| P1-03 | **Done.** `TeamPolicy`, `ProjectPolicy`, `TaskPolicy` per [04](04-roles-and-permissions.md) | P1-01 | L | F31 |
+| P1-04 | **Done.** Enforce policies in controllers. Route model binding through the visibility scope | P1-03 | M | F31 |
+| P1-05 | **Done.** Ownership validation for `team_id`, `project_id`, `parent_task_id`, `assignee_ids` in Form Requests | P1-03 | M | F13, F18 |
+| P1-06 | **Done.** Guard project scope lookup (`project_id`, `project_slug`) with the visibility scope | P1-04 | S | F10 |
+| P1-07 | **Done.** Apply `verified` middleware to app routes | none | S | F03 |
+| P1-08 | **Done.** Policy tests for every role and an IDOR test per foreign id | P1-03 | L | F31 |
+| P1-09 | **Done.** Schema fixes D1 to D5: `task_labels`, nullable log/event FKs, one role enum, invitation token | P1-02 | M | F16, F21, F27 |
+| P1-10 | **Done.** Migrate legacy `assignee_id` into `task_assignments`, then drop it | P1-09 | S | F36 |
+| P1-11 | **Done.** Remove memberships and cancel assignments on leave or removal. Notify the task creator, tasks stay (Q18) | P1-03, P1-10; uses the existing `notifications` table (the inbox UI stays in P2-11) | M | F20, F13 |
 | P1-12 | **Done.** Subtask project rule and soft-delete cascade for subtasks, restore together. Move-to-project rule and assignee warning data, including moves to no project (Q19, Q20, Q21, G6) | P1-05, P1-09 | M | F11, F08 |
 | P1-13 | **Done.** Owner-only admin management and ownership transfer: admin handling in `TeamPolicy`, transfer makes the old owner an admin and leaves other owners as they are (Q22, G7) | P1-03 | M | F20, F31 |
 | P1-14 | **Done.** Account deletion rules in `UserService::deleteAccount`: block sole owners with other members, reassign team-project tasks (and the projects the user created) to the team owner, list and delete independent tasks with a counted confirmation, remove assignments, archive and hard delete a team the user owns alone (G3), archived teams do not block. `tasks.user_id` and `teams.owner_id` are now `RESTRICT` (Q23, G3) | P1-11, P1-13, P1-15 | L | F07 |
@@ -66,7 +66,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | ID | Item | Depends on | Effort |
 |---|---|---|---|
 | P4-01 | **Done.** PHPStan level 5 over `app` and `tests`, no baseline | none | M |
-| P4-02 | **Done, not yet run on GitHub** (nothing has been pushed). Workflow: Pint, PHPStan, tests on SQLite and PostgreSQL, `composer audit` | P4-01 | S |
+| P4-02 | **Done.** Workflow: Pint, PHPStan, tests on SQLite and PostgreSQL, `composer audit` | P4-01 | S |
 | P4-03 | **Done.** Every feature area already had a test of its main path, so none was added (see 07) | P2 items | L |
 | P4-04 | **Done.** README: setup, tests, env variables, demo data | P1-02 | S |
 | P4-05 | **Done.** [09-production-checklist.md](09-production-checklist.md) | P1-02 | S |
