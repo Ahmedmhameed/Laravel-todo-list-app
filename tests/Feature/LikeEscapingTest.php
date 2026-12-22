@@ -5,7 +5,6 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\ProjectService;
-use App\Services\TaskService;
 use App\Services\TeamService;
 
 /**
@@ -59,12 +58,6 @@ it('matches literally in the task list filter of the tasks page', function (stri
     }
 })->with('wildcard terms');
 
-it('matches literally in the task service filter', function (string $term, array $expected) {
-    $user = likeWorld();
-
-    expect(collect(app(TaskService::class)->listForUser($user, ['search' => $term])->items())->pluck('title')->sort()->values()->all())->toBe($expected);
-})->with('wildcard terms');
-
 it('matches literally in the projects list filter', function (string $term, array $expected) {
     $user = likeWorld();
 
@@ -88,7 +81,12 @@ it('matches literally in descriptions and keeps the visibility scope', function 
     Task::factory()->create(['user_id' => $user->id, 'project_id' => null, 'parent_task_id' => null, 'title' => 'Plain', 'description' => 'half_way at 50%']);
     Task::factory()->create(['project_id' => null, 'parent_task_id' => null, 'title' => 'Hidden 50%']);
 
-    $titles = fn (string $term): array => collect(app(TaskService::class)->listForUser($user, ['search' => $term])->items())->pluck('title')->all();
+    $titles = function (string $term) use ($user): array {
+        $html = $this->actingAs($user)->get(route('tasks.index', ['q' => $term]))->assertOk()->getContent();
+        preg_match_all('/data-task="([^"]+)"/', $html, $rows);
+
+        return collect($rows[1])->map(fn (string $json): string => json_decode(html_entity_decode($json, ENT_QUOTES), true)['title'])->unique()->values()->all();
+    };
 
     expect($titles('50%'))->toBe(['Plain'])->and($titles('f_w'))->toBe(['Plain'])->and($titles('h%y'))->toBe([]);
 });

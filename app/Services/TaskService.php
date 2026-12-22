@@ -9,7 +9,6 @@ use App\Models\Task;
 use App\Models\TaskAssignment;
 use App\Models\User;
 use DomainException;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -57,43 +56,6 @@ class TaskService
             ->orWhereHas('teams', fn (Builder $q) => $q->where(fn (Builder $q) => $q
                 ->where('owner_id', $actor->id)
                 ->orWhereHas('members', fn (Builder $q) => $q->where('users.id', $actor->id)))));
-    }
-
-    /**
-     * @param  array<string, mixed>  $filters
-     */
-    public function listForUser(User $user, array $filters = []): LengthAwarePaginator
-    {
-        $query = $this->queryForUser($user);
-
-        if (! empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
-
-        if (! empty($filters['priority'])) {
-            $query->where('priority', $filters['priority']);
-        }
-
-        if (! empty($filters['project_id'])) {
-            $query->where('project_id', $filters['project_id']);
-        }
-
-        if (! empty($filters['category_id'])) {
-            $query->where('category_id', $filters['category_id']);
-        }
-
-        if (! empty($filters['assignee_id'])) {
-            $query->whereHas('assignees', fn (Builder $q) => $q->where('users.id', $filters['assignee_id']));
-        }
-
-        if (! empty($filters['search'])) {
-            LikeSearch::apply($query, ['title', 'description'], (string) $filters['search']);
-        }
-
-        return $query
-            ->with(['category', 'project', 'assignees'])
-            ->orderByDesc('created_at')
-            ->paginate($filters['per_page'] ?? 15);
     }
 
     public function findForUser(User $user, int $id): Task
