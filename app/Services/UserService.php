@@ -139,17 +139,21 @@ class UserService
 
     /**
      * Tasks (trashed ones too), projects, team events and invitations the user created go
-     * to the team's recorded owner (G9). Pending invitations stay pending. Personal events,
+     * to the team's recorded owner (G9), who then watches the tasks (G24). Pending invitations stay pending. Personal events,
      * comments and activity log entries are not handled here: the first go with the user,
      * the others keep a NULL author through their foreign key. Assignments made by the user stay, credited to the task's
      * creator.
      */
     private function reassignToTeamOwners(User $user): void
     {
+        $handedOver = DB::table('tasks')->where('user_id', $user->id)->whereNotNull('project_id')->pluck('id');
+
         DB::table('tasks')
             ->where('user_id', $user->id)
             ->whereNotNull('project_id')
             ->update(['user_id' => DB::raw('(select teams.owner_id from projects inner join teams on teams.id = projects.team_id where projects.id = tasks.project_id)')]);
+
+        $this->watchForNewCreators($handedOver);
 
         DB::table('projects')
             ->where('created_by', $user->id)
@@ -167,5 +171,22 @@ class UserService
         DB::table('task_assignments')
             ->where('assigned_by', $user->id)
             ->update(['assigned_by' => DB::raw('(select tasks.user_id from tasks where tasks.id = task_assignments.task_id)')]);
+    }
+
+    /**
+     * G24: whoever a task is handed to watches it, trashed tasks included.
+     *
+     * @param  Collection<int, int>  $taskIds
+     */
+    private function watchForNewCreators(\Illuminate\Support\Collection $taskIds): void
+    {
+        $now = now();
+
+        foreach ($taskIds->chunk(500) as $ids) {
+            DB::table('task_watchers')->insertOrIgnoreUsing(
+                ['task_id', 'user_id', 'created_at', 'updated_at'],
+                DB::table('tasks')->whereIn('id', $ids->all())->select('id', 'user_id')->selectRaw('?, ?', [$now, $now]),
+            );
+        }
     }
 }

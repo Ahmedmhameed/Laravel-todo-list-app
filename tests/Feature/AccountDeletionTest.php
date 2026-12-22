@@ -11,9 +11,12 @@ use App\Models\TaskComment;
 use App\Models\TaskWatcher;
 use App\Models\Team;
 use App\Models\User;
+use App\Notifications\TaskCommented;
+use App\Services\NotificationDispatcher;
 use App\Services\TeamService;
 use App\Services\UserService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Delete the account with the confirmation the user would be shown.
@@ -627,6 +630,32 @@ describe('records created by the user (G9)', function () {
 
         expect($event->fresh()->created_by)->toBe($coOwner->id)
             ->and($invitation->fresh()->invited_by)->toBe($coOwner->id);
+    });
+
+    it('makes the team owner a watcher of every handed-over task, who is then notified (G24)', function () {
+        Notification::fake();
+        $user = User::factory()->create();
+        [, $project, $owner] = teamWithProjectAndMember($user);
+        $task = projectTask($project, $user);
+        $trashed = projectTask($project, $user);
+        $trashed->delete();
+        $alreadyWatched = projectTask($project, $user);
+        $alreadyWatched->watchers()->attach($owner->id);
+        $untouched = projectTask($project, User::factory()->create());
+
+        deleteAccountConfirmed($user);
+
+        foreach ([$task, $trashed, $alreadyWatched] as $handedOver) {
+            expect($handedOver->watchers()->pluck('users.id')->all())->toBe([$owner->id]);
+        }
+        expect($untouched->watchers()->count())->toBe(0);
+
+        $this->actingAs($owner)->get(route('tasks.watchers.index', $task))->assertOk()
+            ->assertSee('data-watcher="'.$owner->id.'"', false);
+
+        app(NotificationDispatcher::class)->taskCommented($task->fresh(), User::factory()->create());
+
+        Notification::assertSentTo($owner, TaskCommented::class);
     });
 
     it('deletes the user\'s task watchers and keeps other watchers', function () {
