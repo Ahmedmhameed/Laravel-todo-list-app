@@ -245,8 +245,9 @@ function addPasskey(User $user, string $name, string $password = 'password', ?ar
  */
 function softwareAssertion(array $options, array $authenticator, User $user): array
 {
-    // User present and verified, signature counter 1.
-    $authData = hash('sha256', $options['rpId'], true).chr(0x05).pack('N', 1);
+    // User present and verified. The signature counter must go up with every use.
+    static $counter = 0;
+    $authData = hash('sha256', $options['rpId'], true).chr(0x05).pack('N', ++$counter);
     $client = json_encode(['type' => 'webauthn.get', 'challenge' => $options['challenge'], 'origin' => config('passkeys.allowed_origins')[0], 'crossOrigin' => false]);
     openssl_sign($authData.hash('sha256', $client, true), $signature, $authenticator['key'], OPENSSL_ALGO_SHA256);
 

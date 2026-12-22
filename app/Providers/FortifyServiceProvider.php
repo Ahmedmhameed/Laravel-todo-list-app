@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\PasswordAttempts;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -18,7 +19,10 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
+use Laravel\Fortify\Events\TwoFactorAuthenticationChallenged;
 use Laravel\Fortify\Fortify;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\Passkeys;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -55,6 +59,9 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', fn () => Limit::none());
         RateLimiter::for('confirm-password', fn () => Limit::none());
 
+        // G37: a passkey is not the second factor.
+        Passkeys::authorizeLoginUsing($this->challengeAfterPasskey(...));
+
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
         });
@@ -66,6 +73,27 @@ class FortifyServiceProvider extends ServiceProvider
                 ($credentialId ?: $request->session()->getId()).'|'.$request->ip()
             );
         });
+    }
+
+    /**
+     * Runs once the passkey is verified and before anyone is signed in. With two-factor on, it
+     * stops there and hands over to Fortify's challenge, as a password sign-in does.
+     *
+     * @throws HttpResponseException
+     */
+    private function challengeAfterPasskey(Request $request, PasskeyUser $user): bool
+    {
+        if (! $user instanceof User || ! $user->hasEnabledTwoFactorAuthentication()) {
+            return true;
+        }
+
+        $request->session()->put(['login.id' => $user->getKey(), 'login.remember' => $request->boolean('remember')]);
+
+        TwoFactorAuthenticationChallenged::dispatch($user);
+
+        throw new HttpResponseException($request->wantsJson()
+            ? response()->json(['redirect' => route('two-factor.login')])
+            : redirect()->route('two-factor.login'));
     }
 
     /**
