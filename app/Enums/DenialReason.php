@@ -41,6 +41,7 @@ enum DenialReason: string
     case SubtaskDepthLimit = 'subtask-depth-limit';
     case CommentAuthorOnly = 'comment-author-only';
     case CommentAuthorOrManager = 'comment-author-or-manager';
+    case EventCreatorOrManager = 'event-creator-or-manager';
 
     public function message(): string
     {
@@ -75,6 +76,7 @@ enum DenialReason: string
             self::SubtaskDepthLimit => 'Subtasks go three levels deep at most: task, subtask, sub-subtask.',
             self::CommentAuthorOnly => 'Only the author can edit this comment.',
             self::CommentAuthorOrManager => 'Only the author, or an owner or admin of the project, can delete this comment.',
+            self::EventCreatorOrManager => 'Only the person who created this event, or an owner or admin, can change it.',
             self::NotTeamMember => 'Only members of the team can be project members. Invite them to the team first.',
         };
     }

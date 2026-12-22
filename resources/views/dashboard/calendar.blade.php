@@ -4,328 +4,161 @@
 
 @php $active = 'calendar'; @endphp
 
+{{--
+Calendar (P2-13, F25, G22): month or week of task due dates and events. A task chip opens the
+task's details dialog on its page; an event chip loads the event into the dialog here. Items of
+an archived project or team are marked and read-only. Drag to change a date is not built.
+--}}
 @section('page')
-    <!-- Sidebar Navigation Shell -->
+    @php
+        $filters = array_filter(['team_id' => $team?->id, 'project_id' => $project?->id]);
+        $link = fn (array $change) => route('dashboard.calendar', [...$filters, 'view' => $view, 'date' => $date->toDateString(), ...$change]);
+        $arguments = $project ? [null, $project] : ($team ? [$team] : []);
+        $title = $view === 'month' ? $date->format('F Y') : $days->first()->format('M j').' – '.$days->last()->format('M j, Y');
+        $select = 'h-9 rounded-lg bg-surface-container-low border border-outline-variant/30 px-2 text-body-md text-on-surface';
+        $field = 'w-full h-10 rounded-lg bg-surface-variant border border-outline/50 px-3 text-sm text-on-surface';
+        $preselected = old('scope') ?? ($project && auth()->user()->can('create', [\App\Models\Event::class, null, $project])
+            ? 'project:'.$project->id
+            : ($team && auth()->user()->can('create', [\App\Models\Event::class, $team]) ? 'team:'.$team->id : 'personal'));
+    @endphp
 
-    <!-- Main Content Area -->
-    <main class="ml-[240px] min-h-screen relative flex flex-col">
-        <!-- Top App Bar Shell -->
+    <main class="ml-[240px] mt-16 min-h-screen bg-background p-lg" data-calendar="{{ $view }}"
+        x-data="{
+            createOpen: {{ old('scope') && $errors->any() ? 'true' : 'false' }},
+            eventOpen: false,
+            eventHtml: '',
+            openEvent(id) {
+                this.eventHtml = '';
+                this.eventOpen = true;
+                fetch('{{ url('events') }}/' + id, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(r => r.ok ? r.text() : '').then(t => this.eventHtml = t);
+            },
+        }">
+        @if ($errors->any())
+            <div role="alert" class="mb-md rounded-lg border border-error/40 p-sm text-sm text-error">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
 
-        <!-- Calendar Dashboard Content -->
-        <div class="flex-1 p-lg overflow-hidden flex flex-col gap-lg">
-            <!-- Calendar Header / Controls -->
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-md">
-                    <h2 class="font-headline-lg text-headline-lg">October 2024</h2>
-                    <div class="flex bg-surface-container-low rounded-xl p-xs border border-outline-variant/20">
-                        <button class="p-sm hover:bg-surface-container-highest/50 rounded-lg transition-colors">
-                            <span class="material-symbols-outlined">chevron_left</span>
-                        </button>
-                        <button
-                            class="px-md text-label-md font-label-md hover:bg-surface-container-highest/50 rounded-lg transition-colors uppercase tracking-widest">Today</button>
-                        <button class="p-sm hover:bg-surface-container-highest/50 rounded-lg transition-colors">
-                            <span class="material-symbols-outlined">chevron_right</span>
-                        </button>
-                    </div>
-                </div>
-                <!-- Filters & View Options -->
-                <div class="flex items-center gap-md">
-                    <div class="flex bg-surface-container-low rounded-xl p-xs border border-outline-variant/20">
-                        <button
-                            class="px-md py-xs text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors">Day</button>
-                        <button
-                            class="px-md py-xs text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors">Week</button>
-                        <button
-                            class="px-md py-xs text-label-md font-label-md bg-primary-container text-on-primary-container rounded-lg shadow-sm">Month</button>
-                    </div>
-                    <div class="h-8 w-px bg-outline-variant/30 mx-xs"></div>
-                    <div class="flex items-center gap-xs">
-                        <span class="text-label-md font-label-md text-on-surface-variant">Filter:</span>
-                        <select
-                            class="bg-transparent border-none text-body-md font-medium text-primary focus:ring-0 cursor-pointer">
-                            <option>All Projects</option>
-                            <option>Marketing Website</option>
-                            <option>Mobile App Dev</option>
-                            <option>Q4 Strategy</option>
+        <div class="flex flex-wrap items-center justify-between gap-md">
+            <div class="flex items-center gap-md">
+                <h1 class="font-headline-lg text-headline-lg text-on-surface">{{ $title }}</h1>
+                <nav class="flex items-center gap-xs text-sm text-on-surface-variant">
+                    <a href="{{ $link(['date' => $previous->toDateString()]) }}" class="rounded-lg px-2 py-1 hover:bg-surface-variant" aria-label="Previous {{ $view }}">&larr;</a>
+                    <a href="{{ $link(['date' => today()->toDateString()]) }}" class="rounded-lg px-2 py-1 hover:bg-surface-variant">Today</a>
+                    <a href="{{ $link(['date' => $next->toDateString()]) }}" class="rounded-lg px-2 py-1 hover:bg-surface-variant" aria-label="Next {{ $view }}">&rarr;</a>
+                </nav>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-sm">
+                <nav class="flex rounded-lg border border-outline-variant/30 p-1 text-sm">
+                    @foreach (['month' => 'Month', 'week' => 'Week'] as $key => $label)
+                        <a href="{{ $link(['view' => $key]) }}" @if ($view === $key) aria-current="page" @endif
+                            class="rounded px-3 py-1 {{ $view === $key ? 'bg-primary text-on-primary' : 'text-on-surface-variant' }}">{{ $label }}</a>
+                    @endforeach
+                </nav>
+
+                @foreach ([['name' => 'team_id', 'all' => 'All teams', 'items' => $teams, 'current' => $team], ['name' => 'project_id', 'all' => 'All projects', 'items' => $projects, 'current' => $project]] as $filter)
+                    <form method="GET" action="{{ route('dashboard.calendar') }}">
+                        <input type="hidden" name="view" value="{{ $view }}" />
+                        <input type="hidden" name="date" value="{{ $date->toDateString() }}" />
+                        <select name="{{ $filter['name'] }}" class="{{ $select }}" aria-label="{{ $filter['all'] }}" onchange="this.form.submit()">
+                            <option value="">{{ $filter['all'] }}</option>
+                            @foreach ($filter['items'] as $item)
+                                <option value="{{ $item->id }}" @selected($filter['current']?->id === $item->id)>{{ $item->name }}</option>
+                            @endforeach
                         </select>
-                    </div>
-                </div>
-            </div>
-            <!-- Calendar Canvas (Bento-ish Grid) -->
-            <div class="flex-1 glass-panel rounded-2xl overflow-hidden flex flex-col">
-                <!-- Days Header -->
-                <div class="grid grid-cols-7 border-b border-outline-variant/20 bg-surface-container-lowest/50">
-                    <div
-                        class="py-md text-center text-label-md font-label-md text-on-surface-variant uppercase tracking-widest border-r border-outline-variant/10">
-                        Sun</div>
-                    <div
-                        class="py-md text-center text-label-md font-label-md text-on-surface-variant uppercase tracking-widest border-r border-outline-variant/10">
-                        Mon</div>
-                    <div
-                        class="py-md text-center text-label-md font-label-md text-on-surface-variant uppercase tracking-widest border-r border-outline-variant/10">
-                        Tue</div>
-                    <div
-                        class="py-md text-center text-label-md font-label-md text-on-surface-variant uppercase tracking-widest border-r border-outline-variant/10">
-                        Wed</div>
-                    <div
-                        class="py-md text-center text-label-md font-label-md text-on-surface-variant uppercase tracking-widest border-r border-outline-variant/10">
-                        Thu</div>
-                    <div
-                        class="py-md text-center text-label-md font-label-md text-on-surface-variant uppercase tracking-widest border-r border-outline-variant/10">
-                        Fri</div>
-                    <div
-                        class="py-md text-center text-label-md font-label-md text-on-surface-variant uppercase tracking-widest">
-                        Sat</div>
-                </div>
-                <!-- Grid Days -->
-                <div class="flex-1 grid grid-cols-7 grid-rows-5 overflow-y-auto custom-scrollbar">
-                    <!-- Week 1 - Part of Previous Month -->
-                    <div
-                        class="calendar-day p-sm border-r border-b border-outline-variant/10 opacity-30 bg-surface-container-lowest/20">
-                        <span class="text-label-md font-label-md">29</span>
-                    </div>
-                    <div
-                        class="calendar-day p-sm border-r border-b border-outline-variant/10 opacity-30 bg-surface-container-lowest/20">
-                        <span class="text-label-md font-label-md">30</span>
-                    </div>
-                    <!-- October Starts -->
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10 flex flex-col gap-xs">
-                        <span class="text-label-md font-label-md">1</span>
-                        <div
-                            class="px-sm py-xs bg-tertiary/20 text-tertiary border border-tertiary/30 rounded-lg text-[11px] font-medium drag-handle truncate">
-                            Client Call
-                        </div>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">2</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10 flex flex-col gap-xs">
-                        <span class="text-label-md font-label-md">3</span>
-                        <div
-                            class="px-sm py-xs bg-primary/20 text-primary border border-primary/30 rounded-lg text-[11px] font-medium drag-handle truncate">
-                            API Documentation
-                        </div>
-                        <div
-                            class="px-sm py-xs bg-secondary/20 text-secondary border border-secondary/30 rounded-lg text-[11px] font-medium drag-handle truncate">
-                            Design Sync
-                        </div>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">4</span>
-                    </div>
-                    <div class="calendar-day p-sm border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">5</span>
-                    </div>
-                    <!-- Week 2 -->
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">6</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10 flex flex-col gap-xs">
-                        <span class="text-label-md font-label-md">7</span>
-                        <div
-                            class="px-sm py-xs bg-error/20 text-error border border-error/30 rounded-lg text-[11px] font-medium drag-handle truncate">
-                            Sprint Review
-                        </div>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">8</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10 bg-primary/5">
-                        <span class="text-label-md font-label-md text-primary font-bold">9</span>
-                        <div
-                            class="mt-xs px-sm py-xs bg-primary text-on-primary rounded-lg text-[11px] font-bold shadow-lg shadow-primary/20 drag-handle">
-                            New Release v2.4
-                        </div>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">10</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">11</span>
-                    </div>
-                    <div class="calendar-day p-sm border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">12</span>
-                    </div>
-                    <!-- Week 3 -->
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">13</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10 flex flex-col gap-xs">
-                        <span class="text-label-md font-label-md">14</span>
-                        <div
-                            class="px-sm py-xs bg-secondary/20 text-secondary border border-secondary/30 rounded-lg text-[11px] font-medium drag-handle truncate">
-                            Marketing Blast
-                        </div>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">15</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">16</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">17</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10 flex flex-col gap-xs">
-                        <span class="text-label-md font-label-md">18</span>
-                        <div
-                            class="px-sm py-xs bg-primary-container text-on-primary-container rounded-lg text-[11px] font-bold drag-handle">
-                            Team Offsite
-                        </div>
-                    </div>
-                    <div class="calendar-day p-sm border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">19</span>
-                    </div>
-                    <!-- Week 4 -->
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">20</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">21</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">22</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10 flex flex-col gap-xs">
-                        <span class="text-label-md font-label-md">23</span>
-                        <div
-                            class="px-sm py-xs bg-surface-container-highest border border-outline-variant/40 text-on-surface-variant rounded-lg text-[11px] font-medium drag-handle truncate opacity-60">
-                            (Draft) Proposal
-                        </div>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">24</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">25</span>
-                    </div>
-                    <div class="calendar-day p-sm border-b border-outline-variant/10">
-                        <span class="text-label-md font-label-md">26</span>
-                    </div>
-                    <!-- Week 5 -->
-                    <div class="calendar-day p-sm border-r border-outline-variant/10">
-                        <span class="text-label-md font-label-md">27</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-outline-variant/10 flex flex-col gap-xs">
-                        <span class="text-label-md font-label-md">28</span>
-                        <div
-                            class="px-sm py-xs bg-tertiary-container text-on-tertiary-container rounded-lg text-[11px] font-bold drag-handle">
-                            Final Review
-                        </div>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-outline-variant/10">
-                        <span class="text-label-md font-label-md">29</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-outline-variant/10">
-                        <span class="text-label-md font-label-md">30</span>
-                    </div>
-                    <div class="calendar-day p-sm border-r border-outline-variant/10">
-                        <span class="text-label-md font-label-md">31</span>
-                    </div>
-                    <div
-                        class="calendar-day p-sm border-r border-outline-variant/10 opacity-30 bg-surface-container-lowest/20">
-                        <span class="text-label-md font-label-md">1</span>
-                    </div>
-                    <div class="calendar-day p-sm opacity-30 bg-surface-container-lowest/20">
-                        <span class="text-label-md font-label-md">2</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- FAB for Contextual Action -->
-        <button
-            class="fixed bottom-lg right-lg w-14 h-14 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-50">
-            <span class="material-symbols-outlined text-[32px]">calendar_add_on</span>
-        </button>
-    </main>
-    <!-- Side Panel / Inspector (Collapsible) -->
-    <div
-        class="fixed right-0 top-[64px] bottom-0 w-[360px] bg-surface-container border-l border-outline-variant/30 p-lg hidden xl:flex flex-col gap-lg z-30">
-        <div class="flex items-center justify-between">
-            <h3 class="font-headline-sm text-headline-sm">Selected Task</h3>
-            <button class="p-xs hover:bg-surface-container-highest rounded-lg">
-                <span class="material-symbols-outlined">close</span>
-            </button>
-        </div>
-        <!-- Task Preview Card -->
-        <div class="glass-panel p-md rounded-xl space-y-md">
-            <div class="flex items-start justify-between">
-                <span
-                    class="px-md py-xs bg-primary/10 text-primary border border-primary/20 rounded-full text-label-md font-bold uppercase tracking-widest">In
-                    Progress</span>
-                <button class="text-on-surface-variant hover:text-on-surface"><span
-                        class="material-symbols-outlined">more_horiz</span></button>
-            </div>
-            <div>
-                <h4 class="font-body-lg text-body-lg font-bold">New Release v2.4 Deployment</h4>
-                <p class="text-body-md text-on-surface-variant mt-xs">Prepare the CI/CD pipeline for the upcoming major
-                    update. Ensure all environment variables are correctly mapped.</p>
-            </div>
-            <div class="flex items-center gap-md py-sm border-t border-outline-variant/20">
-                <div class="flex flex-col">
-                    <span class="text-label-md font-label-md opacity-60">Date</span>
-                    <span class="text-body-md font-medium">Oct 09, 2024</span>
-                </div>
-                <div class="flex flex-col">
-                    <span class="text-label-md font-label-md opacity-60">Time</span>
-                    <span class="text-body-md font-medium">09:00 AM</span>
-                </div>
-            </div>
-            <div class="flex items-center justify-between">
-                <div class="flex -space-x-2">
-                    <img class="w-8 h-8 rounded-full border-2 border-surface"
-                        data-alt="A stylized minimalist avatar of a software engineer with glasses, depicted in a cool charcoal and electric indigo palette. The lighting is crisp and digital, reflecting a professional high-performance environment."
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuAs4NZhBdASTz0ZKEMz_VNtv1lnVftswpaQvQ4ecO5po3e2d9N7qAGEaiGjdFPEXXs_vaihh1E-dU9qvJCVYyFRajZh9Fu9TfhCu7_6L4Jo4F45PCjDSK8NE8jd1mShQ9nP_uz8Ev4lmxvENDJZduWxhEPHSMOzMlsfjKaHHrQYgQes8HGJNSiqH-vKDXvwQDBPCdf_8ERQXOnkUSQ3LosrFrZr9NaFeUHxL1QjJDFKHpVZeMUM75h6Rg" />
-                    <img class="w-8 h-8 rounded-full border-2 border-surface"
-                        data-alt="A high-contrast digital avatar portrait of a creative professional, characterized by a sophisticated dark theme and subtle neon accents. The lighting uses soft rim lights to create depth, consistent with the glassmorphism UI of the SaaS tool."
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2A-QlPL5l87mGCKIV-RYkXnJ8wrvY19CB-Y7G11akc-N_UwO8-Cb39-bqOuJX5qfZHzQ5pIcx3ndg1-cTgtK-TNLgumseFD3CoMfP70_tQeUADl1dXHqOGercspTck-tcHER6SdimcIL2Dz5Ayz2qx-Sa5DSJBsy6z8cOgCroIeflSajLqjgb0UOgCxyzc9Dlx8eZIsE26GaNkqeNa1NfZyrbR9nRYVuiVvp0RxUJVECJqSp5Mo6wPQ" />
-                </div>
-                <button class="text-primary text-label-md font-bold hover:underline">Edit Task</button>
-            </div>
-        </div>
-        <!-- Mini Insights -->
-        <div class="space-y-md">
-            <p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-widest">Upcoming Reminders</p>
-            <ul class="space-y-sm">
-                <li
-                    class="flex items-center gap-md p-sm hover:bg-surface-container-high rounded-xl transition-all cursor-pointer">
-                    <div class="w-2 h-2 rounded-full bg-tertiary"></div>
-                    <span class="text-body-md flex-1">Final Design Review</span>
-                    <span class="text-label-md opacity-50">2h</span>
-                </li>
-                <li
-                    class="flex items-center gap-md p-sm hover:bg-surface-container-high rounded-xl transition-all cursor-pointer">
-                    <div class="w-2 h-2 rounded-full bg-error"></div>
-                    <span class="text-body-md flex-1">Database Migration</span>
-                    <span class="text-label-md opacity-50">5h</span>
-                </li>
-            </ul>
-        </div>
-    </div>
-    <!-- Micro-interactions Script -->
-    <script>
-        // Simple drag and drop placeholder visual logic
-        const draggables = document.querySelectorAll('.drag-handle');
-        draggables.forEach(item => {
-            item.addEventListener('dragstart', () => {
-                item.classList.add('opacity-50');
-            });
-            item.addEventListener('dragend', () => {
-                item.classList.remove('opacity-50');
-            });
-        });
+                    </form>
+                @endforeach
 
-        // Hover day highlights
-        const days = document.querySelectorAll('.calendar-day');
-        days.forEach(day => {
-            day.addEventListener('mouseenter', () => {
-                if (!day.classList.contains('opacity-30')) {
-                    day.style.backgroundColor = 'rgba(192, 193, 255, 0.05)';
-                }
-            });
-            day.addEventListener('mouseleave', () => {
-                day.style.backgroundColor = '';
-            });
-        });
-    </script>
+                <x-ability-button ability="create" :model="\App\Models\Event::class" :arguments="$arguments" variant="primary" icon="add"
+                    @click="createOpen = true">New event</x-ability-button>
+            </div>
+        </div>
+
+        <div class="mt-lg grid grid-cols-7 text-center text-label-md uppercase text-on-surface-variant">
+            @foreach ($days->take(7) as $day)
+                <div class="py-sm">{{ $day->format('D') }}</div>
+            @endforeach
+        </div>
+
+        <div class="grid grid-cols-7 border-l border-t border-outline-variant/20">
+            @foreach ($days as $day)
+                @php $key = $day->toDateString(); @endphp
+                <div data-calendar-day="{{ $key }}"
+                    class="min-w-0 space-y-1 border-b border-r border-outline-variant/20 p-1 {{ $view === 'week' ? 'min-h-[320px]' : 'min-h-[112px]' }} {{ $view === 'month' && ! $day->isSameMonth($date) ? 'opacity-40' : '' }}">
+                    <span class="text-label-md {{ $day->isToday() ? 'rounded-full bg-primary px-2 text-on-primary' : 'text-on-surface-variant' }}">{{ $day->day }}</span>
+
+                    @foreach ($eventsByDay[$key] ?? [] as $event)
+                        @php $archived = $event->project?->isArchived() || $event->team?->isArchived(); @endphp
+                        <button type="button" data-calendar-event="{{ $event->id }}" @if ($archived) data-archived title="Archived, read-only" @endif
+                            @click="openEvent({{ $event->id }})"
+                            class="block w-full truncate rounded border border-tertiary/30 bg-tertiary/10 px-1 text-left text-[11px] text-tertiary {{ $archived ? 'opacity-60' : '' }}">
+                            {{ $event->all_day ? '' : $event->start->format('H:i') }} {{ $event->title }}
+                        </button>
+                    @endforeach
+
+                    @foreach ($tasksByDay[$key] ?? [] as $task)
+                        @php $archived = $task->project?->isArchived() ?? false; @endphp
+                        <a href="{{ route('calendar.task', $task) }}" data-calendar-task="{{ $task->id }}" @if ($archived) data-archived title="Archived, read-only" @endif
+                            class="block truncate rounded border border-primary/30 bg-primary/10 px-1 text-[11px] text-primary {{ $archived ? 'opacity-60' : '' }} {{ $task->status === \App\Enums\TaskStatus::Completed ? 'line-through' : '' }}">
+                            {{ $task->title }}
+                        </a>
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
+
+        {{-- New event --}}
+        <div x-show="createOpen" x-cloak style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            @click.self="createOpen = false" @keydown.escape.window="createOpen = false">
+            <form method="POST" action="{{ route('events.store') }}" class="max-h-[90vh] w-full max-w-md space-y-sm overflow-y-auto rounded-xl border border-outline/10 bg-background p-lg"
+                x-data="{ allDay: {{ old('all_day') ? 'true' : 'false' }} }">
+                @csrf
+                <h2 class="text-xl font-semibold text-on-surface">New event</h2>
+                <select name="scope" class="{{ $field }}" aria-label="Belongs to">
+                    <option value="personal" @selected($preselected === 'personal')>Personal (only you)</option>
+                    @foreach (['team' => $teams, 'project' => $projects] as $kind => $items)
+                        <optgroup label="{{ ucfirst($kind) }}s">
+                            @foreach ($items as $item)
+                                @php $access = \Illuminate\Support\Facades\Gate::inspect('create', [\App\Models\Event::class, $kind === 'team' ? $item : null, $kind === 'project' ? $item : null]); @endphp
+                                <option value="{{ $kind }}:{{ $item->id }}" @disabled($access->denied()) @selected($preselected === $kind.':'.$item->id)>{{ $item->name }}{{ $access->denied() ? ' – '.$access->message() : '' }}</option>
+                            @endforeach
+                        </optgroup>
+                    @endforeach
+                </select>
+                <input type="text" name="title" value="{{ old('title') }}" required maxlength="255" placeholder="Title" aria-label="Title" class="{{ $field }}" />
+                <textarea name="description" rows="3" maxlength="5000" placeholder="Description" aria-label="Description" class="{{ $field }} h-auto py-2">{{ old('description') }}</textarea>
+                <label class="flex items-center gap-xs text-sm text-on-surface-variant">
+                    <input type="checkbox" name="all_day" value="1" x-model="allDay" /> All day
+                </label>
+                <div class="grid grid-cols-2 gap-sm">
+                    <input type="date" name="start_date" value="{{ old('start_date', $date->toDateString()) }}" required aria-label="Start date" class="{{ $field }}" />
+                    <input type="time" name="start_time" value="{{ old('start_time', '09:00') }}" :disabled="allDay" aria-label="Start time" class="{{ $field }}" />
+                    <input type="date" name="end_date" value="{{ old('end_date', $date->toDateString()) }}" required aria-label="End date" class="{{ $field }}" />
+                    <input type="time" name="end_time" value="{{ old('end_time', '10:00') }}" :disabled="allDay" aria-label="End time" class="{{ $field }}" />
+                </div>
+                <div class="flex justify-end gap-sm">
+                    <x-ui.button variant="secondary" @click="createOpen = false">Cancel</x-ui.button>
+                    <x-ui.button type="submit">Create event</x-ui.button>
+                </div>
+            </form>
+        </div>
+
+        {{-- Event details --}}
+        <div x-show="eventOpen" x-cloak style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+            @click.self="eventOpen = false" @keydown.escape.window="eventOpen = false">
+            <div class="max-h-[90vh] w-full max-w-md space-y-md overflow-y-auto rounded-xl border border-outline/10 bg-background p-lg">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-semibold text-on-surface">Event</h2>
+                    <button type="button" class="text-on-surface-variant" @click="eventOpen = false" aria-label="Close dialog">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+                <div x-html="eventHtml"></div>
+            </div>
+        </div>
+    </main>
 @endsection

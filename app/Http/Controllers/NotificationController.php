@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\RedirectsToTask;
 use App\Services\NotificationPresenter;
 use App\Services\TaskService;
 use App\Services\TeamService;
@@ -16,6 +17,8 @@ use Illuminate\View\View;
  */
 class NotificationController extends Controller
 {
+    use RedirectsToTask;
+
     public function __construct(
         private readonly TaskService $tasks,
         private readonly TeamService $teams,
@@ -68,11 +71,7 @@ class NotificationController extends Controller
         $task = $this->tasks->queryForUser($user)->with(['assignees', 'project', 'labels', 'category'])->find($taskId);
         abort_if($task === null, 404);
 
-        $redirect = $task->project_id === null
-            ? redirect()->route('dashboard.tasks')
-            : redirect()->route('dashboard.project-workspace', $task->project_id);
-
-        return $redirect->with('open_task', $task->id)->with('open_task_payload', $task->dialogPayload($user));
+        return $this->redirectToTask($task, $user);
     }
 
     private function teamTarget(int $teamId): RedirectResponse

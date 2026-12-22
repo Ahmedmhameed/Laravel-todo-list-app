@@ -1,5 +1,6 @@
 <?php
 
+use App\Policies\EventPolicy;
 use App\Policies\ProjectPolicy;
 use App\Policies\TaskCommentPolicy;
 use App\Policies\TaskPolicy;
@@ -7,7 +8,7 @@ use App\Policies\TeamPolicy;
 
 /**
  * Every public ability on a policy must appear here, and therefore in a role matrix test
- * (TeamPolicyTest, ProjectPolicyTest, TaskPolicyTest, MemberManagementPolicyTest).
+ * (TeamPolicyTest, ProjectPolicyTest, TaskPolicyTest, MemberManagementPolicyTest, CalendarTest).
  * Adding an ability without listing it fails this test, which forces a matrix entry.
  */
 dataset('policy abilities', [
@@ -18,6 +19,7 @@ dataset('policy abilities', [
     'project' => [ProjectPolicy::class, [
         'viewAny', 'view', 'update', 'archive', 'restore', 'delete', 'manageMembers', 'createTask', 'setMemberRole', 'removeMemberOverride',
     ]],
+    'event' => [EventPolicy::class, ['view', 'create', 'update', 'delete']],
     'taskComment' => [TaskCommentPolicy::class, ['update', 'delete']],
     'task' => [TaskPolicy::class, [
         'viewAny', 'create', 'view', 'update', 'updateProgress', 'addSubtask', 'assign', 'delete', 'restore', 'comment', 'watch',

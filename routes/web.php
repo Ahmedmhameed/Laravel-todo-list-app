@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectController;
@@ -35,7 +37,7 @@ Route::group([
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('project-workspace');
     Route::get('/teams', [TeamController::class, 'index'])->name('teams');
     Route::get('/teams/{team}', [TeamController::class, 'show'])->name('team-workspace');
-    Route::view('/calendar', 'dashboard.calendar')->name('calendar');
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar');
     Route::view('/reports', 'dashboard.reports')->name('reports');
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
@@ -45,6 +47,11 @@ Route::group([
 });
 
 Route::group(['middleware' => ['auth', 'verified']], function () {
+    Route::get('calendar/tasks/{task}', [CalendarController::class, 'task'])->name('calendar.task');
+    Route::post('events', [EventController::class, 'store'])->name('events.store');
+    Route::get('events/{event}', [EventController::class, 'show'])->name('events.show');
+    Route::patch('events/{event}', [EventController::class, 'update'])->name('events.update');
+    Route::delete('events/{event}', [EventController::class, 'destroy'])->name('events.destroy');
     Route::get('trash', [TrashController::class, 'index'])->name('trash.index');
     Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::get('notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');

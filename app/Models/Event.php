@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\EventService;
 use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -22,6 +23,40 @@ class Event extends Model
         'end',
         'all_day',
     ];
+
+    protected $casts = [
+        'start' => 'datetime',
+        'end' => 'datetime',
+        'all_day' => 'boolean',
+    ];
+
+    /**
+     * No team and no project: seen and changed by its creator only (G22).
+     */
+    public function isPersonal(): bool
+    {
+        return $this->team_id === null && $this->project_id === null;
+    }
+
+    /**
+     * Resolve route bindings through the visibility scope so records the user
+     * cannot access answer 404 instead of leaking their existence.
+     *
+     * @param  mixed  $value
+     * @param  string|null  $field
+     */
+    public function resolveRouteBinding($value, $field = null): ?Model
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User) {
+            return null;
+        }
+
+        return app(EventService::class)->queryForUser($user)
+            ->where($field ?? $this->getRouteKeyName(), $value)
+            ->first();
+    }
 
     public function team(): BelongsTo
     {

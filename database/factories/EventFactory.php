@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Models\Project;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -19,7 +18,7 @@ class EventFactory extends Factory
         return [
             'team_id' => Team::factory(),
 
-            'project_id' => Project::factory(),
+            'project_id' => null,
 
             'created_by' => User::factory(),
 
