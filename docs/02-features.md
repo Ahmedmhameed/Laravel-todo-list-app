@@ -4,7 +4,7 @@ Status labels are defined in [README.md](README.md). "Target" is the behaviour v
 
 **Tally (after P3-06):** Done 22 · Partial 10 · UI mockup only 0 · Missing 2 · Dead code 1 · Removed 3 · Planned 1 (39 rows, counted from the table; F22 and F23 moved from mockup to partial in P2-01 and P2-02)
 
-**Phase 4 (quality and delivery):** P4-01 to P4-06 are done: PHPStan level 5, a CI workflow (not yet run on GitHub), the README, the [production checklist](09-production-checklist.md) and demo data with screenshots. Known defect found while taking them: the "Tasks completed this week" bars on the dashboard have no visible height.
+**Phase 4 (quality and delivery):** P4-01 to P4-06 are done: PHPStan level 5, a CI workflow (not yet run on GitHub), the README, the [production checklist](09-production-checklist.md) and demo data with screenshots.
 
 ## A. Account and security
 

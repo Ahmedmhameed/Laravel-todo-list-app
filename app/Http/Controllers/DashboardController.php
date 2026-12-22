@@ -146,7 +146,7 @@ class DashboardController extends Controller
 
     /**
      * @param  Builder<Task>  $visible
-     * @return array<int, array{day: string, percentage: float}>
+     * @return array<int, array{day: string, count: int, percentage: float}>
      */
     private function getWeeklyCompletion(Builder $visible): array
     {
@@ -162,6 +162,7 @@ class DashboardController extends Controller
 
         return array_map(fn (array $item): array => [
             'day' => $item['day'],
+            'count' => $item['count'],
             'percentage' => round(($item['count'] / $max) * 100),
         ], $days);
     }

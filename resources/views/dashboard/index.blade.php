@@ -70,12 +70,17 @@
                         <h3 class="font-headline-sm text-on-surface">Tasks completed this week</h3>
                         <span class="material-symbols-outlined text-on-surface-variant cursor-pointer">more_horiz</span>
                     </div>
-                    <div class="flex items-end justify-between h-48 gap-4 pt-4">
+                    {{-- A bar's percentage height needs a column and a track with a height of their own. --}}
+                    <div class="flex justify-between h-48 gap-4" data-week-chart>
                         @foreach ($weeklyCompletion as $day)
-                            <div class="flex-1 flex flex-col items-center gap-2">
-                                <div class="w-full bg-surface-container-highest rounded-t-lg transition-all duration-700 hover:bg-primary/60"
-                                    style="height: {{ $day['percentage'] }}%"></div>
-                                <span class="font-label-md text-on-surface-variant">{{ $day['day'] }}</span>
+                            <div class="flex-1 h-full flex flex-col items-center gap-2" data-week-day
+                                title="{{ $day['day'] }}: {{ $day['count'] }} completed">
+                                <span class="font-label-md text-on-surface" data-week-count>{{ $day['count'] }}</span>
+                                <div class="relative flex-1 w-full max-w-6">
+                                    <div class="absolute bottom-0 inset-x-0 min-h-[2px] rounded-t bg-primary" data-week-bar
+                                        style="height: {{ $day['percentage'] }}%"></div>
+                                </div>
+                                <span class="font-label-md text-on-surface-variant" data-week-label>{{ $day['day'] }}</span>
                             </div>
                         @endforeach
                     </div>
