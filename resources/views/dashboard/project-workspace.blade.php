@@ -67,7 +67,7 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                                 @endif
                                 @if ($project->due_date)
                                     <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">event</span>
-                                        Due {{ $project->due_date->format('M j, Y') }}</span>
+                                        Due {{ \App\Services\Display::date($project->due_date) }}</span>
                                 @endif
                             </div>
                         </div>
@@ -124,7 +124,7 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                                                 <x-task.chips :task="$task" />
                                                 @if ($task->due_date)
                                                     <span data-due="{{ $task->id }}" class="flex items-center gap-1 {{ $task->isOverdue() ? 'text-error' : '' }}">
-                                                        <span class="material-symbols-outlined text-[14px]">event</span>{{ \App\Services\Display::date($task->due_date, 'M j, Y') }}</span>
+                                                        <span class="material-symbols-outlined text-[14px]">event</span>{{ \App\Services\Display::date($task->due_date) }}</span>
                                                 @endif
                                                 @if ($task->subtasks_count > 0)
                                                     <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">account_tree</span>

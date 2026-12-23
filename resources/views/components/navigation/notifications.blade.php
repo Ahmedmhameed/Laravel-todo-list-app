@@ -31,7 +31,7 @@
             <a href="{{ route('notifications.open', $item->id) }}" data-bell-item
                 class="block px-md py-sm text-body-md text-on-surface hover:bg-surface-container-highest/50 border-b border-outline-variant/10">
                 {{ \App\Services\NotificationPresenter::message($item) }}
-                <span class="block text-xs text-on-surface-variant"><time title="{{ \App\Services\Display::format($item->created_at, 'M j, Y H:i') }}">{{ $item->created_at->diffForHumans() }}</time></span>
+                <span class="block text-xs text-on-surface-variant"><time title="{{ \App\Services\Display::time($item->created_at) }}">{{ $item->created_at->diffForHumans() }}</time></span>
             </a>
         @empty
             <p class="px-md py-md text-body-md text-on-surface-variant">No new notifications</p>

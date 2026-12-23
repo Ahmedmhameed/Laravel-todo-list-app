@@ -111,7 +111,7 @@ password. Each form posts to Fortify or the passkey package.
             @forelse ($passkeys as $passkey)
                 <li data-passkey="{{ $passkey->id }}" class="flex flex-wrap items-end justify-between gap-md border-b border-outline-variant/20 pb-sm">
                     <span class="text-body-md">{{ $passkey->name }}
-                        <span class="block text-on-surface-variant">Added {{ \App\Services\Display::format($passkey->created_at, 'M j, Y') }}</span>
+                        <span class="block text-on-surface-variant">Added {{ \App\Services\Display::date(\App\Services\Display::local($passkey->created_at)) }}</span>
                     </span>
                     <form method="POST" action="{{ route('passkey.destroy', $passkey) }}" class="flex items-end gap-sm">
                         @csrf

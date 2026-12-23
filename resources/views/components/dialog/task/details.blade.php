@@ -1,3 +1,7 @@
+@php
+    $statusLabels = \Illuminate\Support\Js::from(collect(\App\Enums\TaskStatus::cases())
+        ->mapWithKeys(fn (\App\Enums\TaskStatus $status): array => [$status->value => $status->label()]));
+@endphp
 {{--
 Task Details Dialog
 ===================
@@ -25,7 +29,7 @@ Task Details Dialog
                     <h2 class="text-xl font-semibold text-on-surface truncate" x-text="detailsTask.title"></h2>
                     <p class="text-sm text-on-surface-variant flex items-center gap-1.5 mt-0.5">
                         <span class="w-2 h-2 rounded-full bg-tertiary shrink-0"></span>
-                        <span x-text="detailsTask.status ? detailsTask.status.replace('_', ' ') : ''"></span>
+                        <span data-task-status-label x-text="({{ $statusLabels }})[detailsTask.status] ?? ''"></span>
                         <span class="text-outline/50">•</span>
                         <span x-text="detailsTask.project_name ?? 'Independent'"></span>
                     </p>
@@ -70,8 +74,8 @@ Task Details Dialog
                     <div
                         class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
                         <span class="material-symbols-outlined text-lg text-primary">flag</span>
-                        <span class="text-sm capitalize"
-                            x-text="detailsTask.status ? detailsTask.status.replace('_', ' ') : '—'"></span>
+                        <span class="text-sm" data-task-status-label
+                            x-text="({{ $statusLabels }})[detailsTask.status] ?? '—'"></span>
                     </div>
                 </div>
                 <div class="space-y-1.5">
@@ -118,7 +122,7 @@ Task Details Dialog
                     <div
                         class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
                         <span class="material-symbols-outlined text-lg text-on-surface-variant">calendar_today</span>
-                        <span class="text-sm" x-text="detailsTask.start_date || '—'"></span>
+                        <span class="text-sm" x-text="detailsTask.start_date_label || '—'"></span>
                     </div>
                 </div>
                 <div class="space-y-1.5">
@@ -126,7 +130,7 @@ Task Details Dialog
                     <div
                         class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
                         <span class="material-symbols-outlined text-lg text-on-surface-variant">event</span>
-                        <span class="text-sm" x-text="detailsTask.due_date || '—'"></span>
+                        <span class="text-sm" x-text="detailsTask.due_date_label || '—'"></span>
                     </div>
                 </div>
             </section>

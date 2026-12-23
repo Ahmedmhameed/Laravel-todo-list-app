@@ -14,7 +14,7 @@ an archived project or team are marked and read-only. Drag to change a date is n
         $filters = array_filter(['team_id' => $team?->id, 'project_id' => $project?->id]);
         $link = fn (array $change) => route('dashboard.calendar', [...$filters, 'view' => $view, 'date' => $date->toDateString(), ...$change]);
         $arguments = $project ? [null, $project] : ($team ? [$team] : []);
-        $title = $view === 'month' ? $date->format('F Y') : $days->first()->format('M j').' – '.$days->last()->format('M j, Y');
+        $title = $view === 'month' ? $date->format('F Y') : \App\Services\Display::date($days->first()).' – '.\App\Services\Display::date($days->last());
         $select = 'h-9 rounded-lg bg-surface-container-low border border-outline-variant/30 px-2 text-body-md text-on-surface';
         $field = 'w-full h-10 rounded-lg bg-surface-variant border border-outline/50 px-3 text-sm text-on-surface';
         $preselected = old('scope') ?? ($project && auth()->user()->can('create', [\App\Models\Event::class, null, $project])
@@ -106,7 +106,8 @@ an archived project or team are marked and read-only. Drag to change a date is n
 
                             @foreach ($tasksByDay[$key] ?? [] as $task)
                                 @php $archived = $task->project?->isArchived() ?? false; @endphp
-                                <a href="{{ route('calendar.task', $task) }}" data-calendar-task="{{ $task->id }}" @if ($archived) data-archived title="Archived, read-only" @endif
+                                <a href="{{ route('calendar.task', $task) }}" data-calendar-task="{{ $task->id }}" @if ($archived) data-archived @endif
+                                    title="Due {{ \App\Services\Display::date($task->due_date) }}{{ $archived ? ' · Archived, read-only' : '' }}"
                                     class="block truncate rounded border border-primary/30 bg-primary/10 px-1 text-[11px] text-primary {{ $archived ? 'opacity-60' : '' }} {{ $task->status === \App\Enums\TaskStatus::Completed ? 'line-through' : '' }}">
                                     {{ $task->title }}
                                 </a>

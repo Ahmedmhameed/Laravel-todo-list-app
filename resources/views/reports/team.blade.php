@@ -115,7 +115,7 @@ number in text, so nothing is told by colour or length alone. Archived projects 
         <section class="{{ $card }}" data-block="completed" data-completed-count="{{ $completed->count() }}">
             <div>
                 <h2 class="font-headline-sm text-headline-sm text-on-surface">Completed in the period: {{ $completed->count() }}</h2>
-                <p class="text-sm text-on-surface-variant">{{ $from->format('M j, Y') }} to {{ $to->format('M j, Y') }}.</p>
+                <p class="text-sm text-on-surface-variant">{{ \App\Services\Display::date($from) }} to {{ \App\Services\Display::date($to) }}.</p>
             </div>
             @if ($completed->isNotEmpty())
                 <div class="overflow-x-auto">
@@ -127,7 +127,7 @@ number in text, so nothing is told by colour or length alone. Archived projects 
                                     <tr>
                                         <td class="{{ $cell }}">{{ $task->title }}</td>
                                         <td class="{{ $cell }}">{{ $task->project?->name }}{{ $task->project?->isArchived() ? ' (Archived)' : '' }}</td>
-                                        <td class="{{ $cell }}">{{ \App\Services\Display::format($task->completed_at ?? $task->updated_at, 'M j, Y') }}</td>
+                                        <td class="{{ $cell }}">{{ \App\Services\Display::date(\App\Services\Display::local($task->completed_at ?? $task->updated_at)) }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -152,7 +152,7 @@ number in text, so nothing is told by colour or length alone. Archived projects 
                                     <tr>
                                         <td class="{{ $cell }}">{{ $task->title }}</td>
                                         <td class="{{ $cell }}">{{ $task->project?->name }}{{ $task->project?->isArchived() ? ' (Archived)' : '' }}</td>
-                                        <td class="{{ $cell }}">{{ \App\Services\Display::date($task->due_date, 'M j, Y') }}</td>
+                                        <td class="{{ $cell }}">{{ \App\Services\Display::date($task->due_date) }}</td>
                                         <td class="{{ $cell }}">{{ $task->assignees->pluck('name')->join(', ') ?: 'Unassigned' }}</td>
                                     </tr>
                                 @endforeach

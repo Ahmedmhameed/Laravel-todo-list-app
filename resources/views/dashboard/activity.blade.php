@@ -58,7 +58,7 @@ author who is gone shows as "deleted user" (G9).
                                     <span class="font-bold">{{ $entry->actorName() }}</span> {{ $entry->sentence() }}
                                 </p>
                                 <p class="mt-1 text-xs text-on-surface-variant">
-                                    {{ \App\Services\Display::format($entry->created_at, 'M j, Y H:i') }}
+                                    {{ \App\Services\Display::time($entry->created_at) }}
                                     @if ($entry->team) · {{ $entry->team->name }} @endif
                                     @if ($entry->project) · {{ $entry->project->name }} @endif
                                 </p>

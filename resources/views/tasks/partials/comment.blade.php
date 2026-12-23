@@ -2,9 +2,9 @@
 <div class="space-y-xs">
     <div class="flex flex-wrap items-center gap-sm text-xs text-on-surface-variant">
         <span class="font-medium text-on-surface">{{ $comment->authorName() }}</span>
-        <span>{{ \App\Services\Display::format($comment->created_at, 'M j, Y H:i') }}</span>
+        <span>{{ \App\Services\Display::time($comment->created_at) }}</span>
         @if ($comment->edited_at)
-            <span data-comment-edited>edited {{ \App\Services\Display::format($comment->edited_at, 'M j, Y H:i') }}</span>
+            <span data-comment-edited>edited {{ \App\Services\Display::time($comment->edited_at) }}</span>
         @endif
     </div>
     <p class="whitespace-pre-line text-sm text-on-surface">{{ $comment->comment }}</p>

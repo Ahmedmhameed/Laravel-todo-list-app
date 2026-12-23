@@ -25,7 +25,7 @@
                             <p class="font-body-lg text-on-surface font-medium truncate">{{ $task->title }}</p>
                             <p class="text-xs text-on-surface-variant">
                                 {{ $task->project?->name ?? 'Independent task' }}
-                                &middot; deleted <time title="{{ \App\Services\Display::format($task->deleted_at, 'M j, Y H:i') }}">{{ $task->deleted_at?->diffForHumans() }}</time>
+                                &middot; deleted <time title="{{ \App\Services\Display::time($task->deleted_at) }}">{{ $task->deleted_at?->diffForHumans() }}</time>
                             </p>
                             @if (($restoredSubtasks[$task->id] ?? 0) > 0)
                                 <p class="text-xs text-on-surface-variant" data-restores-subtasks="{{ $task->id }}:{{ $restoredSubtasks[$task->id] }}">

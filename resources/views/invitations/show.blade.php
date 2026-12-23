@@ -11,7 +11,7 @@
             <p class="text-on-surface-variant">
                 {{ $invitation->inviter?->name ?? 'A team owner' }} invited you to join as
                 <strong class="text-on-surface">{{ $invitation->role->value }}</strong>.
-                The invitation expires on {{ \App\Services\Display::format($invitation->expires_at, 'M j, Y') }}.
+                The invitation expires on {{ \App\Services\Display::date(\App\Services\Display::local($invitation->expires_at)) }}.
             </p>
             <div class="flex gap-sm">
                 <form method="POST" action="{{ route('invitations.accept', $invitation) }}">

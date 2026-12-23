@@ -136,27 +136,7 @@
                                 @forelse ($groupTasks as $task)
                                     @php
                                         $isCompleted = $task->status === \App\Enums\TaskStatus::Completed;
-                                        $taskPayload = [
-                                            'id' => $task->id,
-                                            'title' => $task->title,
-                                            'description' => $task->description,
-                                            'status' => $task->status->value,
-                                            'priority' => $task->priority->value,
-                                            'progress' => $task->progress_percentage,
-                                            'project_id' => $task->project_id,
-                                            'project_name' => $task->project?->name,
-                                            'assignee_name' => $task->assignees->first()?->name,
-                                            'assignee_initials' => $task->assignees->first()?->initials(),
-                                            'assignee_avatar_url' => $task->assignees->first()?->avatarUrl(),
-                                            'category_id' => $task->category_id,
-                                            ...$task->tagPayload(),
-                                            'parent_task_id' => $task->parent_task_id,
-                                            'assignee_ids' => $task->assignees->pluck('id')->all(),
-                                            'start_date' => \App\Services\Display::format($task->start_date, 'Y-m-d'),
-                                            'due_date' => \App\Services\Display::date($task->due_date, 'Y-m-d'),
-                                            'estimated_hours' => $task->estimated_hours,
-                                            'canManage' => $task->canBeManagedBy(auth()->user()),
-                                        ];
+                                        $taskPayload = $task->dialogPayload(auth()->user());
                                     @endphp
                                     <div class="glass-panel status-menu-row p-4 rounded-xl flex items-center max-md:flex-wrap max-md:gap-y-2 group hover:border-primary/50 transition-all {{ $isCompleted ? 'opacity-70' : '' }}"
                                         id="list-task-{{ $task->id }}" @click="openDetails($el)"
@@ -195,7 +175,7 @@
                                                             data-due="{{ $task->id }}" class="flex items-center gap-1.5 {{ $task->isOverdue() ? 'text-error' : 'text-on-surface-variant' }}">
                                                             <span
                                                                 class="material-symbols-outlined text-[14px]">{{ $task->isOverdue() ? 'timer' : 'calendar_today' }}</span>
-                                                            <span class="text-[11px]">{{ \App\Services\Display::date($task->due_date, 'M d') }}</span>
+                                                            <span class="text-[11px]">{{ \App\Services\Display::date($task->due_date) }}</span>
                                                         </div>
                                                     @endif
 
@@ -282,27 +262,7 @@
                             <div class="flex-1 space-y-3 overflow-y-auto pr-1 custom-scrollbar" data-board-cards>
                                 @forelse ($colTasks as $task)
                                     @php
-                                        $taskPayload = [
-                                            'id' => $task->id,
-                                            'title' => $task->title,
-                                            'description' => $task->description,
-                                            'status' => $task->status->value,
-                                            'priority' => $task->priority->value,
-                                            'progress' => $task->progress_percentage,
-                                            'project_id' => $task->project_id,
-                                            'project_name' => $task->project?->name,
-                                            'assignee_name' => $task->assignees->first()?->name,
-                                            'assignee_initials' => $task->assignees->first()?->initials(),
-                                            'assignee_avatar_url' => $task->assignees->first()?->avatarUrl(),
-                                            'category_id' => $task->category_id,
-                                            ...$task->tagPayload(),
-                                            'parent_task_id' => $task->parent_task_id,
-                                            'assignee_ids' => $task->assignees->pluck('id')->all(),
-                                            'start_date' => \App\Services\Display::format($task->start_date, 'Y-m-d'),
-                                            'due_date' => \App\Services\Display::date($task->due_date, 'Y-m-d'),
-                                            'estimated_hours' => $task->estimated_hours,
-                                            'canManage' => $task->canBeManagedBy(auth()->user()),
-                                        ];
+                                        $taskPayload = $task->dialogPayload(auth()->user());
                                     @endphp
                                     @php $mayDrag = \Illuminate\Support\Facades\Gate::forUser(auth()->user())->allows('updateProgress', $task); @endphp
                                     <div class="glass-panel p-4 rounded-xl border-l-4 status-menu-row {{ $meta['border'] }} hover:translate-y-[-2px] transition-all {{ $mayDrag ? 'cursor-grab active:cursor-grabbing' : '' }}"
@@ -363,7 +323,7 @@
                                                         <div
                                                             data-due="{{ $task->id }}" class="flex items-center gap-1 {{ $task->isOverdue() ? 'text-error' : '' }}">
                                                             <span class="material-symbols-outlined text-[14px]">calendar_today</span>
-                                                            <span class="text-[10px]">{{ \App\Services\Display::date($task->due_date, 'M d') }}</span>
+                                                            <span class="text-[10px]">{{ \App\Services\Display::date($task->due_date) }}</span>
                                                         </div>
                                                     @endif
 
@@ -424,27 +384,7 @@
                                 @endphp
                                 @forelse ($tableItems as $task)
                                     @php
-                                        $taskPayload = [
-                                            'id' => $task->id,
-                                            'title' => $task->title,
-                                            'description' => $task->description,
-                                            'status' => $task->status->value,
-                                            'priority' => $task->priority->value,
-                                            'progress' => $task->progress_percentage,
-                                            'project_id' => $task->project_id,
-                                            'project_name' => $task->project?->name,
-                                            'assignee_name' => $task->assignees->first()?->name,
-                                            'assignee_initials' => $task->assignees->first()?->initials(),
-                                            'assignee_avatar_url' => $task->assignees->first()?->avatarUrl(),
-                                            'category_id' => $task->category_id,
-                                            ...$task->tagPayload(),
-                                            'parent_task_id' => $task->parent_task_id,
-                                            'assignee_ids' => $task->assignees->pluck('id')->all(),
-                                            'start_date' => \App\Services\Display::format($task->start_date, 'Y-m-d'),
-                                            'due_date' => \App\Services\Display::date($task->due_date, 'Y-m-d'),
-                                            'estimated_hours' => $task->estimated_hours,
-                                            'canManage' => $task->canBeManagedBy(auth()->user()),
-                                        ];
+                                        $taskPayload = $task->dialogPayload(auth()->user());
                                     @endphp
                                     <tr class="hover:bg-surface-container-highest/20 transition-colors"
                                         id="table-task-{{ $task->id }}" @click="openDetails($el)"
@@ -484,7 +424,7 @@
                                             @if ($task->due_date)
                                                 <span
                                                     data-due="{{ $task->id }}" class="{{ $task->isOverdue() ? 'text-error' : '' }}">
-                                                    {{ \App\Services\Display::date($task->due_date, 'M d, Y') }}
+                                                    {{ \App\Services\Display::date($task->due_date) }}
                                                 </span>
                                             @else
                                                 <span class="text-on-surface-variant/40">—</span>

@@ -43,7 +43,7 @@ only offered to the owner.
                         <p class="text-xs text-on-surface-variant">
                             {{ ucfirst($invitation->role->value) }}
                             @if ($status === 'pending' || $status === 'expired')
-                                &middot; {{ $status === 'expired' ? 'expired' : 'expires' }} {{ \App\Services\Display::format($invitation->expires_at, 'M j, Y') }}
+                                &middot; {{ $status === 'expired' ? 'expired' : 'expires' }} {{ \App\Services\Display::date(\App\Services\Display::local($invitation->expires_at)) }}
                             @endif
                         </p>
                     </div>

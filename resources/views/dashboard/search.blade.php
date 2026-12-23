@@ -35,7 +35,7 @@ from the visibility scopes. Items of an archived project or team are labelled.
             ['type' => 'event', 'title' => 'Events', 'items' => $results['events']->map(fn ($event) => [
                 'id' => $event->id,
                 'name' => $event->title,
-                'context' => $event->localStart()->format('M j, Y').($event->isPersonal() ? ' · Personal' : ' · '.($event->project?->name ?? $event->team?->name)),
+                'context' => \App\Services\Display::date($event->localStart()).($event->isPersonal() ? ' · Personal' : ' · '.($event->project?->name ?? $event->team?->name)),
                 'url' => route('dashboard.calendar', ['date' => $event->localStart()->toDateString(), 'event' => $event->id]),
                 'archived' => (bool) ($event->project?->isArchived() || $event->team?->isArchived()),
             ])],

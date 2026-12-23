@@ -136,7 +136,7 @@
                                 </div>
                                 <div>
                                     <p class="font-bold text-body-md">{{ $task->title }}</p>
-                                    <p class="text-on-surface-variant text-body-sm">{{ $task->due_date ? 'Due '.\App\Services\Display::date($task->due_date, 'M d, Y') : 'No due date' }}</p>
+                                    <p class="text-on-surface-variant text-body-sm">{{ $task->due_date ? 'Due '.\App\Services\Display::date($task->due_date) : 'No due date' }}</p>
                                 </div>
                             </div>
                             <span class="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider

@@ -112,7 +112,7 @@
                                         @endif
                                     </div>
                                     <h4 class="mt-lg font-headline-sm text-headline-sm">{{ Auth::user()->name }}</h4>
-                                    <p class="text-on-surface-variant text-body-md">Joined {{ \App\Services\Display::format(Auth::user()->created_at, 'F Y') }}</p>
+                                    <p class="text-on-surface-variant text-body-md">Joined {{ \App\Services\Display::date(\App\Services\Display::local(Auth::user()->created_at)) }}</p>
                                 </section>
                             </div>
                         </div>

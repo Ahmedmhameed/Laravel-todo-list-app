@@ -17,6 +17,13 @@ class Display
 {
     public const THEMES = ['light', 'dark', 'system'];
 
+    /**
+     * The one way a date and a time are written in the app (G52).
+     */
+    public const DATE = 'M j, Y';
+
+    public const TIME = 'M j, Y H:i';
+
     public static function timezone(?User $user = null): string
     {
         $zone = ($user ?? auth()->user())?->settings?->timezone;
@@ -57,11 +64,20 @@ class Display
     }
 
     /**
-     * A calendar date, such as a due date (G30), written out. It is never converted.
+     * A calendar date, such as a due date (G30), written out. It is never converted. Pass a stored
+     * moment through `local()` first.
      */
-    public static function date(?DateTimeInterface $date, string $format): ?string
+    public static function date(?DateTimeInterface $date): ?string
     {
-        return $date?->format($format);
+        return $date?->format(self::DATE);
+    }
+
+    /**
+     * A stored moment with its time, on the user's wall clock.
+     */
+    public static function time(?CarbonInterface $moment, ?string $timezone = null): ?string
+    {
+        return self::local($moment, $timezone)?->format(self::TIME);
     }
 
     /**

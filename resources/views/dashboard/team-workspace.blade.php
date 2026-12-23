@@ -43,7 +43,7 @@ by G11), its members with roles (P2-03). Every write control is an ability butto
                                 <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">person</span>
                                     Owner: <span class="text-on-surface font-medium">{{ $owner?->name ?? 'Unknown' }}</span></span>
                                 <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">calendar_today</span>
-                                    Created {{ \App\Services\Display::format($team->created_at, 'M j, Y') }}</span>
+                                    Created {{ \App\Services\Display::date(\App\Services\Display::local($team->created_at)) }}</span>
                             </div>
                         </div>
                     </div>

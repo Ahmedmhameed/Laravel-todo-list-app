@@ -339,7 +339,10 @@ class Task extends Model
             'parent_task_id' => $this->parent_task_id,
             'assignee_ids' => $this->assignees->pluck('id')->all(),
             'start_date' => Display::format($this->start_date, 'Y-m-d'),
-            'due_date' => Display::date($this->due_date, 'Y-m-d'),
+            'due_date' => $this->due_date?->format('Y-m-d'),
+            // What the details dialog shows; the two above feed the edit form (G52).
+            'start_date_label' => Display::date(Display::local($this->start_date)),
+            'due_date_label' => Display::date($this->due_date),
             'estimated_hours' => $this->estimated_hours,
             'canManage' => $this->canBeManagedBy($viewer),
         ];
