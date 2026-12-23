@@ -21,6 +21,7 @@ use App\Services\TaskService;
 use App\Services\TeamService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -125,6 +126,8 @@ class TaskController extends Controller
                         ->orWhereHas('members', fn (Builder $q) => $q->where('users.id', $user->id));
                 });
             })
+            // Yourself too, with or without a team, as the assignment rule allows (G47).
+            ->orWhere('users.id', $user->id)
             ->orderBy('name')
             ->get();
     }
@@ -153,7 +156,8 @@ class TaskController extends Controller
         $this->authorize('updateProgress', $task);
 
         $data = $request->validated();
-        $assigneeIds = $data['assignee_ids'] ?? null;
+        // Submitted and empty means nobody; not submitted means no change (G47).
+        $assigneeIds = array_key_exists('assignee_ids', $data) ? (array) $data['assignee_ids'] : null;
         $labelIds = array_key_exists('label_ids', $data) ? (array) $data['label_ids'] : null;
         unset($data['assignee_ids'], $data['label_ids']);
         $data = Display::datesFromInput($data, ['start_date'], $task);
@@ -175,7 +179,7 @@ class TaskController extends Controller
             unset($data['project_id']);
         }
 
-        $removedAssignees = DB::transaction(function () use ($request, $task, $data, $assigneeIds, $labelIds, $moving, $target): Collection {
+        $save = function () use ($request, $task, $data, $assigneeIds, $labelIds, $moving, $target): Collection {
             $this->tasks->update($task, $data);
 
             if (! is_null($assigneeIds)) {
@@ -189,7 +193,15 @@ class TaskController extends Controller
             }
 
             return $lost;
-        });
+        };
+
+        try {
+            $removedAssignees = DB::transaction($save);
+        } catch (QueryException $exception) {
+            report($exception);
+
+            return back()->withInput()->with('error', UpdateTaskRequest::notSaved('Please try again.'));
+        }
 
         $response = redirect()->route('tasks.index')->with('status', 'Task updated.');
 

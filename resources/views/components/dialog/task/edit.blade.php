@@ -79,6 +79,10 @@ Task Edit Dialog
                     <x-dialog.task.tags mode="edit" :categories="$categories" :labels="$labels" :projects="$projects" />
 
                     <div class="md:col-span-2">
+                        {{-- G47: an empty multiple select sends nothing, so this says the list was submitted.
+                        Off while none of the task's assignees are offered, so they are not dropped unseen. --}}
+                        <input type="hidden" name="assignee_ids" value=""
+                            :disabled="(editTask.assignee_ids ?? []).length > 0 && ! editTask.assignee_ids.some((id) => @js($users->pluck('id')->all()).includes(Number(id)))" />
                         <x-dialog.field name="assignee_ids[]" label="Assignees" type="select"
                             model="editTask.assignee_ids" multiple>
                             @foreach ($users as $userOption)

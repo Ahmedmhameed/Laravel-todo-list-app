@@ -6,6 +6,7 @@ use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Http\Requests\Concerns\ValidatesTaskRelations;
 use App\Models\Task;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -19,6 +20,23 @@ class UpdateTaskRequest extends FormRequest
         $task = $this->route('task');
 
         return $task instanceof Task && (bool) $this->user()?->can('updateProgress', $task);
+    }
+
+    /**
+     * G47: a refused save says that nothing changed, the assignees included.
+     */
+    protected function failedValidation(ValidatorContract $validator): void
+    {
+        if (! $this->expectsJson()) {
+            $this->session()->flash('error', self::notSaved($validator->errors()->first()));
+        }
+
+        parent::failedValidation($validator);
+    }
+
+    public static function notSaved(string $reason): string
+    {
+        return "The task was not saved, so its assignees are unchanged. {$reason}";
     }
 
     /**
