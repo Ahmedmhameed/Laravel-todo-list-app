@@ -29,7 +29,7 @@ trait AuthorizesTargetFirst
         // The route binding is the visibility scope, the same as for a team or project in the URL.
         $target = (new $model)->resolveRouteBinding($id);
 
-        abort_if($target === null, 404);
+        abort_unless($target instanceof Team || $target instanceof Project, 404);
 
         return $check($target);
     }
