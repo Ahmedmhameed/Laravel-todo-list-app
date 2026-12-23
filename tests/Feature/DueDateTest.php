@@ -42,8 +42,11 @@ it('shows the same date in Gaza and in UTC', function () {
     $this->travelTo('2026-12-22 23:00:00');
     $w = dueDateWorld();
     $task = datedTask($w, '2026-12-22');
+    // G56: the factory takes the start date from the real clock, and the page shows it.
+    $task->update(['start_date' => '2026-12-01']);
 
     expect(DB::table('tasks')->where('id', $task->id)->value('due_date'))->toBe('2026-12-22');
+    $this->actingAs($w['gaza'])->get(route('tasks.index'))->assertSee('Dec 1, 2026');
 
     foreach (['gaza', 'utc'] as $who) {
         $this->actingAs($w[$who])->get(route('tasks.index'))->assertSee('Dec 22')->assertDontSee('Dec 21');
