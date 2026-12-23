@@ -1,12 +1,14 @@
 @props(['task', 'layout' => 'list'])
 {{--
 Quick status change (P2-08, G16). Someone who may change the status gets a menu: a <details>, so
-it opens with the keyboard (Enter or Space on the summary, Escape closes it) and every choice is
+it opens with the keyboard (Enter or Space on the summary) and every choice is
 an ability button in a plain form, which works without JavaScript. The page script turns the
 forms into fetch calls. Someone who may not gets one disabled ability button with the reason.
 G44, G45: in both views the panel opens rightwards from the button and is scrolled into view. The
 list row or board card around it takes the class `status-menu-row`, which raises it above the
 ones below while the menu is open.
+G46: resources/js/status-menu.js closes it on a click outside (captured, because the menus and row
+buttons stop their clicks), Escape, a chosen option and when its row is scrolled out of view.
 --}}
 @php
     $mayMove = \Illuminate\Support\Facades\Gate::forUser(auth()->user())->allows('updateProgress', $task);
@@ -15,7 +17,7 @@ ones below while the menu is open.
 
 <div class="relative inline-block" data-status-menu="{{ $task->id }}" @click.stop>
     @if ($mayMove)
-        <details class="group/menu" @toggle="if ($el.open) $el.querySelector('[role=menu]').scrollIntoView({ block: 'nearest', inline: 'nearest' })">
+        <details class="group/menu" x-data="statusMenu" @click.outside.capture="close()" @keydown.escape.window="close(true)" @submit="close(true)" @scroll.window.capture="scrolled($event)" @toggle="if ($el.open) $el.querySelector('[role=menu]').scrollIntoView({ block: 'nearest', inline: 'nearest' })">
             <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1 rounded-lg border border-outline-variant/30 bg-surface-container px-2 text-xs text-on-surface hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                 aria-label="Change status of {{ $task->title }}">
                 <span class="material-symbols-outlined text-[16px]">swap_horiz</span>

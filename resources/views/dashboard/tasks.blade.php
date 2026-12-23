@@ -698,14 +698,6 @@
                 send(form.dataset.taskId, form.dataset.statusValue, form.querySelector('[data-status-from]').value);
             });
 
-            document.addEventListener('keydown', (event) => {
-                if (event.key !== 'Escape') return;
-                document.querySelectorAll('[data-status-menu] details[open]').forEach((d) => {
-                    d.removeAttribute('open');
-                    d.querySelector('summary')?.focus();
-                });
-            });
-
             let dragged = null;
             document.addEventListener('dragstart', (event) => {
                 const card = event.target.closest?.('[data-board-card][draggable="true"]');
