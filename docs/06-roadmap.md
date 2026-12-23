@@ -79,6 +79,7 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | B1 | **Fixed** (G41). Saving a task from the edit dialog could remove it from its project: the project list held only projects the user created or was added to by name | `030d24b` |
 | B7 | **Fixed.** Edit Team did nothing (`$parent` does not exist in Alpine). An emptied Slug field, which then caused a server error, keeps the current slug | `c2ff6b6` |
 | G42 | **Done.** Access to a project and everything under it comes from current team and project memberships only | `a4043e6`, tests `53904b8` |
+| G43 | **Done.** Activity of a team or project shows only to people who currently have access to it, the author included | `3805050`, tests `06ccdd9` and `2c3579b` |
 
 The walkthrough's other findings are not scheduled yet.
 
