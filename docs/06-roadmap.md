@@ -118,6 +118,8 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | G55 | **Done**, not yet checked in a browser. Dialogs have a role and a name, hold the focus and give it back | `2cf60ac`, tests `aee3eb3`, `ed9181c` |
 | G55 | **Done**, not yet checked in a browser. A task opens from the keyboard | `a8aa412`, tests `f31cae9` |
 | G55 | **Done**, not yet checked in a browser. Status menus report their open state | `0ad0225`, tests `e333982` |
+| G56 | **Done**. The due date test sets its start date, and tests that check dates, rates or order pin the clock | tests `adc40d5`, `12fd317` |
+| G56 | **Done**, not yet checked in a browser. The "+" of a board column opens Create Task with that status selected | `8a004cc`, tests `7eb6b3a` |
 
 The walkthrough's other findings are not scheduled yet.
 
