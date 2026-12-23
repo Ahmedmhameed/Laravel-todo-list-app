@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Exceptions\UnconfirmedDeletionException;
+use App\Http\Controllers\Concerns\RedirectsToTask;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Models\Category;
@@ -22,6 +23,8 @@ use Illuminate\View\View;
 
 class ProjectController extends Controller
 {
+    use RedirectsToTask;
+
     public function __construct(
         private readonly ProjectService $projects,
         private readonly TaskService $tasks,
@@ -114,8 +117,7 @@ class ProjectController extends Controller
 
         $this->projects->update($project, $request->validated());
 
-        return redirect()->route('projects.index')
-            ->with('status', 'Project updated.');
+        return $this->redirectToWorkspaceOr('projects.index', $request)->with('status', 'Project updated.');
     }
 
     /**

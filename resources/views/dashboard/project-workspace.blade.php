@@ -215,16 +215,18 @@ button. The existing task dialogs are reused. No board and no drag and drop here
         <x-dialog.task.delete />
         <x-dialog.task.details />
         @can('update', $project)
-            {{-- Its own scope: the task edit dialog of this page also uses `editOpen`. --}}
+            {{-- Its own scope: the task edit dialog of this page also uses `editOpen`. A refused
+            save reopens it with what was typed (G51). --}}
+            @php $projectErrors = $errors->getBag('projectUpdate'); @endphp
             <div data-project-edit-scope @open-project-edit.window="editOpen = true"
-                x-data="{ editOpen: false, editProject: {{ \Illuminate\Support\Js::from([
+                x-data="{ editOpen: {{ $projectErrors->any() ? 'true' : 'false' }}, editProject: {{ \Illuminate\Support\Js::from([
                     'id' => $project->id,
-                    'name' => $project->name,
-                    'description' => $project->description ?? '',
-                    'start_date' => $project->start_date?->format('Y-m-d') ?? '',
-                    'deadline' => $project->due_date?->format('Y-m-d') ?? '',
+                    'name' => ($projectErrors->any() ? old('name', $project->name) : $project->name) ?? '',
+                    'description' => ($projectErrors->any() ? old('description', $project->description) : $project->description) ?? '',
+                    'start_date' => ($projectErrors->any() ? old('start_date', $project->start_date?->format('Y-m-d')) : $project->start_date?->format('Y-m-d')) ?? '',
+                    'deadline' => ($projectErrors->any() ? old('due_date', $project->due_date?->format('Y-m-d')) : $project->due_date?->format('Y-m-d')) ?? '',
                 ]) }} }">
-                <x-dialog.project.edit />
+                <x-dialog.project.edit :fromProjectId="$project->id" :formErrors="$projectErrors" />
             </div>
         @endcan
     </div>

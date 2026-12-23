@@ -1,3 +1,5 @@
+@props(['fromProjectId' => null, 'formErrors' => null])
+
 {{--
 Project Edit Dialog
 ===================
@@ -22,8 +24,19 @@ Project Edit Dialog
         <form method="POST" :action="`{{ url('projects') }}/` + editProject.id" class="flex flex-col flex-1 overflow-hidden">
             @csrf
             @method('PUT')
+            @if ($fromProjectId)
+                <input type="hidden" name="from_project" value="{{ $fromProjectId }}">
+            @endif
 
             <div class="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar space-y-6">
+                @if ($formErrors?->any())
+                    <ul role="alert" class="rounded-lg bg-error/10 px-md py-sm text-sm text-error">
+                        @foreach ($formErrors->all() as $message)
+                            <li>{{ $message }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="md:col-span-2">
                         <x-dialog.field name="name" label="Project Name" model="editProject.name" required />

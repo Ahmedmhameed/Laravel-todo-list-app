@@ -17,6 +17,17 @@ class UpdateProjectRequest extends FormRequest
     }
 
     /**
+     * A save from the workspace keeps its errors apart, so that page shows them in this dialog
+     * and no other (G51).
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('from_project')) {
+            $this->errorBag = 'projectUpdate';
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function rules(): array

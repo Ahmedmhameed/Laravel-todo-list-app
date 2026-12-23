@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Http\Controllers\Concerns\RedirectsToTask;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Category;
@@ -33,6 +34,8 @@ use Illuminate\View\View;
 
 class TaskController extends Controller
 {
+    use RedirectsToTask;
+
     /**
      * @var list<string>
      */
@@ -147,13 +150,7 @@ class TaskController extends Controller
             $this->tasks->assignUser($task, User::findOrFail($userId), $request->user());
         }
 
-        // A task made from a project workspace stays there (G49). The route binding is the
-        // visibility scope, so a project the user cannot see is never a destination.
-        $from = $request->integer('from_project');
-        $workspace = $from > 0 ? (new Project)->resolveRouteBinding($from) : null;
-
-        return ($workspace ? redirect()->route('dashboard.project-workspace', $workspace) : redirect()->route('tasks.index'))
-            ->with('status', 'Task created.');
+        return $this->redirectToWorkspaceOr('tasks.index', $request)->with('status', 'Task created.');
     }
 
     public function update(UpdateTaskRequest $request, Task $task): RedirectResponse
