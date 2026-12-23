@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Schema;
 beforeEach(function () {
     [$this->project, $this->user] = projectWithMember('owner');
     $this->task = projectTask($this->project, $this->user);
+    // The factory may already hold the values the tests write, and then nothing is logged.
+    $this->task->update(['due_date' => null, 'estimated_hours' => null]);
     $this->actingAs($this->user);
 });
 
