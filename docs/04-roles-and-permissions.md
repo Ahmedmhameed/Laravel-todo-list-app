@@ -46,7 +46,7 @@ Team role is the default on every project in the team. A project role **override
 |---|---|---|---|---|---|
 | View team and members | ✓ | ✓ | ✓ | ✓ | ✗ |
 | Fetch the avatar of another member of this team (G39; your own is always yours) | ✓ | ✓ | ✓ | ✓ | ✗ (404, unless another team is shared) |
-| Edit name, description, color (G49: the team card's gear opens Edit Team; without the right there is no gear) | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Edit name, description, color (G49: the team card's gear opens Edit Team; without the right there is no gear; G51: the workspace header tile shows that color, or a default one) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Archive team (Q24, Q27) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Restore an archived team | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Hard delete team: only while archived, with the counted confirmation (Q24, G8). Disabled reason: owner "Archive it first…", everyone else "Only the owner can delete." (walkthrough 19) | ✓ | ✗ | ✗ | ✗ | ✗ |
@@ -70,7 +70,7 @@ Team role is the default on every project in the team. A project role **override
 | Action | Owner | Admin | Member | Viewer | Non-member |
 |---|---|---|---|---|---|
 | View project, tasks, activity | ✓ | ✓ | ✓ | ✓ | ✗ |
-| Edit project details, status (G49: the project workspace header has an Edit control; without the right there is none) | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Edit project details, status (G49: the project workspace header has an Edit control; without the right there is none; G50: the deadline is saved as the due date; G51: a save from the workspace stays there, with errors in the dialog) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Archive project (Q24, Q27) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Restore an archived project (not while its team is archived) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Hard delete project: only while archived, with the counted confirmation (Q24, G8). Disabled reason: owner and admin "Archive it first…", member and viewer "Only owners and admins can do this." (walkthrough 19) | ✓ | ✓ | ✗ | ✗ | ✗ |
