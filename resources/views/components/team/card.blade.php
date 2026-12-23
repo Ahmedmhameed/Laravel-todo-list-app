@@ -35,12 +35,7 @@
     $accent = $team->color && isset($accentMap[$team->color]) ? $team->color : 'primary';
     $accentClasses = $accentMap[$accent];
 
-    $initials = (string) \Illuminate\Support\Str::of($team->name)
-        ->explode(' ')
-        ->take(2)
-        ->map(fn (string $word): string => \Illuminate\Support\Str::substr($word, 0, 1))
-        ->join('');
-    $initials = \Illuminate\Support\Str::upper($initials);
+    $initials = \App\Services\Display::initials($team->name);
 @endphp
 
 <div data-team-card
@@ -51,7 +46,7 @@
             @if ($team->avatar)
                 <img class="w-full h-full rounded-xl object-cover" src="{{ $team->avatar }}" alt="{{ $team->name }}" />
             @else
-                <span class="font-headline-sm text-headline-sm font-bold">{{ $initials }}</span>
+                <span data-initials-tile class="font-headline-sm text-headline-sm font-bold">{{ $initials }}</span>
             @endif
         </div>
 

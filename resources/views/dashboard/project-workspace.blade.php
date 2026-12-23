@@ -34,7 +34,7 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                 <div class="flex flex-col gap-md md:flex-row md:items-start md:justify-between">
                     <div class="flex items-start gap-lg min-w-0">
                         <div class="w-16 h-16 shrink-0 rounded-2xl flex items-center justify-center text-2xl font-bold text-white shadow-lg"
-                            style="background-color: {{ $accent }}">{{ strtoupper(mb_substr($project->name, 0, 2)) }}</div>
+                            data-initials-tile style="background-color: {{ $accent }}">{{ \App\Services\Display::initials($project->name) }}</div>
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-sm">
                                 <h1 class="font-headline-lg text-headline-lg font-extrabold text-on-surface">{{ $project->name }}</h1>

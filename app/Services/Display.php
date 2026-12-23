@@ -24,6 +24,16 @@ class Display
         return $zone !== null && in_array($zone, DateTimeZone::listIdentifiers(), true) ? $zone : 'UTC';
     }
 
+    /**
+     * The first letters of the first two words of a name, in upper case (G49).
+     */
+    public static function initials(string $name): string
+    {
+        $words = preg_split('/\s+/u', $name, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        return mb_strtoupper(implode('', array_map(fn (string $word): string => mb_substr($word, 0, 1), array_slice($words, 0, 2))));
+    }
+
     public static function theme(): string
     {
         $theme = auth()->user()?->settings?->theme;

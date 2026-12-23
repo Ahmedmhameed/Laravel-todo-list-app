@@ -27,8 +27,8 @@ by G11), its members with roles (P2-03). Every write control is an ability butto
                 <div class="flex flex-col gap-md md:flex-row md:items-start md:justify-between">
                     <div class="flex items-start gap-lg min-w-0">
                         <div class="w-20 h-20 shrink-0 rounded-2xl flex items-center justify-center text-3xl font-bold text-white shadow-lg"
-                            style="background-color: {{ $accent }}">
-                            {{ strtoupper(mb_substr($team->name, 0, 2)) }}
+                            data-initials-tile style="background-color: {{ $accent }}">
+                            {{ \App\Services\Display::initials($team->name) }}
                         </div>
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-sm">
