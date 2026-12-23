@@ -15,25 +15,21 @@
             'card' => 'hover:border-primary/50',
             'icon' => 'from-indigo-500/20 to-primary/40 text-primary border-primary/20',
             'dot' => 'bg-primary',
-            'badge' => 'primary',
         ],
         'secondary' => [
             'card' => 'hover:border-secondary/50',
             'icon' => 'from-secondary/20 to-secondary-container/40 text-secondary border-secondary/20',
             'dot' => 'bg-secondary',
-            'badge' => 'secondary',
         ],
         'tertiary' => [
             'card' => 'hover:border-tertiary/50',
             'icon' => 'from-tertiary/20 to-tertiary-container/40 text-tertiary border-tertiary/20',
             'dot' => 'bg-tertiary',
-            'badge' => 'tertiary',
         ],
         'error' => [
             'card' => 'hover:border-error/50',
             'icon' => 'from-error/20 to-error-container/40 text-error border-error/20',
             'dot' => 'bg-error',
-            'badge' => 'error',
         ],
     ];
     $accent = $team->color && isset($accentMap[$team->color]) ? $team->color : 'primary';
@@ -97,7 +93,9 @@
         @endif
         <x-ui.badge color="surface">{{ $memberCount }}
             {{ \Illuminate\Support\Str::plural('Member', $memberCount) }}</x-ui.badge>
-        <x-ui.badge color="{{ $accentClasses['badge'] }}">{{ ucfirst($accent) }}</x-ui.badge>
+        @if ($team->is_personal && $team->owner_id === auth()->id())
+            <span data-primary-badge><x-ui.badge color="primary">Primary</x-ui.badge></span>
+        @endif
     </div>
 
     <div class="flex items-center justify-between mt-auto">
