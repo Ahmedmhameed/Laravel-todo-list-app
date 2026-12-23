@@ -1,6 +1,7 @@
 {{--
-Flash message (walkthrough 17): the `status` of the last redirect, shown once at the top of the
-bottom of the window, clear of headings and buttons (G53), and dismissed after a few seconds. Status codes from the settings
+Flash message (walkthrough 17): the `status` of the last redirect, shown once at the
+bottom of the window, clear of headings and buttons (G53), and dismissed after a few seconds. Status
+codes from the settings
 forms are left to the settings page, which shows its own notice.
 --}}
 @php
