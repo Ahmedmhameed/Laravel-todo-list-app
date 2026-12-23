@@ -4,8 +4,9 @@
     unread notifications. Everyone reads only their own, so no ability applies.
     */
     $bellUser = auth()->user();
-    $unreadCount = $bellUser->unreadNotifications()->count();
-    $latest = $bellUser->unreadNotifications()->limit(5)->get();
+    $unread = app(\App\Services\NotificationAccess::class)->queryForUser($bellUser)->whereNull('read_at');
+    $unreadCount = (clone $unread)->count();
+    $latest = $unread->limit(5)->get();
 @endphp
 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false" data-bell>
     <button type="button" @click="open = ! open" aria-label="Notifications" aria-haspopup="true" :aria-expanded="open"
