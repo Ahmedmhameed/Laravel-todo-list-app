@@ -409,6 +409,9 @@ describe('the notifications page', function () {
 });
 
 describe('the overdue banner', function () {
+    // G56: a fixed Wednesday noon, so no date here depends on when the test runs.
+    beforeEach(fn () => $this->travelTo('2026-06-17 12:00:00'));
+
     it('shows on the dashboard while tasks are overdue, with a link to them', function () {
         $user = User::factory()->create();
         Task::factory()->count(2)->create(['user_id' => $user->id, 'project_id' => null, 'parent_task_id' => null, 'status' => 'backlog', 'due_date' => now()->subDays(3)]);

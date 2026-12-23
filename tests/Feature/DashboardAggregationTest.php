@@ -7,6 +7,9 @@ use App\Models\User;
 use App\Services\ProgressService;
 use Illuminate\Support\Facades\DB;
 
+// G56: a fixed Wednesday noon, so no date here depends on when the test runs.
+beforeEach(fn () => $this->travelTo('2026-06-17 12:00:00'));
+
 /**
  * P2-17 (F24, G11, G17): the dashboard counts top-level tasks of the visibility scope with a
  * fixed number of aggregated queries, and its numbers match /tasks.

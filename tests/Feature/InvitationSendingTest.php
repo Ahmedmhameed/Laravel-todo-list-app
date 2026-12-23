@@ -35,7 +35,11 @@ function sentInvitationToken(string $email): string
     return basename($url);
 }
 
-beforeEach(fn () => Mail::fake());
+// G56: a fixed Wednesday noon, so no date here depends on when the test runs.
+beforeEach(function () {
+    $this->travelTo('2026-06-17 12:00:00');
+    Mail::fake();
+});
 
 describe('who may invite which role', function () {
     it('lets the owner invite an admin, a member and a viewer', function (string $invited) {

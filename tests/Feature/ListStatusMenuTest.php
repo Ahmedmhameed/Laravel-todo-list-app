@@ -9,6 +9,8 @@ use Dom\HTMLDocument;
  * same positioning and the same row class. What is actually painted on top is checked by hand.
  */
 beforeEach(function () {
+    // G56: a fixed Wednesday noon, so no date here depends on when the test runs.
+    $this->travelTo('2026-06-17 12:00:00');
     $this->user = User::factory()->create();
     $this->tasks = Task::factory()->count(4)->create([
         'user_id' => $this->user->id, 'project_id' => null, 'status' => 'in_progress', 'due_date' => today(),

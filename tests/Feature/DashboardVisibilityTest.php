@@ -7,6 +7,9 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\TaskService;
 
+// G56: a fixed Wednesday noon, so no date here depends on when the test runs.
+beforeEach(fn () => $this->travelTo('2026-06-17 12:00:00'));
+
 /**
  * Walkthrough bug 6: the dashboard counts what the user can see (the same scope as /tasks),
  * formats dates and status labels, and draws the charts from real completion dates.

@@ -20,7 +20,11 @@ function manageTeamAs(string $role, string $invitedRole = 'member'): array
     return [$team, $user, $invitation];
 }
 
-beforeEach(fn () => Mail::fake());
+// G56: a fixed Wednesday noon, so no date here depends on when the test runs.
+beforeEach(function () {
+    $this->travelTo('2026-06-17 12:00:00');
+    Mail::fake();
+});
 
 describe('resend', function () {
     it('creates a new token, resets the expiry and mails the new link; the old link stops working', function (string $role) {

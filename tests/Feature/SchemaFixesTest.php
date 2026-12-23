@@ -15,6 +15,9 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+// G56: a fixed Wednesday noon, so no date here depends on when the test runs.
+beforeEach(fn () => $this->travelTo('2026-06-17 12:00:00'));
+
 function migrationWithSuffix(string $suffix): object
 {
     $files = glob(database_path("migrations/*_{$suffix}.php"));

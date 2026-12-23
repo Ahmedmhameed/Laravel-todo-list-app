@@ -3,6 +3,9 @@
 use App\Models\Task;
 use App\Models\User;
 
+// G56: a fixed Wednesday noon, so no date here depends on when the test runs.
+beforeEach(fn () => $this->travelTo('2026-06-17 12:00:00'));
+
 /**
  * The "Tasks completed this week" bars. A percentage height needs a parent with a height of its
  * own, so the test checks that chain as well as the figure on each bar.
