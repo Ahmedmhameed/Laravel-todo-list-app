@@ -112,6 +112,12 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | G53 | **Done**, not yet checked in a browser. The background shapes no longer widen the auth pages | `e58d4a6`, tests `e4fecd5` |
 | G53 | **Done**, not yet checked in a browser. The bell menu has a solid background | `8cf2f05`, tests `bbc2272` |
 | G53 | **Done**, not yet checked in a browser. Toasts sit at the bottom, clear of headings and buttons | `94ab7c3`, `4bf3c65`, tests `b9e8bb3` |
+| G54 | **Done**, not yet checked in a browser. The activity log names fields in plain words; stored rows are unchanged | `f94cd9e`, `35756ee`, tests `e83ca3c`, `8c95a79` |
+| G55 | **Done**, not yet checked in a browser. Connected labels | `91279e9`, tests `505e111` |
+| G55 | **Done**, not yet checked in a browser. Named icon-only buttons | `8e65ce1`, `f61f601`, tests `d5aff9b` |
+| G55 | **Done**, not yet checked in a browser. Dialogs have a role and a name, hold the focus and give it back | `2cf60ac`, tests `aee3eb3`, `ed9181c` |
+| G55 | **Done**, not yet checked in a browser. A task opens from the keyboard | `a8aa412`, tests `f31cae9` |
+| G55 | **Done**, not yet checked in a browser. Status menus report their open state | `0ad0225`, tests `e333982` |
 
 The walkthrough's other findings are not scheduled yet.
 
