@@ -80,6 +80,10 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | B7 | **Fixed.** Edit Team did nothing (`$parent` does not exist in Alpine). An emptied Slug field, which then caused a server error, keeps the current slug | `c2ff6b6` |
 | G42 | **Done.** Access to a project and everything under it comes from current team and project memberships only | `a4043e6`, tests `53904b8` |
 | G43 | **Done.** Activity of a team or project shows only to people who currently have access to it, the author included | `3805050`, tests `06ccdd9` and `2c3579b` |
+| G44 | **Done.** Recovery codes at the top of the Security page, with Copy and Download | `a3c6fb9`, tests `3f820c5` |
+| G44 | **Done.** Sidebar links to Calendar and Activity | `3e8cdc1`, tests `29a99a6` |
+| G44 | **Done**, widths not yet checked in a browser. Below 768 px the sidebar opens from a menu button | `e22a69c`, tests `1350d39` |
+| G44 | **Done**, clicks not yet checked in a browser. The board's status menu opens into its card and stays above the cards below | `a0cfc18`, tests `f50c765` |
 
 The walkthrough's other findings are not scheduled yet.
 

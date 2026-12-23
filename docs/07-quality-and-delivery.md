@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 1966 passed, 9358 assertions on PostgreSQL; on SQLite 1965 passed, 9356 assertions and 1 skipped, the PostgreSQL migration case (about 120 s on SQLite, about 240 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1960 after G42, 1950 after G41, 1928 after G40, 1924 after G39, 1912 after G37 and G38, 1891 after G34 to G36, 1864 after the chart fix, 1861 after Phase 4, 1848 after P3-06, 1784 after the error pages, 1766 after G32, 1751 after the sign-in page cleanup, 1742 after P3-01, 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 1999 passed, 9530 assertions on PostgreSQL; on SQLite 1998 passed, 9528 assertions and 1 skipped, the PostgreSQL migration case (about 115 s on SQLite, about 220 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 1966 after G43, 1960 after G42, 1950 after G41, 1928 after G40, 1924 after G39, 1912 after G37 and G38, 1891 after G34 to G36, 1864 after the chart fix, 1861 after Phase 4, 1848 after P3-06, 1784 after the error pages, 1766 after G32, 1751 after the sign-in page cleanup, 1742 after P3-01, 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -15,7 +15,7 @@
 | `ErrorPagesTest` | 18 | P3-03, G33: 404, 403, 419 and 500 pages without a stack trace, return after sign-in, outside URLs ignored, `/` redirect |
 | `PasswordRateLimitTest` | 15 | G32: sixth try refused with a wait time, works after it, other users and IPs unaffected |
 | `SignInPageTest` | 13 | No social buttons on the sign-in page, no invented claims, no number of days |
-| `SecuritySettingsTest` | 26 | P3-01, G31: password and 2FA per role, wrong or missing password, recovery codes once, only your own, sign-in challenge, flash |
+| `SecuritySettingsTest` | 32 | P3-01, G31: password and 2FA per role, wrong or missing password, recovery codes once, only your own, sign-in challenge, flash; G44: the panel's place, Copy and Download |
 | `PasskeyTest` | 6 | P3-01: add with a software authenticator, list, remove with the password, never another user's |
 | `AccountDeletionScreenTest` | 9 | P3-01, G31: password, G24 handover, last owner refused, stale counts, legal pages |
 | `RegisterPageTest` | 13 | No invented claims or social buttons |
@@ -24,6 +24,9 @@
 | `ThemeTest` | 9 | G29: class on `<html>` per choice, system script before the styles, default and data change |
 | `LegalPagesTest` | 14 | G28: public draft pages, linked from the sign-in pages, no dead or support link, statements on passkeys, avatars and deletion |
 | `PasskeyTwoFactorTest` | 11 | G37: the code after a passkey sign-in, none without two-factor, wrong and recovery codes, asked every time, remember and intended page kept |
+| `SmallScreenLayoutTest` | 18 | G44: menu button, sidebar hidden below 768 px and how it closes, full-width main on 14 pages, Create Task and task-row classes |
+| `NavigationLinksTest` | 7 | G44: Calendar and Activity links per role, the open page marked, none when signed out |
+| `BoardStatusMenuTest` | 2 | G44: the board menu's positioning, and the open card lifted and scrolled into view |
 | `ActivityMembershipTest` | 6 | G43: former members see no entry of the project, its tasks or the team, their own included; moved tasks; current members, owner and admin keep theirs |
 | `CreatorMembershipTest` | 10 | G42: roles come from memberships, former members get 404 and are refused, search and avatars, the team owner keeps full rights |
 | `TaskProjectChoiceTest` | 17 | G41: the project list in both dialogs on both pages, disabled entries with a reason, a save keeps the project, Independent and other projects refused without the right |
@@ -105,7 +108,7 @@
 
 The default run uses in-memory SQLite (`phpunit.xml`). Run the suite on PostgreSQL too (see the Database paragraph below). SQLite migration caveat is described further down.
 
-**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. It passed on the pushed commit `2c3579b` (G43), all five jobs: Pint, PHPStan, Tests (SQLite), Tests (PostgreSQL) and Composer audit.
+**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. It passed on the pushed commit `a0cfc18` (G44), all five jobs: Pint, PHPStan, Tests (SQLite), Tests (PostgreSQL) and Composer audit.
 
 **Main paths (P4-03):** each area has a feature test of its main path over HTTP, so no test was added.
 
