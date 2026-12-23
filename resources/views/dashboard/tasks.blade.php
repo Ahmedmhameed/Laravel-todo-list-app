@@ -539,7 +539,7 @@
 
     {{-- Floating Action Button --}}
     <x-ability-button :ability="$project ? 'createTask' : 'create'" :model="$project ?: \App\Models\Task::class" variant="primary"
-        icon="add" iconOnly wrapperClass="fixed bottom-lg right-lg z-50 items-end"
+        icon="add" iconOnly wrapperClass="fixed bottom-lg right-lg z-10 items-end"
         class="!h-14 !w-14 !rounded-full shadow-2xl hover:shadow-primary/20" @click="createOpen = true">New task</x-ability-button>
 
     {{-- Dialog Components --}}

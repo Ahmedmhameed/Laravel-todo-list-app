@@ -3,6 +3,42 @@
  * the button toggles it without any script here.
  */
 export default () => ({
+    up: false,
+
+    toggled() {
+        this.up = false;
+
+        if (!this.$root.open) {
+            return;
+        }
+
+        this.$nextTick(() => {
+            this.place();
+            this.$nextTick(() => this.$root.querySelector('[role=menu]').scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+        });
+    },
+
+    /*
+     * Opens upward when the menu does not fit below the button and does fit above it. The room is
+     * what the window and every scrolling box around the button leave visible.
+     */
+    place() {
+        const button = this.$root.querySelector('summary').getBoundingClientRect();
+        let top = 0;
+        let bottom = window.innerHeight;
+
+        for (let node = this.$root.parentElement; node && node !== document.body; node = node.parentElement) {
+            if (getComputedStyle(node).overflowY !== 'visible') {
+                const box = node.getBoundingClientRect();
+                top = Math.max(top, box.top);
+                bottom = Math.min(bottom, box.bottom);
+            }
+        }
+
+        const needed = this.$root.querySelector('[role=menu]').offsetHeight + 4;
+        this.up = bottom - button.bottom < needed && button.top - top >= needed;
+    },
+
     close(refocus = false) {
         if (!this.$root.open) {
             return;
