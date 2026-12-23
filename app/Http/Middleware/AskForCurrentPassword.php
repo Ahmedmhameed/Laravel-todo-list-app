@@ -5,12 +5,13 @@ namespace App\Http\Middleware;
 use App\Rules\CurrentPassword;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * G31, G33: these routes change how an account is protected, or are an owner's action that is
- * hard to undo, so each request carries the current password; a recent confirmation is not
+ * hard to undo, so each request carries the current password (after the permission check, G47); a recent confirmation is not
  * enough. The routes keep their own controllers, which still authorize the action, and a correct
  * password also counts as the confirmation that Fortify's routes ask for.
  */
@@ -33,6 +34,17 @@ class AskForCurrentPassword
     ];
 
     /**
+     * Owner actions: the ability and the route parameter it is asked about. It is checked before
+     * the password, so someone without the right is refused whatever the request carries (G47).
+     * The route binding has already answered 404 to non-members.
+     */
+    private const OWNER_ACTIONS = [
+        'teams.transfer' => ['transferOwnership', 'team'],
+        'teams.destroy' => ['delete', 'team'],
+        'projects.destroy' => ['delete', 'project'],
+    ];
+
+    /**
      * These save a profile; only a new email address needs the password.
      */
     private const ONLY_FOR_A_NEW_EMAIL = ['dashboard.settings.update', 'user-profile-information.update'];
@@ -45,6 +57,10 @@ class AskForCurrentPassword
         abort_if($route === 'two-factor.recovery-codes', 404);
 
         if ($request->user() !== null && $this->needsPassword($request, $route)) {
+            if ([$ability, $parameter] = self::OWNER_ACTIONS[$route] ?? null) {
+                Gate::authorize($ability, $request->route($parameter));
+            }
+
             Validator::make($request->only('current_password'), [
                 'current_password' => ['bail', 'required', 'string', new CurrentPassword],
             ])->validateWithBag(self::ROUTES[$route]);
