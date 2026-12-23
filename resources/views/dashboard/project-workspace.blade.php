@@ -58,7 +58,11 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                             </div>
                         </div>
                     </div>
-                    <div class="shrink-0">
+                    <div class="flex shrink-0 items-center gap-sm">
+                        @can('update', $project)
+                            <x-ui.button variant="secondary" icon="edit" data-project-edit
+                                @click="$dispatch('open-project-edit')">Edit</x-ui.button>
+                        @endcan
                         <x-ability-button ability="createTask" :model="$project" variant="primary" icon="add"
                             @click="createOpen = true">New task</x-ability-button>
                     </div>
@@ -210,6 +214,19 @@ button. The existing task dialogs are reused. No board and no drag and drop here
         <x-dialog.task.edit :projects="$projects" :users="$users" :categories="$categories" :labels="$labels" :statuses="$statuses" :priorities="$priorities" />
         <x-dialog.task.delete />
         <x-dialog.task.details />
+        @can('update', $project)
+            {{-- Its own scope: the task edit dialog of this page also uses `editOpen`. --}}
+            <div data-project-edit-scope @open-project-edit.window="editOpen = true"
+                x-data="{ editOpen: false, editProject: {{ \Illuminate\Support\Js::from([
+                    'id' => $project->id,
+                    'name' => $project->name,
+                    'description' => $project->description ?? '',
+                    'start_date' => $project->start_date?->format('Y-m-d') ?? '',
+                    'deadline' => $project->due_date?->format('Y-m-d') ?? '',
+                ]) }} }">
+                <x-dialog.project.edit />
+            </div>
+        @endcan
     </div>
 @endsection
 
