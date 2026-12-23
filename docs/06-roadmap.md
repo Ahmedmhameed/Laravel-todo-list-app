@@ -88,6 +88,11 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | G45 | **Done**, scrolling not yet checked in a browser. Calendar and report content scrolls inside its own container below 768 px; the Tasks table already did | `6df320d`, tests `d78dda8` and `d1f011c` |
 | G46 | **Done**, not yet checked in a browser. An open status menu closes on an outside click, Escape, a chosen option, its button and its row scrolling out of view | `c1fd01d`, tests `a4e5281` |
 | G46 | **Done**, not yet checked in a browser. The status menu opens upward when there is no room below, and the + button sits under it | `cf9b256`, tests `9c6c43f` and `17c436f` |
+| G47 | **Done**, not yet checked in a browser. Removing the last assignee saves; a refused or failed save says nothing changed | `67818ea`, tests `6b4f8da` |
+| G47 | **Done**, not yet checked in a browser. The subtask title takes its own row, at least 200 px, below 768 px | `42fcfde`, tests `2f3a9af` |
+| G46 | **Done**, not yet checked in a browser. Fixes a short-screen regression: the menu closed itself or opened out of view | `5f63fa9`, tests `b82ad0a` |
+| G47 | **Done**, not yet checked in a browser. The register page declared `bars` twice, so the shared script did not run; the empty password meter showed "Medium" | `ddbe824`, tests `1ca5d10` |
+| G47 | **Done**. The permission check runs before validation and the password | `e3259c8`, `2b63483`, `04633ba`, tests `2ed24e5`, `e9a37e3`, `f3b0dff` and `b93b63c` |
 
 The walkthrough's other findings are not scheduled yet.
 

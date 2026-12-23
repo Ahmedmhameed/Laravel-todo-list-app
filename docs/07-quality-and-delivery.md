@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 2016 passed, 9626 assertions on PostgreSQL; on SQLite 2015 passed, 9624 assertions and 1 skipped, the PostgreSQL migration case (about 110 to 140 s on SQLite, about 220 to 325 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 2008 after G45, 1999 after G44, 1966 after G43, 1960 after G42, 1950 after G41, 1928 after G40, 1924 after G39, 1912 after G37 and G38, 1891 after G34 to G36, 1864 after the chart fix, 1861 after Phase 4, 1848 after P3-06, 1784 after the error pages, 1766 after G32, 1751 after the sign-in page cleanup, 1742 after P3-01, 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 2056 passed, 9662 assertions on PostgreSQL; on SQLite 2055 passed, 9660 assertions and 1 skipped, the PostgreSQL migration case (about 110 to 155 s on SQLite, about 220 to 325 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 2016 after G46, 2008 after G45, 1999 after G44, 1966 after G43, 1960 after G42, 1950 after G41, 1928 after G40, 1924 after G39, 1912 after G37 and G38, 1891 after G34 to G36, 1864 after the chart fix, 1861 after Phase 4, 1848 after P3-06, 1784 after the error pages, 1766 after G32, 1751 after the sign-in page cleanup, 1742 after P3-01, 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -11,7 +11,7 @@
 | `CalendarTest` | 60 | P2-13, G22, G23: month and week ranges, multi-day events, visibility per role, personal events, team and project filters, create, edit and delete per role, project override, demoted creator, archived read-only, 404, controls and reasons |
 | `DatabaseIndexesTest` | 36 | P3-04: each added index exists, no foreign key is left without one, rollback and rerun keep the rows |
 | `LikeEscapingTest` | 23 | P3-04: `%`, `_`, the escape character and backslash are literal in the task, project and team filters, case ignored, one helper only |
-| `OwnerActionPasswordTest` | 64 | P3-06, G33: transfer, team and project delete and email change per role, with, without and with a wrong password, password fields |
+| `OwnerActionPasswordTest` | 64 | P3-06, G33: transfer, team and project delete and email change per role, with, without and with a wrong password (403 first for those not allowed, G47), password fields |
 | `ErrorPagesTest` | 18 | P3-03, G33: 404, 403, 419 and 500 pages without a stack trace, return after sign-in, outside URLs ignored, `/` redirect |
 | `PasswordRateLimitTest` | 15 | G32: sixth try refused with a wait time, works after it, other users and IPs unaffected |
 | `SignInPageTest` | 13 | No social buttons on the sign-in page, no invented claims, no number of days |
@@ -33,6 +33,12 @@
 | `WideContentTest` | 5 | G45: calendar (month and week), report tables and tasks table each in a sideways scroll container, nothing on the page that would widen it |
 | `ActivityMembershipTest` | 6 | G43: former members see no entry of the project, its tasks or the team, their own included; moved tasks; current members, owner and admin keep theirs |
 | `CreatorMembershipTest` | 10 | G42: roles come from memberships, former members get 404 and are refused, search and avatars, the team owner keeps full rights |
+| `UnassignSaveTest` | 6 | G47: the edit form submits an empty assignee list, the last assignee is removed, a refused or failed save keeps it and says so |
+| `SubtaskTitleWidthTest` | 1 | G47: the subtask title's small-screen classes |
+| `StatusMenuShortScreenTest` | 2 | G46: on a 580 px screen the menu flips before it scrolls, and opens against the window when its box is too small (run in Node) |
+| `RegisterScriptTest` | 3 | G47: one `bars` declaration, the page's scripts parse together, the empty meter shows no rating |
+| `ChecksOrderTest` | 15 | G47: team delete, project delete and transfer answer 403 or 404 before asking for the password |
+| `ChecksOrderFormsTest` | 13 | G47: the same order for roles, invitations, event edits and passkey removal |
 | `TaskProjectChoiceTest` | 17 | G41: the project list in both dialogs on both pages, disabled entries with a reason, a save keeps the project, Independent and other projects refused without the right |
 | `TeamEditControlTest` | 5 | Edit Team for owner and admin, disabled for a viewer, the dialog's form, an emptied slug |
 | `AvatarAccessTest` | 21 | G38 to G40: private disk, owner and team mates only (every role), 404 for guests and strangers, access gone on leave or removal, archived shared team, private cache, unknown and missing files, old address, previous page kept, moving old uploads |
@@ -112,7 +118,7 @@
 
 The default run uses in-memory SQLite (`phpunit.xml`). Run the suite on PostgreSQL too (see the Database paragraph below). SQLite migration caveat is described further down.
 
-**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. It passed on the pushed commit `cf9b256` (G46), all five jobs: Pint, PHPStan, Tests (SQLite), Tests (PostgreSQL) and Composer audit.
+**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. It passed on the pushed commit `b93b63c` (G47), all five jobs: Pint, PHPStan, Tests (SQLite), Tests (PostgreSQL) and Composer audit.
 
 **Main paths (P4-03):** each area has a feature test of its main path over HTTP, so no test was added.
 
