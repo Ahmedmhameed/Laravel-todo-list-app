@@ -59,6 +59,7 @@ class ActivityLog extends Model
         'icon' => 'icon',
         'created_by' => 'creator',
         'archived_at' => 'archive time',
+        'archived' => 'archive time',
         'avatar' => 'picture',
         'owner_id' => 'owner',
         'owner' => 'owner',
