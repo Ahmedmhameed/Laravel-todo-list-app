@@ -25,20 +25,20 @@ Team Create Dialog
             <div class="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="md:col-span-2">
-                        <x-dialog.field name="name" label="Team Name" placeholder="e.g. Design Operations" required />
+                        <x-dialog.field form="team-create" name="name" label="Team Name" placeholder="e.g. Design Operations" required />
                     </div>
 
-                    <x-dialog.field name="slug" label="Slug" placeholder="auto-generated from name" icon="link" />
+                    <x-dialog.field form="team-create" name="slug" label="Slug" placeholder="auto-generated from name" icon="link" />
 
-                    <x-dialog.field name="avatar" label="Avatar URL" type="url" placeholder="https://..."
+                    <x-dialog.field form="team-create" name="avatar" label="Avatar URL" type="url" placeholder="https://..."
                         icon="image" />
 
                     <div class="md:col-span-2">
-                        <x-dialog.field name="description" label="Description" type="textarea" rows="3"
+                        <x-dialog.field form="team-create" name="description" label="Description" type="textarea" rows="3"
                             placeholder="What does this team focus on?" />
                     </div>
 
-                    <x-dialog.field name="color" label="Accent Color" type="select" icon="palette">
+                    <x-dialog.field form="team-create" name="color" label="Accent Color" type="select" icon="palette">
                         <option value="primary">Primary</option>
                         <option value="secondary">Secondary</option>
                         <option value="tertiary">Tertiary</option>
@@ -46,7 +46,7 @@ Team Create Dialog
                     </x-dialog.field>
 
                     <div class="flex items-end pb-3">
-                        <x-dialog.field name="is_personal" type="checkbox" placeholder="Mark as personal team" />
+                        <x-dialog.field form="team-create" name="is_personal" type="checkbox" placeholder="Mark as personal team" />
                     </div>
                 </div>
             </div>

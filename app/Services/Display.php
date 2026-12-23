@@ -41,6 +41,15 @@ class Display
         return mb_strtoupper(implode('', array_map(fn (string $word): string => mb_substr($word, 0, 1), array_slice($words, 0, 2))));
     }
 
+    /**
+     * The id of a form field (G55). Forms on one page repeat field names, so the id carries the
+     * form's name too, or a label would lead to the other form's field.
+     */
+    public static function fieldId(?string $form, ?string $name): string
+    {
+        return ltrim($form.'-'.rtrim((string) $name, '[]'), '-');
+    }
+
     public static function theme(): string
     {
         $theme = auth()->user()?->settings?->theme;

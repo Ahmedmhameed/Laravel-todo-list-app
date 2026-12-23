@@ -26,9 +26,9 @@ Project Create Dialog
                 @csrf
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <x-dialog.field name="name" label="Project Name" placeholder="e.g., Q3 Marketing Campaign"
+                    <x-dialog.field form="project-create" name="name" label="Project Name" placeholder="e.g., Q3 Marketing Campaign"
                         :value="old('name')" :error="$errors->first('name')" required />
-                    <x-dialog.field name="description" label="Description" type="textarea" rows="3"
+                    <x-dialog.field form="project-create" name="description" label="Description" type="textarea" rows="3"
                         placeholder="Briefly describe the project goals..." />
                 </div>
 
@@ -48,12 +48,12 @@ Project Create Dialog
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <x-dialog.field name="start_date" label="Start Date" type="date" icon="calendar_today" />
-                    <x-dialog.field name="due_date" label="Deadline" type="date" icon="event_available" :value="old('due_date')" />
+                    <x-dialog.field form="project-create" name="start_date" label="Start Date" type="date" icon="calendar_today" />
+                    <x-dialog.field form="project-create" name="due_date" label="Deadline" type="date" icon="event_available" :value="old('due_date')" />
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <x-dialog.field name="team_id" label="Select Team" type="select" icon="group" :error="$errors->first('team_id')">
+                    <x-dialog.field form="project-create" name="team_id" label="Select Team" type="select" icon="group" :error="$errors->first('team_id')">
                         <option value="">Select a team</option>
                         @foreach ($teams as $teamOption)
                             <option value="{{ $teamOption->id }}" @selected((int) old('team_id', $selectedTeamId) === $teamOption->id)>{{ $teamOption->name }}</option>
@@ -61,7 +61,7 @@ Project Create Dialog
                     </x-dialog.field>
 
                     <div class="space-y-1.5">
-                        <label class="block text-sm font-medium text-on-surface-variant">Project Members</label>
+                        <span class="block text-sm font-medium text-on-surface-variant">Project Members</span>
                         <div class="flex items-center gap-2 pt-1">
                             <div class="flex -space-x-2">
                                 <div class="w-10 h-10 rounded-full border-2 border-background bg-surface-variant flex items-center justify-center text-xs font-medium text-on-surface-variant">

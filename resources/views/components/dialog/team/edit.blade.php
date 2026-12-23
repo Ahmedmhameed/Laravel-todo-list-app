@@ -26,21 +26,21 @@ Team Edit Dialog
             <div class="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="md:col-span-2">
-                        <x-dialog.field name="name" label="Team Name" model="editTeam.name" required />
+                        <x-dialog.field form="team-edit" name="name" label="Team Name" model="editTeam.name" required />
                     </div>
 
-                    <x-dialog.field name="slug" label="Slug" model="editTeam.slug"
+                    <x-dialog.field form="team-edit" name="slug" label="Slug" model="editTeam.slug"
                         placeholder="auto-generated from name" icon="link" />
 
-                    <x-dialog.field name="avatar" label="Avatar URL" type="url" model="editTeam.avatar"
+                    <x-dialog.field form="team-edit" name="avatar" label="Avatar URL" type="url" model="editTeam.avatar"
                         placeholder="https://..." icon="image" />
 
                     <div class="md:col-span-2">
-                        <x-dialog.field name="description" label="Description" type="textarea" rows="3"
+                        <x-dialog.field form="team-edit" name="description" label="Description" type="textarea" rows="3"
                             model="editTeam.description" />
                     </div>
 
-                    <x-dialog.field name="color" label="Accent Color" type="select" model="editTeam.color"
+                    <x-dialog.field form="team-edit" name="color" label="Accent Color" type="select" model="editTeam.color"
                         icon="palette">
                         <option value="primary">Primary</option>
                         <option value="secondary">Secondary</option>

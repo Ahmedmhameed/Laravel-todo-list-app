@@ -1,6 +1,7 @@
 @props([
     'label' => null,
     'name' => null,
+    'form' => null, // names the form, so that ids stay unique on the page (G55)
     'type' => 'text',
     'placeholder' => '',
     'value' => null,
@@ -18,6 +19,7 @@
 ])
 
 @php
+    $fieldId = \App\Services\Display::fieldId($form, $name);
     $inputClasses = 'w-full h-11 rounded-lg bg-surface-variant border border-outline/50 px-3 text-sm text-on-surface placeholder:text-on-surface-variant/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all';
 
     if ($type === 'textarea') {
@@ -31,7 +33,7 @@
 
 <div class="space-y-1.5 {{ $class }}">
     @if ($label)
-        <label for="{{ $name }}" class="block text-sm font-medium text-on-surface-variant">
+        <label for="{{ $fieldId }}" class="block text-sm font-medium text-on-surface-variant">
             {{ $label }}
             @if ($required)
                 <span class="text-error ml-0.5">*</span>
@@ -42,7 +44,7 @@
     @if ($type === 'select')
         <div class="relative">
             <select
-                id="{{ $name }}"
+                id="{{ $fieldId }}"
                 name="{{ $name }}"
                 @if ($model) x-model="{{ $model }}" @endif
                 @if ($required) required @endif
@@ -68,7 +70,7 @@
         </div>
     @elseif ($type === 'textarea')
         <textarea
-            id="{{ $name }}"
+            id="{{ $fieldId }}"
             name="{{ $name }}"
             @if ($model) x-model="{{ $model }}" @endif
             @if ($required) required @endif
@@ -80,7 +82,7 @@
         <label class="flex items-center gap-3 cursor-pointer">
             <input
                 type="checkbox"
-                id="{{ $name }}"
+                id="{{ $fieldId }}"
                 name="{{ $name }}"
                 value="{{ $value ?? '1' }}"
                 @if ($model) x-model="{{ $model }}" @endif
@@ -95,7 +97,7 @@
             @endif
             <input
                 type="{{ $type }}"
-                id="{{ $name }}"
+                id="{{ $fieldId }}"
                 name="{{ $name }}"
                 value="{{ $value }}"
                 @if ($model) x-model="{{ $model }}" @endif

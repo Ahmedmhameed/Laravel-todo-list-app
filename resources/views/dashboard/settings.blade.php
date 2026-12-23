@@ -57,20 +57,20 @@
                                     </h3>
                                     <div class="grid grid-cols-2 gap-xl">
                                         <div class="space-y-sm">
-                                            <label class="text-label-md text-on-surface-variant block">First Name</label>
-                                            <input name="first_name" value="{{ $firstName }}"
+                                            <label for="settings-first-name" class="text-label-md text-on-surface-variant block">First Name</label>
+                                            <input id="settings-first-name" name="first_name" value="{{ $firstName }}"
                                                 class="w-full bg-background border border-outline-variant/30 rounded-xl px-md py-sm text-body-md focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all"
                                                 type="text" required />
                                         </div>
                                         <div class="space-y-sm">
-                                            <label class="text-label-md text-on-surface-variant block">Last Name</label>
-                                            <input name="last_name" value="{{ $lastName }}"
+                                            <label for="settings-last-name" class="text-label-md text-on-surface-variant block">Last Name</label>
+                                            <input id="settings-last-name" name="last_name" value="{{ $lastName }}"
                                                 class="w-full bg-background border border-outline-variant/30 rounded-xl px-md py-sm text-body-md focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all"
                                                 type="text" />
                                         </div>
                                         <div class="col-span-2 space-y-sm">
-                                            <label class="text-label-md text-on-surface-variant block">Email Address</label>
-                                            <input name="email" value="{{ $email }}"
+                                            <label for="settings-email" class="text-label-md text-on-surface-variant block">Email Address</label>
+                                            <input id="settings-email" name="email" value="{{ $email }}"
                                                 class="w-full bg-background border border-outline-variant/30 rounded-xl px-md py-sm text-body-md focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all"
                                                 type="email" required />
                                         </div>
@@ -129,12 +129,12 @@
                                 <div
                                     class="flex items-center justify-between p-md rounded-xl hover:bg-surface-container transition-colors">
                                     <div>
-                                        <p class="font-bold text-body-lg">Email Notifications</p>
+                                        <label for="settings-email-notifications" class="block font-bold text-body-lg">Email Notifications</label>
                                         <p class="text-on-surface-variant text-body-md">Receive updates via email.</p>
                                     </div>
                                     <label class="relative inline-flex items-center cursor-pointer">
                                         <input type="hidden" name="email_notifications" value="0" />
-                                        <input type="checkbox" name="email_notifications" value="1"
+                                        <input type="checkbox" name="email_notifications" value="1" id="settings-email-notifications"
                                             class="sr-only peer" {{ old('email_notifications', $settings->email_notifications ?? false) ? 'checked' : '' }} />
                                         <div
                                             class="w-11 h-6 bg-surface-variant rounded-full peer-focus:outline-none peer-checked:bg-primary after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full">
@@ -144,12 +144,12 @@
                                 <div
                                     class="flex items-center justify-between p-md rounded-xl hover:bg-surface-container transition-colors">
                                     <div>
-                                        <p class="font-bold text-body-lg">Push Notifications</p>
+                                        <label for="settings-push-notifications" class="block font-bold text-body-lg">Push Notifications</label>
                                         <p class="text-on-surface-variant text-body-md">Receive browser push alerts.</p>
                                     </div>
                                     <label class="relative inline-flex items-center cursor-pointer">
                                         <input type="hidden" name="push_notifications" value="0" />
-                                        <input type="checkbox" name="push_notifications" value="1"
+                                        <input type="checkbox" name="push_notifications" value="1" id="settings-push-notifications"
                                             class="sr-only peer" {{ old('push_notifications', $settings->push_notifications ?? false) ? 'checked' : '' }} />
                                         <div
                                             class="w-11 h-6 bg-surface-variant rounded-full peer-focus:outline-none peer-checked:bg-primary after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full">

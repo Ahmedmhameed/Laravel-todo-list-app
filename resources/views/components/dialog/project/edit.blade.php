@@ -39,18 +39,18 @@ Project Edit Dialog
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="md:col-span-2">
-                        <x-dialog.field name="name" label="Project Name" model="editProject.name" required />
+                        <x-dialog.field form="project-edit" name="name" label="Project Name" model="editProject.name" required />
                     </div>
 
                     <div class="md:col-span-2">
-                        <x-dialog.field name="description" label="Description" type="textarea" rows="3"
+                        <x-dialog.field form="project-edit" name="description" label="Description" type="textarea" rows="3"
                             model="editProject.description" />
                     </div>
 
-                    <x-dialog.field name="start_date" label="Start Date" type="date" icon="calendar_today"
+                    <x-dialog.field form="project-edit" name="start_date" label="Start Date" type="date" icon="calendar_today"
                         model="editProject.start_date" />
 
-                    <x-dialog.field name="due_date" label="Deadline" type="date" icon="event_available"
+                    <x-dialog.field form="project-edit" name="due_date" label="Deadline" type="date" icon="event_available"
                         model="editProject.deadline" />
                 </div>
             </div>

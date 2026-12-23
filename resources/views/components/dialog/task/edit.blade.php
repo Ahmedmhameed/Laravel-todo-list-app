@@ -38,7 +38,7 @@ Task Edit Dialog
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="md:col-span-2">
-                        <x-dialog.field name="title" label="Task Title" model="editTask.title" required />
+                        <x-dialog.field form="task-edit" name="title" label="Task Title" model="editTask.title" required />
                     </div>
 
                     {{-- G41: a current project that is not in the list is shown read-only and sent back
@@ -48,7 +48,7 @@ Task Edit Dialog
                         get locked() { return !! this.editTask.project_id && ! this.listed.includes(Number(this.editTask.project_id)); },
                     }">
                         <fieldset x-show="! locked" :disabled="locked">
-                            <x-dialog.field name="project_id" label="Project" type="select" model="editTask.project_id"
+                            <x-dialog.field form="task-edit" name="project_id" label="Project" type="select" model="editTask.project_id"
                                 icon="folder" data-project-choice="edit">
                                 <x-dialog.task.project-options :projects="$projects" mode="edit" />
                             </x-dialog.field>
@@ -63,14 +63,14 @@ Task Edit Dialog
                         </template>
                     </div>
 
-                    <x-dialog.field name="status" label="Status" type="select" model="editTask.status" icon="flag">
+                    <x-dialog.field form="task-edit" name="status" label="Status" type="select" model="editTask.status" icon="flag">
                         @foreach ($statuses as $statusOption)
                             <option value="{{ $statusOption->value }}">
                                 {{ \Illuminate\Support\Str::title(str_replace('_', ' ', $statusOption->value)) }}</option>
                         @endforeach
                     </x-dialog.field>
 
-                    <x-dialog.field name="priority" label="Priority" type="select" model="editTask.priority"
+                    <x-dialog.field form="task-edit" name="priority" label="Priority" type="select" model="editTask.priority"
                         icon="priority_high">
                         @foreach ($priorities as $priorityOption)
                             <option value="{{ $priorityOption->value }}">
@@ -78,13 +78,13 @@ Task Edit Dialog
                         @endforeach
                     </x-dialog.field>
 
-                    <x-dialog.field name="progress_percentage" label="Progress (%)" type="number" min="0" max="100"
+                    <x-dialog.field form="task-edit" name="progress_percentage" label="Progress (%)" type="number" min="0" max="100"
                         model="editTask.progress" />
 
-                    <x-dialog.field name="start_date" label="Start Date" type="date" model="editTask.start_date"
+                    <x-dialog.field form="task-edit" name="start_date" label="Start Date" type="date" model="editTask.start_date"
                         icon="calendar_today" />
 
-                    <x-dialog.field name="due_date" label="Due Date" type="date" model="editTask.due_date"
+                    <x-dialog.field form="task-edit" name="due_date" label="Due Date" type="date" model="editTask.due_date"
                         icon="event" />
 
                     <x-dialog.task.tags mode="edit" :categories="$categories" :labels="$labels" :projects="$projects" />
@@ -94,7 +94,7 @@ Task Edit Dialog
                         Off while none of the task's assignees are offered, so they are not dropped unseen. --}}
                         <input type="hidden" name="assignee_ids" value=""
                             :disabled="(editTask.assignee_ids ?? []).length > 0 && ! editTask.assignee_ids.some((id) => @js($users->pluck('id')->all()).includes(Number(id)))" />
-                        <x-dialog.field name="assignee_ids[]" label="Assignees" type="select"
+                        <x-dialog.field form="task-edit" name="assignee_ids[]" label="Assignees" type="select"
                             model="editTask.assignee_ids" multiple>
                             @foreach ($users as $userOption)
                                 <option value="{{ $userOption->id }}">{{ $userOption->name }}</option>
@@ -103,7 +103,7 @@ Task Edit Dialog
                     </div>
 
                     <div class="md:col-span-2">
-                        <x-dialog.field name="description" label="Description" type="textarea" rows="3"
+                        <x-dialog.field form="task-edit" name="description" label="Description" type="textarea" rows="3"
                             model="editTask.description" placeholder="Provide detailed context for this task..." />
                     </div>
                 </div>

@@ -70,7 +70,7 @@ Task Details Dialog
             <!-- Meta Grid -->
             <section class="grid grid-cols-2 gap-4">
                 <div class="space-y-1.5">
-                    <label class="text-xs font-semibold text-outline uppercase tracking-widest">Status</label>
+                    <span class="text-xs font-semibold text-outline uppercase tracking-widest">Status</span>
                     <div
                         class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
                         <span class="material-symbols-outlined text-lg text-primary">flag</span>
@@ -79,7 +79,7 @@ Task Details Dialog
                     </div>
                 </div>
                 <div class="space-y-1.5">
-                    <label class="text-xs font-semibold text-outline uppercase tracking-widest">Priority</label>
+                    <span class="text-xs font-semibold text-outline uppercase tracking-widest">Priority</span>
                     <div
                         class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
                         <span class="material-symbols-outlined text-lg text-error">priority_high</span>
@@ -87,7 +87,7 @@ Task Details Dialog
                     </div>
                 </div>
                 <div class="space-y-1.5">
-                    <label class="text-xs font-semibold text-outline uppercase tracking-widest">Project</label>
+                    <span class="text-xs font-semibold text-outline uppercase tracking-widest">Project</span>
                     <div
                         class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
                         <span class="material-symbols-outlined text-lg text-secondary">folder</span>
@@ -95,7 +95,7 @@ Task Details Dialog
                     </div>
                 </div>
                 <div class="space-y-1.5">
-                    <label class="text-xs font-semibold text-outline uppercase tracking-widest">Assignee</label>
+                    <span class="text-xs font-semibold text-outline uppercase tracking-widest">Assignee</span>
                     <div
                         class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
                         <template x-if="detailsTask.assignee_name">
@@ -118,7 +118,7 @@ Task Details Dialog
                     </div>
                 </div>
                 <div class="space-y-1.5">
-                    <label class="text-xs font-semibold text-outline uppercase tracking-widest">Start Date</label>
+                    <span class="text-xs font-semibold text-outline uppercase tracking-widest">Start Date</span>
                     <div
                         class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
                         <span class="material-symbols-outlined text-lg text-on-surface-variant">calendar_today</span>
@@ -126,7 +126,7 @@ Task Details Dialog
                     </div>
                 </div>
                 <div class="space-y-1.5">
-                    <label class="text-xs font-semibold text-outline uppercase tracking-widest">Due Date</label>
+                    <span class="text-xs font-semibold text-outline uppercase tracking-widest">Due Date</span>
                     <div
                         class="flex items-center gap-2 px-3 py-2.5 bg-surface-variant/50 rounded-lg border border-outline/10">
                         <span class="material-symbols-outlined text-lg text-on-surface-variant">event</span>

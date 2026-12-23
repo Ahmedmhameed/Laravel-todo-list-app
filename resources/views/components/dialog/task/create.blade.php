@@ -29,20 +29,20 @@ Task Create Dialog
             <div class="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="md:col-span-2">
-                        <x-dialog.field name="title" label="Task Title"
+                        <x-dialog.field form="task-create" name="title" label="Task Title"
                             placeholder="e.g. Implement WebGL background shaders" required />
                     </div>
 
                     <div class="md:col-span-2">
-                        <x-dialog.field name="description" label="Description" type="textarea" rows="2"
+                        <x-dialog.field form="task-create" name="description" label="Description" type="textarea" rows="2"
                             placeholder="Provide detailed context for this task..." />
                     </div>
 
-                    <x-dialog.field name="project_id" label="Project" type="select" icon="folder" data-project-choice="create">
+                    <x-dialog.field form="task-create" name="project_id" label="Project" type="select" icon="folder" data-project-choice="create">
                         <x-dialog.task.project-options :projects="$projects" mode="create" :selected="$selectedProjectId" />
                     </x-dialog.field>
 
-                    <x-dialog.field name="status" label="Status" type="select" icon="flag">
+                    <x-dialog.field form="task-create" name="status" label="Status" type="select" icon="flag">
                         @foreach ($statuses as $statusOption)
                             <option value="{{ $statusOption->value }}" @selected($statusOption->value === 'backlog')>
                                 {{ \Illuminate\Support\Str::title(str_replace('_', ' ', $statusOption->value)) }}
@@ -50,7 +50,7 @@ Task Create Dialog
                         @endforeach
                     </x-dialog.field>
 
-                    <x-dialog.field name="priority" label="Priority" type="select" icon="priority_high">
+                    <x-dialog.field form="task-create" name="priority" label="Priority" type="select" icon="priority_high">
                         @foreach ($priorities as $priorityOption)
                             <option value="{{ $priorityOption->value }}" @selected($priorityOption->value === 'medium')>
                                 {{ \Illuminate\Support\Str::title($priorityOption->value) }}
@@ -58,19 +58,19 @@ Task Create Dialog
                         @endforeach
                     </x-dialog.field>
 
-                    <x-dialog.field name="progress_percentage" label="Progress (%)" type="number" min="0" max="100"
+                    <x-dialog.field form="task-create" name="progress_percentage" label="Progress (%)" type="number" min="0" max="100"
                         placeholder="0" />
 
-                    <x-dialog.field name="start_date" label="Start Date" type="date" icon="calendar_today" />
+                    <x-dialog.field form="task-create" name="start_date" label="Start Date" type="date" icon="calendar_today" />
 
-                    <x-dialog.field name="due_date" label="Due Date" type="date" icon="event" />
+                    <x-dialog.field form="task-create" name="due_date" label="Due Date" type="date" icon="event" />
 
-                    <x-dialog.field name="estimated_hours" label="Est. Hours" type="number" min="0" placeholder="0" />
+                    <x-dialog.field form="task-create" name="estimated_hours" label="Est. Hours" type="number" min="0" placeholder="0" />
 
                     <x-dialog.task.tags mode="create" :categories="$categories" :labels="$labels" :projects="$projects" />
 
                     <div class="md:col-span-2">
-                        <x-dialog.field name="assignee_ids[]" label="Assignees" type="select" multiple>
+                        <x-dialog.field form="task-create" name="assignee_ids[]" label="Assignees" type="select" multiple>
                             @foreach ($users as $userOption)
                                 <option value="{{ $userOption->id }}">{{ $userOption->name }}</option>
                             @endforeach
