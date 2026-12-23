@@ -100,6 +100,10 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | G49 | **Done**, not yet checked in a browser. Create Project has no icon control or public switch; the accent colour shows on the card and header | `4ae119e`, tests `43d53f6` |
 | G49 | **Done**, not yet checked in a browser. A task created from a project workspace stays there | `80fe103`, tests `1500be5` |
 | G49 | **Done**, not yet checked in a browser. The project workspace has an Edit control | `1500eaa`, tests `ed679c0` |
+| G50 | **Done**, not yet checked in a browser. The project form's deadline is saved as the due date and shown on the project list | `3406d6d`, tests `12bf004` |
+| G51 | **Done**, not yet checked in a browser. A project saved from its workspace stays there, with errors in the dialog | `c063e18`, tests `d7f774e` |
+| G51 | **Done**, not yet checked in a browser. A task edited inside a workspace stays there, with errors in the dialog | `71b1353`, tests `8bec924` |
+| G51 | **Done**, not yet checked in a browser. The team header tile uses the team's colour as CSS, with a fallback | `79080d4` (tests in the same commit) |
 
 The walkthrough's other findings are not scheduled yet.
 
