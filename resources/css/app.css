@@ -7,6 +7,17 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * A list row or board card holding a status menu (G44, G45). Its glass background makes each one
+ * a stacking context, so the open one is raised or the next ones would paint over its menu.
+ */
+@utility status-menu-row {
+    &:has(details[open]) {
+        position: relative;
+        z-index: 30;
+    }
+}
+
 @theme {
     --font-sans:
         "Instrument Sans", ui-sans-serif, system-ui, sans-serif,

@@ -158,7 +158,7 @@
                                             'canManage' => $task->canBeManagedBy(auth()->user()),
                                         ];
                                     @endphp
-                                    <div class="glass-panel p-4 rounded-xl flex items-center max-md:flex-wrap max-md:gap-y-2 group hover:border-primary/50 transition-all {{ $isCompleted ? 'opacity-70' : '' }}"
+                                    <div class="glass-panel status-menu-row p-4 rounded-xl flex items-center max-md:flex-wrap max-md:gap-y-2 group hover:border-primary/50 transition-all {{ $isCompleted ? 'opacity-70' : '' }}"
                                         id="list-task-{{ $task->id }}" @click="openDetails($el)"
                                         data-task="{{ json_encode($taskPayload) }}">
                                         {{-- Checkbox --}}
@@ -210,21 +210,25 @@
                                             </div>
                                         </div>
 
-                                        {{-- Quick status change (P2-08) --}}
-                                        <div data-list-status class="ml-2 shrink-0 max-md:ml-auto max-md:min-w-[7rem]"><x-task.status-menu :task="$task" /></div>
+                                        {{-- Status, avatar and actions wrap together on small screens, so the
+                                        status menu always has them to its right to open over (G45). --}}
+                                        <div data-list-controls class="flex shrink-0 items-center max-md:ml-auto">
+                                            {{-- Quick status change (P2-08) --}}
+                                            <div data-list-status class="ml-2 shrink-0 max-md:ml-auto max-md:min-w-[7rem]"><x-task.status-menu :task="$task" /></div>
 
-                                        {{-- Assignee Avatar --}}
-                                        @if ($task->assignees->first())
-                                            <x-user-avatar :user="$task->assignees->first()" size="sm" class="shrink-0" />
-                                        @endif
+                                            {{-- Assignee Avatar --}}
+                                            @if ($task->assignees->first())
+                                                <x-user-avatar :user="$task->assignees->first()" size="sm" class="shrink-0" />
+                                            @endif
 
-                                        {{-- Actions --}}
-                                            <div class="flex items-center gap-1 ml-2 shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                                                <x-ability-button ability="update" :model="$task" icon="edit" size="sm" iconOnly
-                                                    @click.stop="openEditFromCard('{{ $task->id }}')">Edit task</x-ability-button>
-                                                <x-ability-button ability="delete" :model="$task" icon="delete" size="sm" variant="danger-ghost" iconOnly
-                                                    @click.stop="openDeleteFromCard('{{ $task->id }}', '{{ addslashes($task->title) }}')">Delete task</x-ability-button>
-                                            </div>
+                                            {{-- Actions --}}
+                                                <div class="flex items-center gap-1 ml-2 shrink-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                                                    <x-ability-button ability="update" :model="$task" icon="edit" size="sm" iconOnly
+                                                        @click.stop="openEditFromCard('{{ $task->id }}')">Edit task</x-ability-button>
+                                                    <x-ability-button ability="delete" :model="$task" icon="delete" size="sm" variant="danger-ghost" iconOnly
+                                                        @click.stop="openDeleteFromCard('{{ $task->id }}', '{{ addslashes($task->title) }}')">Delete task</x-ability-button>
+                                                </div>
+                                        </div>
                                     </div>
                                 @empty
                                     <x-ui.empty-state icon="task_alt" title="No {{ strtolower($groupMeta['label']) }} tasks"
@@ -301,7 +305,7 @@
                                         ];
                                     @endphp
                                     @php $mayDrag = \Illuminate\Support\Facades\Gate::forUser(auth()->user())->allows('updateProgress', $task); @endphp
-                                    <div class="glass-panel p-4 rounded-xl border-l-4 has-[details[open]]:relative has-[details[open]]:z-30 {{ $meta['border'] }} hover:translate-y-[-2px] transition-all {{ $mayDrag ? 'cursor-grab active:cursor-grabbing' : '' }}"
+                                    <div class="glass-panel p-4 rounded-xl border-l-4 status-menu-row {{ $meta['border'] }} hover:translate-y-[-2px] transition-all {{ $mayDrag ? 'cursor-grab active:cursor-grabbing' : '' }}"
                                         id="board-task-{{ $task->id }}" data-board-card="{{ $task->id }}" data-board-border="{{ $meta['border'] }}"
                                         @if ($mayDrag) draggable="true" @endif @click="openDetails($el)"
                                         data-task="{{ json_encode($taskPayload) }}">
