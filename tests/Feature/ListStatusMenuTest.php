@@ -51,7 +51,7 @@ it('positions and scrolls the list menu exactly as the board menu', function () 
         ->toContain('absolute', 'left-0')->not->toContain('right-0')
         ->and($this->page->querySelector("#list-task-{$id} details")->getAttribute('@toggle'))
         ->toBe($this->page->querySelector("#board-task-{$id} details")->getAttribute('@toggle'))
-        ->toContain('scrollIntoView');
+        ->toBe('toggled()');
 });
 
 it('keeps the status button, avatar and actions together, so the menu has room to its right', function () {
