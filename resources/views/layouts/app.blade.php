@@ -27,6 +27,20 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
         rel="stylesheet" />
+    <script>
+        (() => {
+            if (!document.fonts) {
+                return;
+            }
+            document.documentElement.classList.add('icons-pending');
+            // No face found means the font did not arrive: the names stay hidden.
+            document.fonts.load('24px "Material Symbols Outlined"').then((faces) => {
+                if (faces.length > 0) {
+                    document.documentElement.classList.remove('icons-pending');
+                }
+            });
+        })();
+    </script>
     <style>
         :root {
             color-scheme: light;
@@ -58,6 +72,15 @@
 
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* G53: until the icon font is there, an icon is only its name in words. */
+        html.icons-pending .material-symbols-outlined {
+            visibility: hidden;
+            display: inline-block;
+            width: 1em;
+            overflow: hidden;
+            white-space: nowrap;
         }
 
         .gradient-button {
