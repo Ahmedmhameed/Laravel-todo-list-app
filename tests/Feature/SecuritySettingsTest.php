@@ -29,6 +29,18 @@ function twoFactorUser(): User
     return $user->fresh();
 }
 
+/**
+ * Turns 2FA on and confirms it over HTTP, then returns the settings page that follows.
+ */
+function confirmTwoFactor(User $user): string
+{
+    test()->actingAs($user)->post(route('two-factor.enable'), ['current_password' => 'password']);
+    $code = (new Google2FA)->getCurrentOtp(decrypt($user->fresh()->two_factor_secret));
+    test()->from(route('dashboard.settings'))->post(route('two-factor.confirm'), ['code' => $code]);
+
+    return test()->actingAs($user->fresh())->get(route('dashboard.settings'))->getContent();
+}
+
 dataset('team roles', ['owner', 'admin', 'member', 'viewer']);
 
 describe('password', function () {
@@ -127,3 +139,50 @@ it('never prints a status code as the flash message', function (string $status) 
     'password-updated', 'two-factor-authentication-enabled', 'two-factor-authentication-confirmed',
     'two-factor-authentication-disabled', 'passkey-deleted', 'passkey-registered',
 ]);
+
+describe('recovery codes after confirming (G44)', function () {
+    it('puts them in a panel at the top of the Security page', function (string $role) {
+        $user = securityUser($role);
+
+        $page = confirmTwoFactor($user);
+
+        $panel = strpos($page, 'data-recovery-codes');
+
+        expect($panel)->not->toBeFalse()
+            ->and($page)->toContain("settingsPage('security')")
+            ->and($panel)->toBeLessThan(strpos($page, 'Change password'))
+            ->and($panel)->toBeLessThan(strpos($page, 'data-two-factor='))
+            ->and(substr_count($page, 'data-recovery-codes'))->toBe(1);
+
+        foreach ($user->fresh()->recoveryCodes() as $code) {
+            expect($page)->toContain($code);
+        }
+    })->with('team roles');
+
+    it('copies and downloads the existing codes, one per line, without making new ones', function () {
+        $user = securityUser();
+
+        $page = confirmTwoFactor($user);
+        $codes = $user->fresh()->recoveryCodes();
+        $stored = $user->fresh()->two_factor_recovery_codes;
+        $lines = implode("\n", $codes);
+
+        expect(preg_match('/data-recovery-text="([^"]*)"/', $page, $copy))->toBe(1)
+            ->and(html_entity_decode($copy[1]))->toBe($lines)
+            ->and($page)->toContain('navigator.clipboard')
+            ->and(preg_match('/<a[^>]*download="recovery-codes\.txt"[^>]*href="data:text\/plain;charset=utf-8,([^"]*)"/s', $page, $file))->toBe(1)
+            ->and(rawurldecode($file[1]))->toBe($lines."\n")
+            ->and($user->fresh()->two_factor_recovery_codes)->toBe($stored);
+    });
+
+    it('shows the panel, Copy and Download only once', function () {
+        $user = securityUser();
+        confirmTwoFactor($user);
+
+        $this->actingAs($user->fresh())->get(route('dashboard.settings'))
+            ->assertDontSee('data-recovery-codes', false)
+            ->assertDontSee('data-recovery-text', false)
+            ->assertDontSee('recovery-codes.txt', false)
+            ->assertDontSee('Show recovery codes');
+    });
+});
