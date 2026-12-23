@@ -112,7 +112,7 @@ describe('recent tasks', function () {
         expect($recent->pluck('title')->first())->toBe('Latest by me')
             ->and($recent->whereNotNull('parent_task_id'))->toBeEmpty()
             ->and($html)->not->toContain('A subtask of the project task')
-            ->and($html)->toContain('Due Feb 03, 2027')->toContain('In Progress')->not->toContain('in_progress');
+            ->and($html)->toContain('Due Feb 3, 2027')->toContain('In Progress')->not->toContain('in_progress');
     });
 
     it('show at most five', function () {
