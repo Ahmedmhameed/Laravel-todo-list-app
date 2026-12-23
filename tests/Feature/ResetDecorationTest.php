@@ -14,7 +14,10 @@ it('stacks the decoration behind the header', function () {
         ->and($page->querySelector('main')->getAttribute('class'))->toContain('relative', 'z-10');
 
     // Soft, as on the other auth pages: a solid circle hides the text in front of it.
-    foreach ($decoration->children as $circle) {
+    $circles = $page->querySelectorAll('[data-decoration] > div');
+    expect($circles->length)->toBe(2);
+
+    foreach ($circles as $circle) {
         expect($circle->getAttribute('class'))->toContain('blur-[120px]')->toMatch('#bg-[a-z-]+/\d+#');
     }
 });
