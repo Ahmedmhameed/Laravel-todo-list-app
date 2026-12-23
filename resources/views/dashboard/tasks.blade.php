@@ -301,7 +301,7 @@
                                         ];
                                     @endphp
                                     @php $mayDrag = \Illuminate\Support\Facades\Gate::forUser(auth()->user())->allows('updateProgress', $task); @endphp
-                                    <div class="glass-panel p-4 rounded-xl border-l-4 {{ $meta['border'] }} hover:translate-y-[-2px] transition-all {{ $mayDrag ? 'cursor-grab active:cursor-grabbing' : '' }}"
+                                    <div class="glass-panel p-4 rounded-xl border-l-4 has-[details[open]]:relative has-[details[open]]:z-30 {{ $meta['border'] }} hover:translate-y-[-2px] transition-all {{ $mayDrag ? 'cursor-grab active:cursor-grabbing' : '' }}"
                                         id="board-task-{{ $task->id }}" data-board-card="{{ $task->id }}" data-board-border="{{ $meta['border'] }}"
                                         @if ($mayDrag) draggable="true" @endif @click="openDetails($el)"
                                         data-task="{{ json_encode($taskPayload) }}">
