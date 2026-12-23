@@ -17,7 +17,7 @@
                 class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-error text-on-error text-[10px] font-bold">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
         @endif
     </button>
-    <div x-show="open" x-cloak x-transition class="absolute right-0 mt-2 w-80 glass-card rounded-2xl border border-outline-variant/20 shadow-xl z-50 overflow-hidden">
+    <div x-show="open" x-cloak x-transition data-bell-menu class="absolute right-0 mt-2 w-80 bg-surface-container-high rounded-2xl border border-outline-variant/20 shadow-xl z-50 overflow-hidden">
         <div class="flex items-center justify-between px-md py-sm border-b border-outline-variant/20">
             <span class="font-bold text-on-surface text-body-md">Notifications</span>
             @if ($unreadCount > 0)
