@@ -4,11 +4,10 @@
 
 @section('page')
     <!-- Background Atmospheric Elements -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div class="floating-orb absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-primary rounded-full"></div>
-        <div class="floating-orb absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-secondary-container rounded-full"
-            style="animation-delay: -4s;"></div>
-
+    <div data-decoration class="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+        <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[600px] h-[600px] bg-secondary-container/5 rounded-full blur-[120px]">
+        </div>
     </div>
     <!-- Main Content Shell -->
     <main class="relative z-10 mx-auto w-full min-h-screen max-w-[440px] flex flex-col items-center justify-center px-gutter">
