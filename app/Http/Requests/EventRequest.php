@@ -2,21 +2,26 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Event;
 use App\Services\Display;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Validator;
 
 /**
  * A calendar event (P2-13, G22). `scope` says where a new event belongs (`personal`,
  * `team:{id}` or `project:{id}`); it cannot change later. Who may write is decided by
- * EventPolicy in the controller.
+ * EventPolicy in the controller. An edit is also checked here, before the fields (G47).
  */
 class EventRequest extends FormRequest
 {
-    public function authorize(): bool
+    public function authorize(): Response|bool
     {
-        return true;
+        $event = $this->route('event');
+
+        return $event instanceof Event ? Gate::inspect('update', $event) : true;
     }
 
     /**

@@ -26,11 +26,12 @@ class ProjectMemberController extends Controller
     {
         $target = User::query()->findOrFail($member);
 
+        $this->authorize('manageMembers', $project);
+
         $data = $request->validate([
             'role' => ['required', 'string', Rule::in([MemberRole::Admin->value, MemberRole::Member->value, MemberRole::Viewer->value])],
         ]);
 
-        $this->authorize('manageMembers', $project);
         $this->assertTeamMember($project, $target);
         $this->authorize('setMemberRole', [$project, $target, $data['role']]);
 

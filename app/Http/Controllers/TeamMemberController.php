@@ -33,6 +33,9 @@ class TeamMemberController extends Controller
     {
         $target = $this->memberOf($team, $member);
 
+        // G47: who may act comes first; the role asked for is checked once it has been read.
+        $this->authorize('changeRole', [$team, $target]);
+
         $data = $request->validate([
             'role' => ['required', 'string', Rule::in([MemberRole::Admin->value, MemberRole::Member->value, MemberRole::Viewer->value])],
         ]);
@@ -90,6 +93,8 @@ class TeamMemberController extends Controller
      */
     public function transfer(Request $request, Team $team): RedirectResponse
     {
+        $this->authorize('transferOwnership', $team);
+
         $data = $request->validate([
             'user_id' => ['required', 'integer'],
         ]);

@@ -43,6 +43,9 @@ class TeamInvitationController extends Controller
 
     public function store(Request $request, Team $team): RedirectResponse
     {
+        // G47: who may invite comes first; the role asked for is checked once it has been read.
+        $this->authorize('invite', $team);
+
         $data = $request->validate([
             'email' => ['required', 'email:rfc', 'max:255'],
             'role' => ['required', Rule::in(['admin', 'member', 'viewer'])],
