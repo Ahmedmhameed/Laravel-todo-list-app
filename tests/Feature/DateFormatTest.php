@@ -38,7 +38,7 @@ it('writes the due date one way on every page', function (string $page) {
         'list', 'board', 'table' => route('tasks.index', ['view' => $page]),
         'dashboard' => route('dashboard.index'),
         'projects' => route('projects.index'),
-        'project' => route('projects.show', $this->project),
+        default => route('projects.show', $this->project),
     };
 
     $text = visibleText($this->get($url)->assertOk()->getContent());
