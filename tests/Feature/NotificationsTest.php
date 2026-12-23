@@ -1,6 +1,7 @@
 <?php
 
 use App\Mail\TeamInvitationMail;
+use App\Models\Invitation;
 use App\Models\Project;
 use App\Models\Task;
 use App\Models\Team;
@@ -272,27 +273,28 @@ describe('reading', function () {
         expect($notification->fresh()->read_at)->not->toBeNull();
     });
 
-    it('answers 404 for a task the user can no longer see, and leaves it unread', function () {
+    it('goes back to the list for a task the user can no longer see, and leaves it unread', function () {
         $w = notifyWorld();
         $notification = giveNotification($w['watcher'], 'status', ['task_id' => $w['task']->id, 'title' => 'Ship it']);
         app(TeamService::class)->removeMember($w['team'], $w['watcher'], $w['owner']);
 
-        $this->actingAs($w['watcher'])->get(route('notifications.open', $notification->id))->assertNotFound();
+        $this->actingAs($w['watcher'])->get(route('notifications.open', $notification->id))->assertRedirect(route('dashboard.notifications'));
 
         expect($notification->fresh()->read_at)->toBeNull();
     });
 
-    it('answers 404 for a deleted task', function () {
+    it('goes back to the list for a deleted task', function () {
         $w = notifyWorld();
         $notification = giveNotification($w['member'], 'status', ['task_id' => $w['task']->id]);
         $w['task']->delete();
 
-        $this->actingAs($w['member'])->get(route('notifications.open', $notification->id))->assertNotFound();
+        $this->actingAs($w['member'])->get(route('notifications.open', $notification->id))->assertRedirect(route('dashboard.notifications'));
     });
 
     it('sends an invitation notification to the dashboard banner', function () {
         $user = User::factory()->create();
-        $user->notify(new TeamInvitationReceived(1, 'Team Rocket', 'Jessie'));
+        $invitation = Invitation::factory()->create(['email' => $user->email]);
+        $user->notify(new TeamInvitationReceived($invitation->team_id, 'Team Rocket', 'Jessie'));
         $notification = $user->notifications()->firstOrFail();
 
         $this->actingAs($user)->get(route('notifications.open', $notification->id))->assertRedirect(route('dashboard.index'));
@@ -309,7 +311,7 @@ describe('reading', function () {
         $this->actingAs($w['member'])->get(route('dashboard.notifications'))->assertOk()->assertSee($w['viewer']->name);
 
         app(TeamService::class)->removeMember($w['team'], $w['member'], $w['owner']);
-        $this->actingAs($w['member'])->get(route('notifications.open', $notification->id))->assertNotFound();
+        $this->actingAs($w['member'])->get(route('notifications.open', $notification->id))->assertRedirect(route('dashboard.notifications'));
     });
 
     it('never opens or changes somebody else\'s notification', function () {
