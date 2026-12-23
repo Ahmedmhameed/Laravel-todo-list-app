@@ -17,7 +17,7 @@ describe('team_id on projects', function () {
 
         $this->actingAs($user)
             ->post(route('projects.store'), ['team_id' => $team->id, 'name' => 'Intruder'])
-            ->assertSessionHasErrors('team_id');
+            ->assertNotFound();
 
         expect(Project::where('name', 'Intruder')->exists())->toBeFalse();
     });
@@ -27,7 +27,7 @@ describe('team_id on projects', function () {
 
         $this->actingAs($viewer)
             ->post(route('projects.store'), ['team_id' => $team->id, 'name' => 'Nope'])
-            ->assertSessionHasErrors('team_id');
+            ->assertForbidden();
     });
 
     it('accepts a team where the user is a member', function () {
@@ -68,7 +68,7 @@ describe('project_id on tasks', function () {
 
         $this->actingAs($user)
             ->post(route('tasks.store'), taskPayload(['project_id' => $project->id]))
-            ->assertSessionHasErrors('project_id');
+            ->assertNotFound();
 
         expect(Task::where('title', 'New task')->exists())->toBeFalse();
     });
@@ -78,7 +78,7 @@ describe('project_id on tasks', function () {
 
         $this->actingAs($viewer)
             ->post(route('tasks.store'), taskPayload(['project_id' => $project->id]))
-            ->assertSessionHasErrors('project_id');
+            ->assertForbidden();
     });
 
     it('accepts a project where the user is a member', function () {

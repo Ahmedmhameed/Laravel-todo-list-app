@@ -130,7 +130,7 @@ it('refuses a task a removed creator tries to add to the project', function () {
 
     $this->actingAs($s['creator'])
         ->post(route('tasks.store'), ['title' => 'Slipped in', 'status' => 'backlog', 'priority' => 'low', 'project_id' => $s['project']->id])
-        ->assertSessionHasErrors('project_id');
+        ->assertNotFound();
 
     expect(Task::query()->where('title', 'Slipped in')->exists())->toBeFalse();
 });

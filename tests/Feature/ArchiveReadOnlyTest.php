@@ -207,7 +207,7 @@ describe('over HTTP', function () {
         $this->actingAs($owner)->put(route('projects.update', $project), ['name' => 'Nope'])->assertForbidden();
         $this->actingAs($owner)->put(route('tasks.update', $task), taskPayload(['title' => 'Nope']))->assertForbidden();
         $this->actingAs($owner)->delete(route('tasks.destroy', $task))->assertForbidden();
-        $this->actingAs($owner)->post(route('tasks.store'), taskPayload(['title' => 'New', 'project_id' => $project->id]))->assertSessionHasErrors('project_id');
+        $this->actingAs($owner)->post(route('tasks.store'), taskPayload(['title' => 'New', 'project_id' => $project->id]))->assertForbidden();
         $this->actingAs($owner)->get(route('projects.show', $project))->assertOk();
 
         expect($project->fresh()->name)->not->toBe('Nope')
