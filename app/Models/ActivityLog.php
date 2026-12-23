@@ -16,6 +16,55 @@ class ActivityLog extends Model
     /** @use HasFactory<ActivityLogFactory> */
     use HasFactory;
 
+    /**
+     * The words for a stored column name (G54). Task edits are stored without their _id,
+     * _percentage and _at endings, so both forms are here.
+     *
+     * @var array<string, string>
+     */
+    public const FIELD_LABELS = [
+        'id' => 'id',
+        'user_id' => 'creator',
+        'user' => 'creator',
+        'project_id' => 'project',
+        'project' => 'project',
+        'category_id' => 'category',
+        'category' => 'category',
+        'parent_task_id' => 'parent task',
+        'parent_task' => 'parent task',
+        'title' => 'title',
+        'description' => 'description',
+        'progress_percentage' => 'progress',
+        'progress' => 'progress',
+        'status' => 'status',
+        'priority' => 'priority',
+        'start_date' => 'start date',
+        'due_date' => 'due date',
+        'estimated_hours' => 'estimated hours',
+        'completed_at' => 'completion time',
+        'completed' => 'completion time',
+        'deleted_at' => 'deletion time',
+        'deleted' => 'deletion time',
+        'created_at' => 'creation time',
+        'created' => 'creation time',
+        'updated_at' => 'update time',
+        'updated' => 'update time',
+        'deleted_with_task_id' => 'deleted with task',
+        'deleted_with_task' => 'deleted with task',
+        'team_id' => 'team',
+        'team' => 'team',
+        'name' => 'name',
+        'slug' => 'address name',
+        'color' => 'color',
+        'icon' => 'icon',
+        'created_by' => 'creator',
+        'archived_at' => 'archive time',
+        'avatar' => 'picture',
+        'owner_id' => 'owner',
+        'owner' => 'owner',
+        'is_personal' => 'personal team',
+    ];
+
     protected $fillable = [
         'user_id',
         'team_id',
@@ -39,6 +88,14 @@ class ActivityLog extends Model
     }
 
     /**
+     * @param  list<string>  $fields
+     */
+    private static function words(array $fields): string
+    {
+        return implode(', ', array_map(fn (string $field): string => self::FIELD_LABELS[$field] ?? str_replace('_', ' ', $field), $fields));
+    }
+
+    /**
      * The action in plain words, without the actor, for example "moved Design login to Completed".
      * Built from the stored properties, so it survives renames and deletions.
      */
@@ -51,7 +108,7 @@ class ActivityLog extends Model
 
         return match ($this->action) {
             'task.created' => "created {$title}",
-            'task.updated' => "edited {$title}".(isset($p['fields']) ? ' ('.implode(', ', $p['fields']).')' : ''),
+            'task.updated' => "edited {$title}".(isset($p['fields']) ? ' ('.self::words($p['fields']).')' : ''),
             'task.deleted' => "deleted {$title}",
             'task.restored' => "restored {$title}",
             'task.status_changed' => "moved {$title} to ".$status($p['to'] ?? null),
