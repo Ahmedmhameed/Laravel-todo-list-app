@@ -49,7 +49,7 @@ Project Create Dialog
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <x-dialog.field name="start_date" label="Start Date" type="date" icon="calendar_today" />
-                    <x-dialog.field name="deadline" label="Deadline" type="date" icon="event_available" />
+                    <x-dialog.field name="due_date" label="Deadline" type="date" icon="event_available" :value="old('due_date')" />
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

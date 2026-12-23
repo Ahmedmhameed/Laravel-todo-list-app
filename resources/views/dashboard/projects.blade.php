@@ -102,6 +102,11 @@
                                 {{ $project->description }}
                             </p>
                             <div class="mt-auto space-y-lg">
+                                @if ($project->due_date)
+                                    <p class="flex items-center gap-1 text-on-surface-variant text-label-md" data-project-due>
+                                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">event</span>
+                                        Due {{ $project->due_date->format('M j, Y') }}</p>
+                                @endif
                                 <div class="space-y-sm">
                                     <div class="flex justify-between items-center mb-1">
                                         <span
