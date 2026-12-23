@@ -86,6 +86,8 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | G44 | **Done**, clicks not yet checked in a browser. The board's status menu opens into its card and stays above the cards below | `a0cfc18`, tests `f50c765` |
 | G45 | **Done**, clicks not yet checked in a browser. The list view's status menu opens above the rows below it, with the same position and row class as the board | `5a431f2`, tests `8387c4a` |
 | G45 | **Done**, scrolling not yet checked in a browser. Calendar and report content scrolls inside its own container below 768 px; the Tasks table already did | `6df320d`, tests `d78dda8` and `d1f011c` |
+| G46 | **Done**, not yet checked in a browser. An open status menu closes on an outside click, Escape, a chosen option, its button and its row scrolling out of view | `c1fd01d`, tests `a4e5281` |
+| G46 | **Done**, not yet checked in a browser. The status menu opens upward when there is no room below, and the + button sits under it | `cf9b256`, tests `9c6c43f` and `17c436f` |
 
 The walkthrough's other findings are not scheduled yet.
 
