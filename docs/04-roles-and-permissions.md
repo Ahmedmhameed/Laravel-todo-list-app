@@ -12,6 +12,7 @@ Verified at commit `05e9809` (after P1-10).
 | Any verified user | Create a team (becomes owner). Create independent tasks. Create a project only in a team where they are Member or above. Create a project task only where they hold at least Member. Attach only parents and assignees they are allowed to use (validation error otherwise) |
 | Non-member of a record | 404 when loading a task, project, team or event by id, or by `project_id` / `project_slug`, and on everything under it. For a project and what belongs to it, a member is a current member of the project's team (G42). Anyone else is a non-member, even for a project or a project task they created or were assigned to, and every change they send is refused |
 | Member who can see a record but lacks the right | 403 (the policies in this document are enforced on every existing route) |
+| A request the user may not make (G47) | The permission check runs first: 403 whether or not the request includes a password or other fields (a non-member still gets 404). Validation, the password included, runs only for a user who has the right |
 | Assignee without edit rights | Can change status and progress only. Other fields in the request are dropped |
 | Team member without a project row | Has the team role on every project in the team, and sees its tasks |
 
