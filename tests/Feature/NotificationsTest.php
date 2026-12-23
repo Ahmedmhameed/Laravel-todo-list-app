@@ -254,8 +254,9 @@ describe('the bell', function () {
 
     it('caps a large count at 99+', function () {
         $user = User::factory()->create();
+        $task = Task::factory()->create(['user_id' => $user->id, 'project_id' => null, 'parent_task_id' => null]);
         foreach (range(1, 101) as $i) {
-            DatabaseNotification::create(['id' => (string) Str::uuid(), 'type' => TaskStatusChanged::class, 'notifiable_type' => User::class, 'notifiable_id' => $user->id, 'data' => ['kind' => 'task', 'task_id' => 1, 'message' => 'x']]);
+            DatabaseNotification::create(['id' => (string) Str::uuid(), 'type' => TaskStatusChanged::class, 'notifiable_type' => User::class, 'notifiable_id' => $user->id, 'data' => ['kind' => 'task', 'task_id' => $task->id, 'message' => 'x']]);
         }
 
         expect($this->actingAs($user)->get(route('dashboard.index'))->getContent())->toContain('99+');
