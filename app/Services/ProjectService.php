@@ -44,7 +44,7 @@ class ProjectService
     /**
      * Everyone with access to the project and their effective role (Q3, Q29): the project role
      * where there is one ("project"), otherwise the team role ("team"). Every team member is
-     * listed, so the viewer floor shows. The creator stands in as owner when nothing else resolves.
+     * listed, so the viewer floor shows. A role comes only from current memberships, never from having created the project (G42).
      *
      * @return Collection<int, array{user: User, role: MemberRole, source: string}>
      */
