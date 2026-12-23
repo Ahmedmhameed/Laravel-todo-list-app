@@ -5,7 +5,8 @@ it opens with the keyboard (Enter or Space on the summary) and every choice is
 an ability button in a plain form, which works without JavaScript. The page script turns the
 forms into fetch calls. Someone who may not gets one disabled ability button with the reason.
 G44, G45: in both views the panel opens rightwards from the button and is scrolled into view (G46:
-upward when there is no room below). The
+upward when there is no room below, and against the window when the box around it is too small
+either way). The
 list row or board card around it takes the class `status-menu-row`, which raises it above the
 ones below while the menu is open.
 G46: resources/js/status-menu.js closes it on a click outside (captured, because the menus and row
