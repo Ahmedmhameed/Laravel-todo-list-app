@@ -22,7 +22,7 @@ an archived project or team are marked and read-only. Drag to change a date is n
             : ($team && auth()->user()->can('create', [\App\Models\Event::class, $team]) ? 'team:'.$team->id : 'personal'));
     @endphp
 
-    <main class="ml-[240px] mt-16 min-h-screen bg-background p-lg" data-calendar="{{ $view }}"
+    <main class="md:ml-[240px] mt-16 min-h-screen bg-background p-lg" data-calendar="{{ $view }}"
         @if ($openEvent) x-init="openEvent({{ $openEvent }})" @endif
         x-data="{
             createOpen: {{ old('scope') && $errors->any() ? 'true' : 'false' }},

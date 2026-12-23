@@ -5,7 +5,7 @@
 @php $active = 'dashboard'; @endphp
 
 @section('page')
-    <main class="ml-60 mt-16 p-lg h-[calc(100vh-64px)] overflow-y-auto custom-scrollbar">
+    <main class="md:ml-[240px] mt-16 p-lg h-[calc(100vh-64px)] overflow-y-auto custom-scrollbar">
         <div class="max-w-container-max mx-auto space-y-lg">
             {{-- Overdue banner (G20): stands in for due-date reminders until a scheduler exists --}}
             @if ($overdueTasks > 0)

@@ -18,7 +18,7 @@ by G11), its members with roles (P2-03). Every write control is an ability butto
     @endphp
 
     <div x-data="{ createOpen: {{ $errors->hasAny(['team_id', 'name']) ? 'true' : 'false' }} }" class="contents">
-        <main class="ml-[240px] mt-16 min-h-screen overflow-y-auto custom-scrollbar bg-background pb-xl"
+        <main class="md:ml-[240px] mt-16 min-h-screen overflow-y-auto custom-scrollbar bg-background pb-xl"
             data-team-page="{{ $team->id }}">
             <x-lifecycle.panel :model="$team" />
 

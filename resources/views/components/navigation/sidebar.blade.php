@@ -11,8 +11,8 @@
     ];
 @endphp
 
-<aside
-    class="w-[240px] h-screen fixed left-0 top-0 bg-surface/90 dark:bg-surface/90 border-r border-outline-variant/30 backdrop-blur-xl flex flex-col py-lg px-md z-50">
+<aside id="app-sidebar" :class="{ 'max-md:flex!': navOpen }" @click="if ($event.target.closest('a')) navOpen = false"
+    class="max-md:hidden overflow-y-auto w-[240px] h-screen fixed left-0 top-0 bg-surface/90 dark:bg-surface/90 border-r border-outline-variant/30 backdrop-blur-xl flex flex-col py-lg px-md z-50">
     <div class="mb-xl px-sm">
         <h1 class="font-headline-md text-headline-md font-bold text-primary tracking-tight">Apex Task</h1>
         <p class="text-[10px] text-on-surface-variant/60 font-medium tracking-[0.2em] uppercase mt-1">Premium SaaS</p>

@@ -9,7 +9,7 @@
 @section('page')
     <div x-data="teamsPage()" class="contents">
         <!-- Main Content Canvas -->
-        <main class="ml-[240px] mt-[64px] h-[calc(100vh-64px)] overflow-y-auto custom-scrollbar bg-background p-lg">
+        <main class="md:ml-[240px] mt-[64px] h-[calc(100vh-64px)] overflow-y-auto custom-scrollbar bg-background p-lg">
             <div class="max-w-[1200px] mx-auto">
                 <!-- Page Header -->
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-md mb-xl">

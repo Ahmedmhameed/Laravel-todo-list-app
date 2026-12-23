@@ -5,7 +5,7 @@
 @php $active = 'trash'; @endphp
 
 @section('page')
-    <main class="ml-[240px] pt-[64px] min-h-screen p-lg bg-background">
+    <main class="md:ml-[240px] pt-[64px] min-h-screen p-lg bg-background">
         <section class="max-w-[960px] mx-auto space-y-lg">
             <div>
                 <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mb-2">Trash</h2>

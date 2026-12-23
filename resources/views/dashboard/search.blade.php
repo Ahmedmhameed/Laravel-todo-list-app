@@ -42,7 +42,7 @@ from the visibility scopes. Items of an archived project or team are labelled.
         ];
     @endphp
 
-    <main class="ml-[240px] mt-16 min-h-screen bg-background p-lg">
+    <main class="md:ml-[240px] mt-16 min-h-screen bg-background p-lg">
         <h1 class="font-headline-lg text-headline-lg text-on-surface">Search</h1>
 
         @if ($results === null)

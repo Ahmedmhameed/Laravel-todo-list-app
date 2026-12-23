@@ -7,7 +7,7 @@
 @section('page')
     <div x-data="projectsPage()" class="contents">
         <!-- Main Content -->
-        <main class="ml-[240px] pt-[64px] min-h-screen p-lg bg-background relative overflow-hidden">
+        <main class="md:ml-[240px] pt-[64px] min-h-screen p-lg bg-background relative overflow-hidden">
             <!-- Ambient background glow -->
             <div
                 class="absolute top-[-10%] right-[-5%] w-[400px] h-[400px] bg-primary/10 rounded-full blur-[100px] pointer-events-none">

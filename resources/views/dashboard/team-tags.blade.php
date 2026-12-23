@@ -18,7 +18,7 @@ TeamPolicy::manageTags, so a member or viewer sees the reason.
         $field = 'h-9 rounded-lg bg-surface-container-low border border-outline-variant/30 px-2 text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary';
     @endphp
 
-    <main class="ml-[240px] mt-16 min-h-screen overflow-y-auto custom-scrollbar bg-background pb-xl" data-team-tags-page="{{ $team->id }}">
+    <main class="md:ml-[240px] mt-16 min-h-screen overflow-y-auto custom-scrollbar bg-background pb-xl" data-team-tags-page="{{ $team->id }}">
         <x-lifecycle.panel :model="$team" />
 
         <section class="px-gutter pt-md">

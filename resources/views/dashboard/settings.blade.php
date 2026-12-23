@@ -7,7 +7,7 @@
 @section('page')
     <div x-data="settingsPage('{{ $tab }}')" class="contents">
         <!-- Main Content Area -->
-        <main class="ml-[240px] mt-[64px] h-[calc(100vh-64px)] overflow-y-auto custom-scrollbar p-gutter bg-surface-container-lowest">
+        <main class="md:ml-[240px] mt-[64px] h-[calc(100vh-64px)] overflow-y-auto custom-scrollbar p-gutter bg-surface-container-lowest">
             <div class="max-w-[1000px] mx-auto">
                 <!-- Page Title & Description -->
                 <div class="mb-xl">

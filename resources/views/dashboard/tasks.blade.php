@@ -7,11 +7,11 @@
 @section('page')
     <div x-data="taskPage()" @open-task-create.window.prevent="openCreate()">
     {{-- Main Content Canvas - offset for fixed sidebar + navbar --}}
-    <main class="ml-[240px] mt-[64px] h-[calc(100vh-64px)] overflow-hidden flex flex-col">
+    <main class="md:ml-[240px] mt-[64px] h-[calc(100vh-64px)] overflow-hidden flex flex-col">
         {{-- ═══ Toolbar / Filter Bar ═══ --}}
         <section
             class="px-gutter py-md border-b border-outline-variant/10 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
                 <h2 class="font-headline-sm text-headline-sm text-on-background mr-4">
                     @if ($project ?? false)
                         {{ $project->name }} — Tasks
@@ -158,7 +158,7 @@
                                             'canManage' => $task->canBeManagedBy(auth()->user()),
                                         ];
                                     @endphp
-                                    <div class="glass-panel p-4 rounded-xl flex items-center group hover:border-primary/50 transition-all {{ $isCompleted ? 'opacity-70' : '' }}"
+                                    <div class="glass-panel p-4 rounded-xl flex items-center max-md:flex-wrap max-md:gap-y-2 group hover:border-primary/50 transition-all {{ $isCompleted ? 'opacity-70' : '' }}"
                                         id="list-task-{{ $task->id }}" @click="openDetails($el)"
                                         data-task="{{ json_encode($taskPayload) }}">
                                         {{-- Checkbox --}}
@@ -174,7 +174,7 @@
                                         </form>
 
                                         {{-- Task Body --}}
-                                        <div class="flex-1 ml-4 min-w-0">
+                                        <div data-list-title class="flex-1 ml-4 min-w-0 max-md:min-w-[10rem]">
                                             <p
                                                 class="font-body-lg text-body-lg text-on-surface font-medium truncate {{ $isCompleted ? 'line-through decoration-on-surface-variant' : '' }}">
                                                 {{ $task->title }}
@@ -211,7 +211,7 @@
                                         </div>
 
                                         {{-- Quick status change (P2-08) --}}
-                                        <div class="ml-2 shrink-0"><x-task.status-menu :task="$task" /></div>
+                                        <div data-list-status class="ml-2 shrink-0 max-md:ml-auto max-md:min-w-[7rem]"><x-task.status-menu :task="$task" /></div>
 
                                         {{-- Assignee Avatar --}}
                                         @if ($task->assignees->first())

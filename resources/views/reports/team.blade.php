@@ -18,7 +18,7 @@ number in text, so nothing is told by colour or length alone. Archived projects 
         $assigneeMax = max([1, ...array_column($assignees, 'open')]);
     @endphp
 
-    <main class="ml-[240px] mt-16 min-h-screen bg-background p-lg space-y-lg" data-report="{{ $team->id }}">
+    <main class="md:ml-[240px] mt-16 min-h-screen bg-background p-lg space-y-lg" data-report="{{ $team->id }}">
         <div class="flex flex-wrap items-start justify-between gap-md">
             <div>
                 <a href="{{ route('teams.show', $team) }}" class="text-label-md text-on-surface-variant hover:text-on-surface">&larr; {{ $team->name }}</a>

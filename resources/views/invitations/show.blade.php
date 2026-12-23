@@ -5,7 +5,7 @@
 @php $active = 'teams'; @endphp
 
 @section('page')
-    <main class="ml-[240px] mt-16 min-h-screen bg-background px-gutter py-xl" data-invitation-page="{{ $invitation->id }}">
+    <main class="md:ml-[240px] mt-16 min-h-screen bg-background px-gutter py-xl" data-invitation-page="{{ $invitation->id }}">
         <div class="mx-auto max-w-lg glass-panel rounded-2xl p-xl space-y-lg">
             <h1 class="font-headline-md text-headline-md text-on-surface">Join {{ $invitation->team->name }}</h1>
             <p class="text-on-surface-variant">

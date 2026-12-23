@@ -13,7 +13,7 @@ author who is gone shows as "deleted user" (G9).
     @php
         $field = 'h-9 rounded-lg bg-surface-container-low border border-outline-variant/30 px-2 text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary';
     @endphp
-    <main class="ml-[240px] pt-[64px] min-h-screen" data-activity-page>
+    <main class="md:ml-[240px] pt-[64px] min-h-screen" data-activity-page>
         <div class="p-gutter max-w-5xl mx-auto">
             <div class="mb-lg">
                 <h2 class="font-headline-lg text-headline-lg text-on-surface">Activity</h2>

@@ -10,7 +10,7 @@ with an unread filter. Clicking one opens what it is about (checked against visi
 marks it read. Reading your own notifications needs no permission.
 --}}
 @section('page')
-    <main class="ml-[240px] pt-[64px] min-h-screen bg-surface-container-lowest">
+    <main class="md:ml-[240px] pt-[64px] min-h-screen bg-surface-container-lowest">
         <div class="max-w-[1000px] mx-auto px-gutter py-xl">
             <div class="flex items-end justify-between mb-xl">
                 <div>
