@@ -254,9 +254,10 @@
                                     <span
                                         class="bg-surface-container-high px-2 py-0.5 rounded text-[10px] text-on-surface-variant">{{ $colTasks->count() }}</span>
                                 </div>
-                                <button class="p-1 hover:bg-surface-container rounded transition-colors" aria-label="Add task">
-                                    <span class="material-symbols-outlined text-[20px]">add</span>
-                                </button>
+                                {{-- G56: opens the Create Task dialog with this column's status --}}
+                                <x-ability-button :ability="$project ? 'createTask' : 'create'" :model="$project ?: \App\Models\Task::class"
+                                    :target-override="'board:' . $status->value" icon="add" iconOnly
+                                    data-board-add="{{ $status->value }}" @click="openCreate('{{ $status->value }}')">Add task to {{ $meta['label'] }}</x-ability-button>
                             </div>
 
                             {{-- Column Cards --}}
@@ -481,7 +482,7 @@
     {{-- Floating Action Button --}}
     <x-ability-button :ability="$project ? 'createTask' : 'create'" :model="$project ?: \App\Models\Task::class" variant="primary"
         icon="add" iconOnly wrapperClass="fixed bottom-lg right-lg z-10 items-end"
-        class="!h-14 !w-14 !rounded-full shadow-2xl hover:shadow-primary/20" @click="createOpen = true">New task</x-ability-button>
+        class="!h-14 !w-14 !rounded-full shadow-2xl hover:shadow-primary/20" @click="openCreate()">New task</x-ability-button>
 
     {{-- Dialog Components --}}
     <x-dialog.task.create :selectedProjectId="$project?->id" :projects="$projects" :users="$users" :categories="$categories" :labels="$labels" :statuses="$statuses" :priorities="$priorities" />
@@ -533,7 +534,11 @@
                 detailsTask: {},
                 editTask: {},
                 deleteTask: {},
-                openCreate() {
+                openCreate(status = 'backlog') {
+                    const select = document.getElementById('task-create-status');
+                    if (select) {
+                        select.value = status;
+                    }
                     this.createOpen = true;
                 },
                 openDetails(el) {
