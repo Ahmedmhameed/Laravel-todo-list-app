@@ -2,15 +2,20 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\AuthorizesTargetFirst;
 use App\Models\Team;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Validator;
+use Illuminate\Support\Facades\Gate;
 
 class StoreProjectRequest extends FormRequest
 {
-    public function authorize(): bool
+    use AuthorizesTargetFirst;
+
+    public function authorize(): Response|bool
     {
-        return (bool) $this->user();
+        return $this->authorizeTarget(Team::class, $this->input('team_id'),
+            fn (Team $team): Response => Gate::inspect('createProject', $team));
     }
 
     /**
@@ -38,26 +43,6 @@ class StoreProjectRequest extends FormRequest
         return [
             'team_id.required' => 'Choose a team for the project.',
             'team_id.exists' => 'Choose a team for the project.',
-        ];
-    }
-
-    /**
-     * @return array<int, callable(Validator): void>
-     */
-    public function after(): array
-    {
-        return [
-            function (Validator $validator): void {
-                if ($validator->errors()->has('team_id')) {
-                    return;
-                }
-
-                $team = Team::query()->find($this->input('team_id'));
-
-                if ($team === null || $this->user()->cannot('createProject', $team)) {
-                    $validator->errors()->add('team_id', 'You cannot create projects in this team.');
-                }
-            },
         ];
     }
 }

@@ -4,18 +4,23 @@ namespace App\Http\Requests;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Http\Requests\Concerns\AuthorizesTargetFirst;
 use App\Http\Requests\Concerns\ValidatesTaskRelations;
+use App\Models\Project;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class StoreTaskRequest extends FormRequest
 {
-    use ValidatesTaskRelations;
+    use AuthorizesTargetFirst, ValidatesTaskRelations;
 
-    public function authorize(): bool
+    public function authorize(): Response|bool
     {
-        return (bool) $this->user();
+        return $this->authorizeTarget(Project::class, $this->input('project_id'),
+            fn (Project $project): Response => Gate::inspect('createTask', $project));
     }
 
     /**

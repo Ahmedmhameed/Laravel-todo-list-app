@@ -2,7 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\AuthorizesTargetFirst;
 use App\Models\Event;
+use App\Models\Project;
+use App\Models\Team;
 use App\Services\Display;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
@@ -13,15 +16,29 @@ use Illuminate\Validation\Validator;
 /**
  * A calendar event (P2-13, G22). `scope` says where a new event belongs (`personal`,
  * `team:{id}` or `project:{id}`); it cannot change later. Who may write is decided by
- * EventPolicy in the controller. An edit is also checked here, before the fields (G47).
+ * EventPolicy, asked here before the fields (G47, G48) and again in the controller.
  */
 class EventRequest extends FormRequest
 {
+    use AuthorizesTargetFirst;
+
     public function authorize(): Response|bool
     {
         $event = $this->route('event');
 
-        return $event instanceof Event ? Gate::inspect('update', $event) : true;
+        if ($event instanceof Event) {
+            return Gate::inspect('update', $event);
+        }
+
+        $scope = $this->input('scope');
+
+        if (! is_string($scope) || preg_match('/^(team|project):(\d+)$/', $scope, $match) !== 1) {
+            return true;
+        }
+
+        return $match[1] === 'team'
+            ? $this->authorizeTarget(Team::class, $match[2], fn (Team $team): Response => Gate::inspect('create', [Event::class, $team]))
+            : $this->authorizeTarget(Project::class, $match[2], fn (Project $project): Response => Gate::inspect('create', [Event::class, null, $project]));
     }
 
     /**
