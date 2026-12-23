@@ -104,6 +104,14 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | G51 | **Done**, not yet checked in a browser. A project saved from its workspace stays there, with errors in the dialog | `c063e18`, tests `d7f774e` |
 | G51 | **Done**, not yet checked in a browser. A task edited inside a workspace stays there, with errors in the dialog | `71b1353`, tests `8bec924` |
 | G51 | **Done**, not yet checked in a browser. The team header tile uses the team's colour as CSS, with a fallback | `79080d4` (tests in the same commit) |
+| G52 | **Done**, not yet checked in a browser. Notifications about things the user can no longer see are hidden, and opening one leads back to the list | `54f6105`, `fb2ff66`, tests `85268d8` and `2756914` |
+| G52 | **Done**, not yet checked in a browser. One date format and one time format in every view, and the task status by its label | `1d4f401`, tests `dc5f1ef`, `0b92c4c` and `a8896a8` |
+| G53 | **Done**, not yet checked in a browser. The auth footer shows the current year | `ca3c605`, tests `dc68af9` |
+| G53 | **Done**, not yet checked in a browser. The reset page circles sit softly behind the content | `c578d5c`, tests `9fbf82d` and `8aa4ae2` |
+| G53 | **Done**, not yet checked in a browser. Icon names are hidden until the icon font loads | `0375e7c`, tests `6e97726` |
+| G53 | **Done**, not yet checked in a browser. The background shapes no longer widen the auth pages | `e58d4a6`, tests `e4fecd5` |
+| G53 | **Done**, not yet checked in a browser. The bell menu has a solid background | `8cf2f05`, tests `bbc2272` |
+| G53 | **Done**, not yet checked in a browser. Toasts sit at the bottom, clear of headings and buttons | `94ab7c3`, `4bf3c65`, tests `b9e8bb3` |
 
 The walkthrough's other findings are not scheduled yet.
 

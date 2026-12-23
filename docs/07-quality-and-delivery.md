@@ -2,7 +2,7 @@
 
 ## Test coverage
 
-`php artisan test` → 2136 passed, 9876 assertions on PostgreSQL; on SQLite 2135 passed, 9874 assertions and 1 skipped, the PostgreSQL migration case (about 110 to 155 s on SQLite, about 220 to 325 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 2117 after G48 and G49, 2056 after G47, 2016 after G46, 2008 after G45, 1999 after G44, 1966 after G43, 1960 after G42, 1950 after G41, 1928 after G40, 1924 after G39, 1912 after G37 and G38, 1891 after G34 to G36, 1864 after the chart fix, 1861 after Phase 4, 1848 after P3-06, 1784 after the error pages, 1766 after G32, 1751 after the sign-in page cleanup, 1742 after P3-01, 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
+`php artisan test` → 2171 passed, 10031 assertions on PostgreSQL; on SQLite 2170 passed, 10029 assertions and 1 skipped, the PostgreSQL migration case (about 110 to 155 s on SQLite, about 220 to 325 s on PostgreSQL). Default categories are opt-in for tests: `TeamService::create` seeds the five defaults (G15) and `Team::factory()->withDefaultCategories()` does the same, while a plain `Team::factory()` creates none. Before this change, the same run took 127 s on SQLite and 263 s on PostgreSQL. History: 2136 after G50 and G51, 2117 after G48 and G49, 2056 after G47, 2016 after G46, 2008 after G45, 1999 after G44, 1966 after G43, 1960 after G42, 1950 after G41, 1928 after G40, 1924 after G39, 1912 after G37 and G38, 1891 after G34 to G36, 1864 after the chart fix, 1861 after Phase 4, 1848 after P3-06, 1784 after the error pages, 1766 after G32, 1751 after the sign-in page cleanup, 1742 after P3-01, 1701 after the register page cleanup, 1688 after G30, 1685 after P3-02, 1654 after G28, 1647 after P3-05, 1637 after G27, 1631 after P3-04, 1565 after G26, 1556 after P2-15, 1526 after P2-14, 1493 after G23 and G24, 1489 after P2-13, 1431 after P2-12, 1399 after P2-11, 1366 after P2-10, 1330 after P2-17, 1318 after P2-09, 1287 after P2-08, 1258 after the test-speed change, 1256 after P2-07, 1215 after P2-06, 1171 after P2-05, 1118 after P2-18, 1077 after P2-04, 1008 after walkthrough group 4, 966 after group 3, 927 after group 2, 923 after group 1, 903 after P2-01, 810 after P2-03, 827 after the progress service, 857 after P2-02, 724 after P2-16, 789 after P2-03 part 1. 398 after P1-15, 445 after P1-14, 453 after the G9 fix, 461 after P1-16, 630 after P1-17. History: 217 after P1-10, 229 after P1-11, 244 after its last-owner fix, 270 after P1-12, 304 after P1-13.
 
 | File | Tests | Covers |
 |---|---|---|
@@ -51,6 +51,14 @@
 | `WorkspaceSaveTest` | 4 | G51: a project saved from its workspace stays there, errors reopen the dialog, a list save stays on the list |
 | `WorkspaceTaskSaveTest` | 4 | G51: the same for a task edited inside a workspace |
 | `TeamHeaderColorTest` | 8 | G51: the header tile's colour, theme name, hex or fallback |
+| `NotificationAccessTest` | 6 | G52: after removal the bell and page list nothing about the team, rows are kept, opening one leads back to the list, a pending invitation stays |
+| `DateFormatTest` | 10 | G52: one date format on every page, the status label, times in the user's timezone, no view formats dates itself |
+| `AuthFooterYearTest` | 5 | G53: the current year in the auth footers |
+| `ResetDecorationTest` | 1 | G53: the reset page circles are stacked behind the content and soft |
+| `IconFontFallbackTest` | 3 | G53: the rule and script that hide icon names until the font loads (markup only) |
+| `AuthOverflowTest` | 7 | G53: shapes past an edge or wider than 390 px sit in a clipping box (markup only, no layout) |
+| `BellMenuBackgroundTest` | 1 | G53: the bell menu's solid background |
+| `ToastPositionTest` | 2 | G53: toasts fixed at the bottom |
 | `TaskProjectChoiceTest` | 17 | G41: the project list in both dialogs on both pages, disabled entries with a reason, a save keeps the project, Independent and other projects refused without the right |
 | `TeamEditControlTest` | 5 | Edit Team for owner and admin, disabled for a viewer, the dialog's form, an emptied slug |
 | `AvatarAccessTest` | 21 | G38 to G40: private disk, owner and team mates only (every role), 404 for guests and strangers, access gone on leave or removal, archived shared team, private cache, unknown and missing files, old address, previous page kept, moving old uploads |
@@ -130,7 +138,7 @@
 
 The default run uses in-memory SQLite (`phpunit.xml`). Run the suite on PostgreSQL too (see the Database paragraph below). SQLite migration caveat is described further down.
 
-**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. It passed on the pushed commit `11cfde6` (G50, G51), all five jobs: Pint, PHPStan, Tests (SQLite), Tests (PostgreSQL) and Composer audit. It had failed on `21b8c6c` and `19cbac8` at Pint, for a style issue in `tests/Feature/WorkspaceTaskSaveTest.php` that `11cfde6` fixes.
+**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. It passed on the pushed commit `4bf3c65` (G52, G53), all five jobs: Pint, PHPStan, Tests (SQLite), Tests (PostgreSQL) and Composer audit.
 
 **Main paths (P4-03):** each area has a feature test of its main path over HTTP, so no test was added.
 
