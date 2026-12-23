@@ -25,7 +25,7 @@ User ──< TeamMember >── Team ──< Project ──< Task >──< TaskA
 | `passkeys` | user_id, credential_id, credential, name | Used by Passkeys package, no app UI |
 | `notifications` | standard Laravel | Used (P2-11): `data` carries `kind` (task, invitation), `task_id` or `team_id`, `message`. `task_watchers` is read for recipients (P2-12) |
 | `categories` / `Category` | team_id, name (unique per team), description, color | Used (P2-07, G15): team scoped, seeded per team |
-| `teams` / `Team` | name, slug (unique), owner_id, color, `is_personal`, `archived_at` (P1-15, set by `TeamService::archive`, not mass assignable) | Used. `is_personal` is never set or read |
+| `teams` / `Team` | name, slug (unique), owner_id, color, `is_personal`, `archived_at` (P1-15, set by `TeamService::archive`, not mass assignable) | Used. `is_personal` is set when a team is created with "Mark as personal team" and read by the team card's Primary badge |
 | `team_members` / `TeamMember` | team_id, user_id, role enum(owner, admin, member, viewer), joined_at | Written on create. Role never read. Model is not used for access, the pivot relation is |
 | `projects` / `Project` | team_id, slug (unique), status enum(planning, active, on_hold, completed), dates, created_by, `archived_at` | Used. `archived_at` is set by `ProjectService::archive`, no longer mass assignable (P1-15). `completed_at`, `icon` never set |
 | `project_members` / `ProjectMember` | project_id, user_id, role enum(same four) | Used for visibility. Role never read |
