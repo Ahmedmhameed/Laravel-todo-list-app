@@ -139,7 +139,7 @@
                                         $taskPayload = $task->dialogPayload(auth()->user());
                                     @endphp
                                     <div class="glass-panel status-menu-row p-4 rounded-xl flex items-center max-md:flex-wrap max-md:gap-y-2 group hover:border-primary/50 transition-all {{ $isCompleted ? 'opacity-70' : '' }}"
-                                        id="list-task-{{ $task->id }}" @click="openDetails($el)"
+                                        id="list-task-{{ $task->id }}" tabindex="0" @click="openDetails($el)" @keydown.enter.self="openDetails($el)"
                                         data-task="{{ json_encode($taskPayload) }}">
                                         {{-- Checkbox --}}
                                         <form action="{{ route('tasks.update', $task) }}" method="POST" class="shrink-0 inline" @click.stop>
@@ -268,7 +268,7 @@
                                     @php $mayDrag = \Illuminate\Support\Facades\Gate::forUser(auth()->user())->allows('updateProgress', $task); @endphp
                                     <div class="glass-panel p-4 rounded-xl border-l-4 status-menu-row {{ $meta['border'] }} hover:translate-y-[-2px] transition-all {{ $mayDrag ? 'cursor-grab active:cursor-grabbing' : '' }}"
                                         id="board-task-{{ $task->id }}" data-board-card="{{ $task->id }}" data-board-border="{{ $meta['border'] }}"
-                                        @if ($mayDrag) draggable="true" @endif @click="openDetails($el)"
+                                        @if ($mayDrag) draggable="true" @endif tabindex="0" @click="openDetails($el)" @keydown.enter.self="openDetails($el)"
                                         data-task="{{ json_encode($taskPayload) }}">
                                         {{-- Project Tag (top) --}}
                                         @if ($task->project)
@@ -388,7 +388,7 @@
                                         $taskPayload = $task->dialogPayload(auth()->user());
                                     @endphp
                                     <tr class="hover:bg-surface-container-highest/20 transition-colors"
-                                        id="table-task-{{ $task->id }}" @click="openDetails($el)"
+                                        id="table-task-{{ $task->id }}" tabindex="0" @click="openDetails($el)" @keydown.enter.self="openDetails($el)"
                                         data-task="{{ json_encode($taskPayload) }}">
                                         {{-- Title --}}
                                         <td class="p-4 font-body-md text-body-md text-on-surface font-medium max-w-xs truncate">

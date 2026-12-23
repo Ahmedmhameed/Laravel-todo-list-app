@@ -26,7 +26,7 @@ delete follow the normal rules. The add button is an ability button on `addSubta
         <div class="flex cursor-pointer items-center gap-sm rounded-lg border border-outline-variant/20 bg-surface-container px-sm py-xs text-sm hover:bg-surface-container-high"
             style="margin-left: {{ ($level - $task->depth() - 1) * 1.5 }}rem"
             data-subtask="{{ $child->id }}" data-subtask-level="{{ $level }}"
-            data-task="{{ json_encode($child->dialogPayload($viewer)) }}" @click="openDetails($el)">
+            data-task="{{ json_encode($child->dialogPayload($viewer)) }}" tabindex="0" @click="openDetails($el)" @keydown.enter.self="openDetails($el)">
             <span class="min-w-0 flex-1 truncate {{ $child->status === \App\Enums\TaskStatus::Completed ? 'line-through opacity-60' : '' }} text-on-surface">{{ $child->title }}</span>
             <span class="shrink-0 text-xs text-on-surface-variant">{{ $child->status->label() }}</span>
             <span class="shrink-0 text-xs text-on-surface-variant">{{ $child->assignees->first()?->name ?? 'Unassigned' }}</span>

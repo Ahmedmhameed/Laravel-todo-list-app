@@ -116,7 +116,7 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                                     <div class="glass-panel flex flex-col gap-sm rounded-xl p-4 transition-all hover:border-primary/50 sm:flex-row sm:items-center {{ $statusKey === 'completed' ? 'opacity-70' : '' }}"
                                         id="project-task-{{ $task->id }}" data-task-row="{{ $task->id }}"
                                         data-task-priority="{{ $task->priority->value }}" data-subtasks="{{ $task->subtasks_count }}"
-                                        data-task="{{ json_encode($task->dialogPayload(auth()->user())) }}" @click="openDetails($el)">
+                                        data-task="{{ json_encode($task->dialogPayload(auth()->user())) }}" tabindex="0" @click="openDetails($el)" @keydown.enter.self="openDetails($el)">
                                         <div class="min-w-0 flex-1">
                                             <p class="truncate font-medium text-on-surface {{ $statusKey === 'completed' ? 'line-through' : '' }}">{{ $task->title }}</p>
                                             <div class="mt-1 flex flex-wrap items-center gap-sm text-xs text-on-surface-variant">
