@@ -339,7 +339,7 @@ describe('the page', function () {
             ->and($none)->not->toContain('Design login')->not->toContain('Secret plan');
     });
 
-    it('shows a removed member no more of the team entries, only their own', function () {
+    it('shows a removed member no more of the team entries', function () {
         $w = activityWorld();
         $this->actingAs($w['member'])->patchJson(route('tasks.status', $w['task']), ['status' => 'review']);
         $this->actingAs($w['owner'])->patchJson(route('tasks.status', $w['task']), ['status' => 'completed']);
