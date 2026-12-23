@@ -35,5 +35,5 @@ it('lifts an open card above the cards below it and scrolls the menu into view',
     preg_match('/<div class="([^"]*)"\s+id="board-task-'.$this->task->id.'"/s', $this->page, $card);
 
     expect($card[1] ?? '')->toContain('status-menu-row')
-        ->and($this->page)->toContain('scrollIntoView({ block: \'nearest\', inline: \'nearest\' })');
+        ->and(file_get_contents(resource_path('js/status-menu.js')))->toContain('scrollIntoView({ block: \'nearest\', inline: \'nearest\' })');
 });
