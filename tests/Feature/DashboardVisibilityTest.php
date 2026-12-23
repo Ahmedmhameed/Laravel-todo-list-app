@@ -58,7 +58,7 @@ it('lists recent tasks from the visible scope with a formatted date and a human 
 
     $html = $this->actingAs($user)->get(route('dashboard.index'))->assertOk()->getContent();
 
-    expect($html)->toContain('Due '.now()->subDay()->format('M d, Y'))
+    expect($html)->toContain('Due '.now()->subDay()->format('M j, Y'))
         ->and($html)->toContain('No due date')
         ->and($html)->toContain('In Progress')
         ->and($html)->not->toContain('in_progress')
