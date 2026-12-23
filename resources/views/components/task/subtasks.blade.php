@@ -39,7 +39,7 @@ delete follow the normal rules. The add button is an ability button on `addSubta
     <form method="POST" action="{{ route('tasks.subtasks.store', $task) }}" class="flex flex-wrap items-start gap-xs" data-subtask-form>
         @csrf
         <input type="text" name="title" required maxlength="255" placeholder="Add a subtask" aria-label="New subtask title"
-            class="min-w-0 flex-1 rounded-lg border border-outline/20 bg-surface-container px-2 py-1 text-sm text-on-surface" />
+            class="min-w-0 flex-1 rounded-lg border border-outline/20 bg-surface-container px-2 py-1 text-sm text-on-surface max-md:min-w-[200px] max-md:basis-full" />
         <input type="date" name="due_date" aria-label="Due date of the new subtask"
             class="rounded-lg border border-outline/20 bg-surface-container px-2 py-1 text-sm text-on-surface" />
         <x-ability-button ability="addSubtask" :model="$task" type="submit" icon="add" variant="secondary">Add subtask</x-ability-button>
