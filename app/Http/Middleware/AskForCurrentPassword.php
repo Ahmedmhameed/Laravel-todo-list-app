@@ -61,6 +61,11 @@ class AskForCurrentPassword
                 Gate::authorize($ability, $request->route($parameter));
             }
 
+            // Passkeys have no policy: the package refuses someone else's with 403, only later.
+            if ($route === 'passkey.destroy') {
+                abort_unless($request->route('passkey')->user_id === $request->user()->getKey(), 403);
+            }
+
             Validator::make($request->only('current_password'), [
                 'current_password' => ['bail', 'required', 'string', new CurrentPassword],
             ])->validateWithBag(self::ROUTES[$route]);
