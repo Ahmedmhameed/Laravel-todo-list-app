@@ -64,15 +64,15 @@ it('leaves no button on the page without a name', function (string $page) {
                 return true;
             }
 
-            $copy = $button->cloneNode(true);
+            $text = $button->textContent;
 
-            foreach ($copy->querySelectorAll('.material-symbols-outlined') as $icon) {
-                $icon->remove();
+            foreach ($button->querySelectorAll('.material-symbols-outlined') as $icon) {
+                $text = preg_replace('/'.preg_quote($icon->textContent, '/').'/', '', $text, 1);
             }
 
-            return trim($copy->textContent) !== '';
+            return trim($text) !== '';
         })
-        ->map(fn (Element $button): string => substr($button->ownerDocument->saveHtml($button), 0, 160))
+        ->map(fn (Element $button): string => substr($button->getAttribute('class').' '.$button->innerHTML, 0, 160))
         ->values()->all();
 
     expect($unnamed)->toBe([]);
