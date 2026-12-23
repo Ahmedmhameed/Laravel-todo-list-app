@@ -5,8 +5,10 @@
 export default () => ({
     up: false,
     floating: false,
+    expanded: false,
 
     toggled() {
+        this.expanded = this.$root.open;
         this.flip(false);
         this.sink();
 

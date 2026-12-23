@@ -21,7 +21,7 @@ buttons stop their clicks), Escape, a chosen option and when its row is scrolled
     @if ($mayMove)
         <details class="group/menu" x-data="statusMenu" @click.outside.capture="close()" @keydown.escape.window="close(true)" @submit="close(true)" @scroll.window.capture="scrolled($event)" @toggle="toggled()">
             <summary class="inline-flex h-8 cursor-pointer list-none items-center gap-1 rounded-lg border border-outline-variant/30 bg-surface-container px-2 text-xs text-on-surface hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                aria-label="Change status of {{ $task->title }}">
+                aria-label="Change status of {{ $task->title }}" aria-expanded="false" :aria-expanded="expanded">
                 <span class="material-symbols-outlined text-[16px]">swap_horiz</span>
                 <span data-status-label="{{ $task->id }}">{{ $task->status->label() }}</span>
             </summary>
