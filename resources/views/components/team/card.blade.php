@@ -106,10 +106,15 @@
             @endif
         </div>
         <div class="flex items-center gap-xs">
-            <a href="{{ route('teams.show', $team) }}"
-                class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg transition-colors">
-                <span class="material-symbols-outlined text-[20px]">settings</span>
-            </a>
+            @can('update', $team)
+                <button type="button" data-team-gear @click="openEdit($el)" aria-label="Edit Team" title="Edit Team"
+                    data-id="{{ $team->id }}" data-name="{{ $team->name }}" data-slug="{{ $team->slug }}"
+                    data-description="{{ $team->description }}" data-avatar="{{ $team->avatar }}"
+                    data-color="{{ $team->color }}"
+                    class="p-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">settings</span>
+                </button>
+            @endcan
             <a href="{{ route('teams.show', $team) }}"
                 class="px-md py-sm bg-primary text-on-primary rounded-lg font-label-md hover:shadow-[0_0_15px_rgba(192,193,255,0.3)] transition-all">Open
                 Workspace</a>
