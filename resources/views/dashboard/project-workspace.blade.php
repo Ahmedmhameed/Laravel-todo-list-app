@@ -21,6 +21,20 @@ button. The existing task dialogs are reused. No board and no drag and drop here
             'completed' => ['label' => 'Completed', 'icon' => 'check_circle'],
         ];
         $taskTotal = $tasksByStatus->flatten(1)->count();
+
+        // A refused task edit (G51): what was typed, to put back into the dialog.
+        $refusedTask = null;
+        if ($errors->getBag('taskUpdate')->any() && session('edit_task_id')) {
+            $typed = array_intersect_key(old(), array_flip(['title', 'description', 'status', 'priority', 'project_id',
+                'category_id', 'label_ids', 'assignee_ids', 'start_date', 'due_date', 'progress_percentage']));
+            foreach ($typed as $key => $value) {
+                $typed[$key] = $value ?? (str_ends_with($key, '_ids') ? [] : '');
+            }
+            if (array_key_exists('progress_percentage', $typed)) {
+                $typed['progress'] = $typed['progress_percentage'];
+            }
+            $refusedTask = ['id' => (int) session('edit_task_id'), 'typed' => $typed];
+        }
     @endphp
 
     <div x-data="projectWorkspacePage()" @open-task-create.window.prevent="createOpen = true" class="contents">
@@ -211,7 +225,7 @@ button. The existing task dialogs are reused. No board and no drag and drop here
         </main>
 
         <x-dialog.task.create :selectedProjectId="$project->id" :fromProjectId="$project->id" :projects="$projects" :users="$users" :categories="$categories" :labels="$labels" :statuses="$statuses" :priorities="$priorities" />
-        <x-dialog.task.edit :projects="$projects" :users="$users" :categories="$categories" :labels="$labels" :statuses="$statuses" :priorities="$priorities" />
+        <x-dialog.task.edit :fromProjectId="$project->id" :formErrors="$errors->getBag('taskUpdate')" :projects="$projects" :users="$users" :categories="$categories" :labels="$labels" :statuses="$statuses" :priorities="$priorities" />
         <x-dialog.task.delete />
         <x-dialog.task.details />
         @can('update', $project)
@@ -239,6 +253,13 @@ button. The existing task dialogs are reused. No board and no drag and drop here
                 createOpen: false,
                 detailsOpen: false,
                 init() {
+                    const refused = {{ $refusedTask === null ? 'null' : \Illuminate\Support\Js::from($refusedTask) }};
+                    if (refused && this.rowData(refused.id)) {
+                        this.editTask = Object.assign(this.rowData(refused.id), refused.typed);
+                        // After the dialog's own fields are bound.
+                        this.$nextTick(() => this.editOpen = true);
+                        return;
+                    }
                     const openId = {{ (int) session('open_task') }};
                     const openPayload = @js(session('open_task_payload'));
                     if (! openId) {

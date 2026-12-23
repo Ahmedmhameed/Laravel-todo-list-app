@@ -6,7 +6,7 @@ Task Edit Dialog
 - Sticky header, scrollable body, pinned footer
 --}}
 
-@props(['projects', 'users', 'categories', 'labels' => collect(), 'statuses', 'priorities'])
+@props(['fromProjectId' => null, 'formErrors' => null, 'projects', 'users', 'categories', 'labels' => collect(), 'statuses', 'priorities'])
 
 <div x-show="editOpen" x-cloak style="display: none;"
     class="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
@@ -23,8 +23,19 @@ Task Edit Dialog
         <form method="POST" :action="`{{ url('tasks') }}/` + editTask.id" class="flex flex-col flex-1 overflow-hidden">
             @csrf
             @method('PUT')
+            @if ($fromProjectId)
+                <input type="hidden" name="from_project" value="{{ $fromProjectId }}">
+            @endif
 
             <div class="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar">
+                @if ($formErrors?->any())
+                    <ul role="alert" class="mb-6 rounded-lg bg-error/10 px-md py-sm text-sm text-error">
+                        @foreach ($formErrors->all() as $message)
+                            <li>{{ $message }}</li>
+                        @endforeach
+                    </ul>
+                @endif
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="md:col-span-2">
                         <x-dialog.field name="title" label="Task Title" model="editTask.title" required />

@@ -205,7 +205,7 @@ class TaskController extends Controller
             return back()->withInput()->with('error', UpdateTaskRequest::notSaved('Please try again.'));
         }
 
-        $response = redirect()->route('tasks.index')->with('status', 'Task updated.');
+        $response = $this->redirectToWorkspaceOr('tasks.index', $request)->with('status', 'Task updated.');
 
         return $removedAssignees->isEmpty()
             ? $response

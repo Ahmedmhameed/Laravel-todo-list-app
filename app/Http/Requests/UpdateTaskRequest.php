@@ -23,12 +23,24 @@ class UpdateTaskRequest extends FormRequest
     }
 
     /**
+     * A save from a workspace keeps its errors apart, so that page shows them in the edit dialog
+     * (G51).
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('from_project')) {
+            $this->errorBag = 'taskUpdate';
+        }
+    }
+
+    /**
      * G47: a refused save says that nothing changed, the assignees included.
      */
     protected function failedValidation(ValidatorContract $validator): void
     {
         if (! $this->expectsJson()) {
             $this->session()->flash('error', self::notSaved($validator->errors()->first()));
+            $this->session()->flash('edit_task_id', $this->route('task')->id);
         }
 
         parent::failedValidation($validator);
