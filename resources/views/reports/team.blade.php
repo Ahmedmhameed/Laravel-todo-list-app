@@ -66,18 +66,22 @@ number in text, so nothing is told by colour or length alone. Archived projects 
                     <h2 class="font-headline-sm text-headline-sm text-on-surface">Tasks by status</h2>
                     <p class="text-sm text-on-surface-variant">As of now.</p>
                 </div>
-                <table class="w-full text-body-md text-on-surface">
-                    <thead><tr class="text-on-surface-variant"><th class="{{ $cell }}">Status</th><th class="{{ $cell }} w-16 text-right">Tasks</th><th class="{{ $cell }} w-1/2"><span class="sr-only">Share</span></th></tr></thead>
-                    <tbody>
-                        @foreach ($statuses as $status => $count)
-                            <tr data-status="{{ $status }}" data-count="{{ $count }}">
-                                <td class="{{ $cell }}">{{ \App\Enums\TaskStatus::from($status)->label() }}</td>
-                                <td class="{{ $cell }} text-right tabular-nums">{{ $count }}</td>
-                                <td class="{{ $cell }}" aria-hidden="true"><div data-bar class="h-2 rounded-r bg-primary" style="width: {{ round($count / $statusMax * 100, 1) }}%"></div></td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                <div class="overflow-x-auto">
+                    <div class="max-md:min-w-[32rem]">
+                        <table class="w-full text-body-md text-on-surface">
+                            <thead><tr class="text-on-surface-variant"><th class="{{ $cell }}">Status</th><th class="{{ $cell }} w-16 text-right">Tasks</th><th class="{{ $cell }} w-1/2"><span class="sr-only">Share</span></th></tr></thead>
+                            <tbody>
+                                @foreach ($statuses as $status => $count)
+                                    <tr data-status="{{ $status }}" data-count="{{ $count }}">
+                                        <td class="{{ $cell }}">{{ \App\Enums\TaskStatus::from($status)->label() }}</td>
+                                        <td class="{{ $cell }} text-right tabular-nums">{{ $count }}</td>
+                                        <td class="{{ $cell }}" aria-hidden="true"><div data-bar class="h-2 rounded-r bg-primary" style="width: {{ round($count / $statusMax * 100, 1) }}%"></div></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </section>
 
             <section class="{{ $card }}" data-block="assignees">
@@ -88,18 +92,22 @@ number in text, so nothing is told by colour or length alone. Archived projects 
                 @if ($assignees === [])
                     <p class="text-sm text-on-surface-variant">No open tasks.</p>
                 @else
-                    <table class="w-full text-body-md text-on-surface">
-                        <thead><tr class="text-on-surface-variant"><th class="{{ $cell }}">Assignee</th><th class="{{ $cell }} w-24 text-right">Open tasks</th><th class="{{ $cell }} w-1/2"><span class="sr-only">Share</span></th></tr></thead>
-                        <tbody>
-                            @foreach ($assignees as $row)
-                                <tr data-assignee="{{ $row['key'] }}" data-count="{{ $row['open'] }}">
-                                    <td class="{{ $cell }}">{{ $row['name'] }}</td>
-                                    <td class="{{ $cell }} text-right tabular-nums">{{ $row['open'] }}</td>
-                                    <td class="{{ $cell }}" aria-hidden="true"><div data-bar class="h-2 rounded-r bg-primary" style="width: {{ round($row['open'] / $assigneeMax * 100, 1) }}%"></div></td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                    <div class="overflow-x-auto">
+                        <div class="max-md:min-w-[32rem]">
+                            <table class="w-full text-body-md text-on-surface">
+                                <thead><tr class="text-on-surface-variant"><th class="{{ $cell }}">Assignee</th><th class="{{ $cell }} w-24 text-right">Open tasks</th><th class="{{ $cell }} w-1/2"><span class="sr-only">Share</span></th></tr></thead>
+                                <tbody>
+                                    @foreach ($assignees as $row)
+                                        <tr data-assignee="{{ $row['key'] }}" data-count="{{ $row['open'] }}">
+                                            <td class="{{ $cell }}">{{ $row['name'] }}</td>
+                                            <td class="{{ $cell }} text-right tabular-nums">{{ $row['open'] }}</td>
+                                            <td class="{{ $cell }}" aria-hidden="true"><div data-bar class="h-2 rounded-r bg-primary" style="width: {{ round($row['open'] / $assigneeMax * 100, 1) }}%"></div></td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 @endif
             </section>
         </div>
@@ -110,18 +118,22 @@ number in text, so nothing is told by colour or length alone. Archived projects 
                 <p class="text-sm text-on-surface-variant">{{ $from->format('M j, Y') }} to {{ $to->format('M j, Y') }}.</p>
             </div>
             @if ($completed->isNotEmpty())
-                <table class="w-full text-body-md text-on-surface">
-                    <thead><tr class="text-on-surface-variant"><th class="{{ $cell }}">Task</th><th class="{{ $cell }}">Project</th><th class="{{ $cell }}">Completed on</th></tr></thead>
-                    <tbody>
-                        @foreach ($completed as $task)
-                            <tr>
-                                <td class="{{ $cell }}">{{ $task->title }}</td>
-                                <td class="{{ $cell }}">{{ $task->project?->name }}{{ $task->project?->isArchived() ? ' (Archived)' : '' }}</td>
-                                <td class="{{ $cell }}">{{ \App\Services\Display::format($task->completed_at ?? $task->updated_at, 'M j, Y') }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                <div class="overflow-x-auto">
+                    <div class="max-md:min-w-[32rem]">
+                        <table class="w-full text-body-md text-on-surface">
+                            <thead><tr class="text-on-surface-variant"><th class="{{ $cell }}">Task</th><th class="{{ $cell }}">Project</th><th class="{{ $cell }}">Completed on</th></tr></thead>
+                            <tbody>
+                                @foreach ($completed as $task)
+                                    <tr>
+                                        <td class="{{ $cell }}">{{ $task->title }}</td>
+                                        <td class="{{ $cell }}">{{ $task->project?->name }}{{ $task->project?->isArchived() ? ' (Archived)' : '' }}</td>
+                                        <td class="{{ $cell }}">{{ \App\Services\Display::format($task->completed_at ?? $task->updated_at, 'M j, Y') }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             @endif
         </section>
 
@@ -131,19 +143,23 @@ number in text, so nothing is told by colour or length alone. Archived projects 
                 <p class="text-sm text-on-surface-variant">As of now.</p>
             </div>
             @if ($overdue->isNotEmpty())
-                <table class="w-full text-body-md text-on-surface">
-                    <thead><tr class="text-on-surface-variant"><th class="{{ $cell }}">Task</th><th class="{{ $cell }}">Project</th><th class="{{ $cell }}">Due</th><th class="{{ $cell }}">Assignees</th></tr></thead>
-                    <tbody>
-                        @foreach ($overdue as $task)
-                            <tr>
-                                <td class="{{ $cell }}">{{ $task->title }}</td>
-                                <td class="{{ $cell }}">{{ $task->project?->name }}{{ $task->project?->isArchived() ? ' (Archived)' : '' }}</td>
-                                <td class="{{ $cell }}">{{ \App\Services\Display::date($task->due_date, 'M j, Y') }}</td>
-                                <td class="{{ $cell }}">{{ $task->assignees->pluck('name')->join(', ') ?: 'Unassigned' }}</td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                <div class="overflow-x-auto">
+                    <div class="max-md:min-w-[32rem]">
+                        <table class="w-full text-body-md text-on-surface">
+                            <thead><tr class="text-on-surface-variant"><th class="{{ $cell }}">Task</th><th class="{{ $cell }}">Project</th><th class="{{ $cell }}">Due</th><th class="{{ $cell }}">Assignees</th></tr></thead>
+                            <tbody>
+                                @foreach ($overdue as $task)
+                                    <tr>
+                                        <td class="{{ $cell }}">{{ $task->title }}</td>
+                                        <td class="{{ $cell }}">{{ $task->project?->name }}{{ $task->project?->isArchived() ? ' (Archived)' : '' }}</td>
+                                        <td class="{{ $cell }}">{{ \App\Services\Display::date($task->due_date, 'M j, Y') }}</td>
+                                        <td class="{{ $cell }}">{{ $task->assignees->pluck('name')->join(', ') ?: 'Unassigned' }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             @endif
         </section>
     </main>

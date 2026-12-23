@@ -44,7 +44,7 @@ an archived project or team are marked and read-only. Drag to change a date is n
         @endif
 
         <div class="flex flex-wrap items-center justify-between gap-md">
-            <div class="flex items-center gap-md">
+            <div class="flex flex-wrap items-center gap-md">
                 <h1 class="font-headline-lg text-headline-lg text-on-surface">{{ $title }}</h1>
                 <nav class="flex items-center gap-xs text-sm text-on-surface-variant">
                     <a href="{{ $link(['date' => $previous->toDateString()]) }}" class="rounded-lg px-2 py-1 hover:bg-surface-variant" aria-label="Previous {{ $view }}">&larr;</a>
@@ -79,37 +79,42 @@ an archived project or team are marked and read-only. Drag to change a date is n
             </div>
         </div>
 
-        <div class="mt-lg grid grid-cols-7 text-center text-label-md uppercase text-on-surface-variant">
-            @foreach ($days->take(7) as $day)
-                <div class="py-sm">{{ $day->format('D') }}</div>
-            @endforeach
-        </div>
-
-        <div class="grid grid-cols-7 border-l border-t border-outline-variant/20">
-            @foreach ($days as $day)
-                @php $key = $day->toDateString(); @endphp
-                <div data-calendar-day="{{ $key }}"
-                    class="min-w-0 space-y-1 border-b border-r border-outline-variant/20 p-1 {{ $view === 'week' ? 'min-h-[320px]' : 'min-h-[112px]' }} {{ $view === 'month' && ! $day->isSameMonth($date) ? 'opacity-40' : '' }}">
-                    <span class="text-label-md {{ $day->toDateString() === \App\Services\Display::today()->toDateString() ? 'rounded-full bg-primary px-2 text-on-primary' : 'text-on-surface-variant' }}">{{ $day->day }}</span>
-
-                    @foreach ($eventsByDay[$key] ?? [] as $event)
-                        @php $archived = $event->project?->isArchived() || $event->team?->isArchived(); @endphp
-                        <button type="button" data-calendar-event="{{ $event->id }}" @if ($archived) data-archived title="Archived, read-only" @endif
-                            @click="openEvent({{ $event->id }})"
-                            class="block w-full truncate rounded border border-tertiary/30 bg-tertiary/10 px-1 text-left text-[11px] text-tertiary {{ $archived ? 'opacity-60' : '' }}">
-                            {{ $event->all_day ? '' : $event->localStart()->format('H:i') }} {{ $event->title }}
-                        </button>
-                    @endforeach
-
-                    @foreach ($tasksByDay[$key] ?? [] as $task)
-                        @php $archived = $task->project?->isArchived() ?? false; @endphp
-                        <a href="{{ route('calendar.task', $task) }}" data-calendar-task="{{ $task->id }}" @if ($archived) data-archived title="Archived, read-only" @endif
-                            class="block truncate rounded border border-primary/30 bg-primary/10 px-1 text-[11px] text-primary {{ $archived ? 'opacity-60' : '' }} {{ $task->status === \App\Enums\TaskStatus::Completed ? 'line-through' : '' }}">
-                            {{ $task->title }}
-                        </a>
+        {{-- G45: below 768 px the grid keeps a readable width and scrolls here, not the page. --}}
+        <div class="overflow-x-auto">
+            <div class="max-md:min-w-[700px]">
+                <div class="mt-lg grid grid-cols-7 text-center text-label-md uppercase text-on-surface-variant">
+                    @foreach ($days->take(7) as $day)
+                        <div class="py-sm">{{ $day->format('D') }}</div>
                     @endforeach
                 </div>
-            @endforeach
+
+                <div class="grid grid-cols-7 border-l border-t border-outline-variant/20">
+                    @foreach ($days as $day)
+                        @php $key = $day->toDateString(); @endphp
+                        <div data-calendar-day="{{ $key }}"
+                            class="min-w-0 space-y-1 border-b border-r border-outline-variant/20 p-1 {{ $view === 'week' ? 'min-h-[320px]' : 'min-h-[112px]' }} {{ $view === 'month' && ! $day->isSameMonth($date) ? 'opacity-40' : '' }}">
+                            <span class="text-label-md {{ $day->toDateString() === \App\Services\Display::today()->toDateString() ? 'rounded-full bg-primary px-2 text-on-primary' : 'text-on-surface-variant' }}">{{ $day->day }}</span>
+
+                            @foreach ($eventsByDay[$key] ?? [] as $event)
+                                @php $archived = $event->project?->isArchived() || $event->team?->isArchived(); @endphp
+                                <button type="button" data-calendar-event="{{ $event->id }}" @if ($archived) data-archived title="Archived, read-only" @endif
+                                    @click="openEvent({{ $event->id }})"
+                                    class="block w-full truncate rounded border border-tertiary/30 bg-tertiary/10 px-1 text-left text-[11px] text-tertiary {{ $archived ? 'opacity-60' : '' }}">
+                                    {{ $event->all_day ? '' : $event->localStart()->format('H:i') }} {{ $event->title }}
+                                </button>
+                            @endforeach
+
+                            @foreach ($tasksByDay[$key] ?? [] as $task)
+                                @php $archived = $task->project?->isArchived() ?? false; @endphp
+                                <a href="{{ route('calendar.task', $task) }}" data-calendar-task="{{ $task->id }}" @if ($archived) data-archived title="Archived, read-only" @endif
+                                    class="block truncate rounded border border-primary/30 bg-primary/10 px-1 text-[11px] text-primary {{ $archived ? 'opacity-60' : '' }} {{ $task->status === \App\Enums\TaskStatus::Completed ? 'line-through' : '' }}">
+                                    {{ $task->title }}
+                                </a>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </div>
+            </div>
         </div>
 
         {{-- New event --}}
