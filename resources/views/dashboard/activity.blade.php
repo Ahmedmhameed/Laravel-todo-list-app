@@ -2,7 +2,7 @@
 
 @section('title', 'Activity | Apex Task')
 
-@php $active = null; @endphp
+@php $active = 'activity'; @endphp
 
 {{--
 Activity (P2-10, F27, G19): the entries the user may see, newest first, with filters for team,
