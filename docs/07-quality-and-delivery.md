@@ -159,6 +159,10 @@ The default run uses in-memory SQLite (`phpunit.xml`). Run the suite on PostgreS
 | Calendar event, search | `CalendarTest`, `GlobalSearchTest` |
 | Reports, settings | `TeamReportsTest`, `SettingsPageTest` |
 
+## Determinism (G56)
+
+No test depends on the real clock or on a random value that changes what it checks. The factories pick dates from the real clock (and `travelTo` does not move it for `fake()`), so a test that checks a date, a rate or a sort order sets the values itself or pins the reference date.
+
 ## Test list for the scenario rules (Q18 to Q29)
 
 One line per decision. Write each test before the code (Pest, run on SQLite and PostgreSQL). Roadmap IDs are in [06](06-roadmap.md).
