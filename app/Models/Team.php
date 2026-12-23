@@ -16,6 +16,23 @@ class Team extends Model
     /** @use HasFactory<TeamFactory> */
     use HasFactory;
 
+    /**
+     * The stored colour as CSS, with a text colour that reads on it (G51). A theme name or a hex
+     * value; anything else gets the default.
+     */
+    public function colorStyle(): string
+    {
+        $color = (string) $this->color;
+
+        [$background, $text] = match (true) {
+            in_array($color, ['primary', 'secondary', 'tertiary', 'error'], true) => ["var(--color-{$color})", "var(--color-on-{$color})"],
+            preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $color) === 1 => [$color, '#ffffff'],
+            default => ['#6366f1', '#ffffff'],
+        };
+
+        return "background-color: {$background}; color: {$text}";
+    }
+
     protected $fillable = [
         'name',
         'slug',

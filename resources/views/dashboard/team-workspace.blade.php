@@ -14,7 +14,6 @@ by G11), its members with roles (P2-03). Every write control is an ability butto
     @php
         $owner = $team->owner;
         $memberCount = $team->members->count() + ($team->members->contains('id', $team->owner_id) ? 0 : 1);
-        $accent = $team->color ?: '#6366f1';
     @endphp
 
     <div x-data="{ createOpen: {{ $errors->hasAny(['team_id', 'name']) ? 'true' : 'false' }} }" class="contents">
@@ -26,8 +25,8 @@ by G11), its members with roles (P2-03). Every write control is an ability butto
             <section class="px-gutter pt-md">
                 <div class="flex flex-col gap-md md:flex-row md:items-start md:justify-between">
                     <div class="flex items-start gap-lg min-w-0">
-                        <div class="w-20 h-20 shrink-0 rounded-2xl flex items-center justify-center text-3xl font-bold text-white shadow-lg"
-                            data-initials-tile style="background-color: {{ $accent }}">
+                        <div class="w-20 h-20 shrink-0 rounded-2xl flex items-center justify-center text-3xl font-bold shadow-lg"
+                            data-initials-tile style="{{ $team->colorStyle() }}">
                             {{ \App\Services\Display::initials($team->name) }}
                         </div>
                         <div class="min-w-0">
