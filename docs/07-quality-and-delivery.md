@@ -130,7 +130,7 @@
 
 The default run uses in-memory SQLite (`phpunit.xml`). Run the suite on PostgreSQL too (see the Database paragraph below). SQLite migration caveat is described further down.
 
-**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. On the pushed commit `21b8c6c` (G50, G51) it **failed**: Pint reports a style issue (`fully_qualified_strict_types`, `ordered_imports`) in `tests/Feature/WorkspaceTaskSaveTest.php`. PHPStan, Tests (SQLite), Tests (PostgreSQL) and Composer audit passed. The last commit on which all five jobs passed before it is `2018e17` (G48, G49).
+**CI state:** `.github/workflows/ci.yml` (P4-02) runs on pushes and pull requests to `master`: Pint check, PHPStan, tests on SQLite, tests on a PostgreSQL 17 service, `composer audit --abandoned=report`. It passed on the pushed commit `11cfde6` (G50, G51), all five jobs: Pint, PHPStan, Tests (SQLite), Tests (PostgreSQL) and Composer audit. It had failed on `21b8c6c` and `19cbac8` at Pint, for a style issue in `tests/Feature/WorkspaceTaskSaveTest.php` that `11cfde6` fixes.
 
 **Main paths (P4-03):** each area has a feature test of its main path over HTTP, so no test was added.
 
