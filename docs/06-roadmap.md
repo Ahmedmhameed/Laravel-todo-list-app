@@ -84,6 +84,8 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | G44 | **Done.** Sidebar links to Calendar and Activity | `3e8cdc1`, tests `29a99a6` |
 | G44 | **Done**, widths not yet checked in a browser. Below 768 px the sidebar opens from a menu button | `e22a69c`, tests `1350d39` |
 | G44 | **Done**, clicks not yet checked in a browser. The board's status menu opens into its card and stays above the cards below | `a0cfc18`, tests `f50c765` |
+| G45 | **Done**, clicks not yet checked in a browser. The list view's status menu opens above the rows below it, with the same position and row class as the board | `5a431f2`, tests `8387c4a` |
+| G45 | **Done**, scrolling not yet checked in a browser. Calendar and report content scrolls inside its own container below 768 px; the Tasks table already did | `6df320d`, tests `d78dda8` and `d1f011c` |
 
 The walkthrough's other findings are not scheduled yet.
 
