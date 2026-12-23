@@ -14,7 +14,7 @@ Task Details Dialog
     class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
     @click.self="detailsOpen = false" @keydown.escape.window="detailsOpen = false">
 
-    <div class="relative w-full max-w-xl max-h-[90vh] bg-background border border-outline/10 rounded-xl shadow-2xl flex flex-col overflow-hidden"
+    <x-dialog.panel dialog="task-details" open="detailsOpen" close="detailsOpen = false" class="relative w-full max-w-xl max-h-[90vh] bg-background border border-outline/10 rounded-xl shadow-2xl flex flex-col overflow-hidden"
         x-show="detailsOpen" x-transition:enter="transition-all duration-200 ease-out"
         x-transition:enter-start="opacity-0 scale-[0.98]" x-transition:enter-end="opacity-100 scale-100"
         x-transition:leave="transition-all duration-150 ease-in" x-transition:leave-start="opacity-100 scale-100"
@@ -26,7 +26,7 @@ Task Details Dialog
                 <span class="material-symbols-outlined text-primary shrink-0"
                     style="font-variation-settings: 'FILL' 1;">task_alt</span>
                 <div class="min-w-0">
-                    <h2 class="text-xl font-semibold text-on-surface truncate" x-text="detailsTask.title"></h2>
+                    <h2 id="task-details-heading" class="text-xl font-semibold text-on-surface truncate" x-text="detailsTask.title"></h2>
                     <p class="text-sm text-on-surface-variant flex items-center gap-1.5 mt-0.5">
                         <span class="w-2 h-2 rounded-full bg-tertiary shrink-0"></span>
                         <span data-task-status-label x-text="({{ $statusLabels }})[detailsTask.status] ?? ''"></span>
@@ -190,5 +190,5 @@ Task Details Dialog
             </section>
 
         </div>
-    </div>
+    </x-dialog.panel>
 </div>

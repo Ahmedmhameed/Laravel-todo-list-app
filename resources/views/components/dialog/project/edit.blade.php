@@ -12,7 +12,7 @@ Project Edit Dialog
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
     @click.self="editOpen = false" @keydown.escape.window="editOpen = false">
 
-    <div class="relative w-full max-w-5xl max-h-[90vh] bg-background border border-outline/10 rounded-xl shadow-2xl flex flex-col overflow-hidden"
+    <x-dialog.panel dialog="project-edit" open="editOpen" close="editOpen = false" class="relative w-full max-w-5xl max-h-[90vh] bg-background border border-outline/10 rounded-xl shadow-2xl flex flex-col overflow-hidden"
         x-show="editOpen" x-transition:enter="transition-all duration-200 ease-out"
         x-transition:enter-start="opacity-0 scale-[0.98]" x-transition:enter-end="opacity-100 scale-100"
         x-transition:leave="transition-all duration-150 ease-in" x-transition:leave-start="opacity-100 scale-100"
@@ -61,5 +61,5 @@ Project Edit Dialog
             </x-dialog.footer>
         </form>
 
-    </div>
+    </x-dialog.panel>
 </div>

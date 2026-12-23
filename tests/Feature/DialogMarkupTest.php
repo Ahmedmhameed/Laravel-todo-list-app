@@ -56,9 +56,9 @@ it('marks and names every dialog on the page', function (string $page, array $di
 })->with([
     ['tasks', ['task-create', 'task-edit', 'task-delete', 'task-details']],
     ['projects', ['project-create', 'project-edit', 'project-delete']],
-    ['project workspace', ['task-create', 'task-edit', 'task-delete', 'task-details', 'project-edit']],
+    ['project workspace', ['task-create', 'task-edit', 'task-delete', 'task-details', 'project-edit', 'project-delete']],
     ['teams', ['team-create', 'team-edit', 'team-delete']],
-    ['team workspace', ['project-create']],
+    ['team workspace', ['project-create', 'team-delete']],
     ['calendar', ['event-create', 'event-details']],
     ['forgot password', ['reset-sent']],
 ]);

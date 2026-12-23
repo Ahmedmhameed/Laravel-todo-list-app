@@ -121,10 +121,12 @@ an archived project or team are marked and read-only. Drag to change a date is n
         {{-- New event --}}
         <div x-show="createOpen" x-cloak style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
             @click.self="createOpen = false" @keydown.escape.window="createOpen = false">
-            <form method="POST" action="{{ route('events.store') }}" class="max-h-[90vh] w-full max-w-md space-y-sm overflow-y-auto rounded-xl border border-outline/10 bg-background p-lg"
+            <x-dialog.panel dialog="event-create" open="createOpen" close="createOpen = false"
+                class="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-outline/10 bg-background p-lg">
+            <form method="POST" action="{{ route('events.store') }}" class="space-y-sm"
                 x-data="{ allDay: {{ old('all_day') ? 'true' : 'false' }} }">
                 @csrf
-                <h2 class="text-xl font-semibold text-on-surface">New event</h2>
+                <h2 id="event-create-heading" class="text-xl font-semibold text-on-surface">New event</h2>
                 <select name="scope" class="{{ $field }}" aria-label="Belongs to">
                     <option value="personal" @selected($preselected === 'personal')>Personal (only you)</option>
                     @foreach (['team' => $teams, 'project' => $projects] as $kind => $items)
@@ -152,20 +154,22 @@ an archived project or team are marked and read-only. Drag to change a date is n
                     <x-ui.button type="submit">Create event</x-ui.button>
                 </div>
             </form>
+            </x-dialog.panel>
         </div>
 
         {{-- Event details --}}
         <div x-show="eventOpen" x-cloak style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
             @click.self="eventOpen = false" @keydown.escape.window="eventOpen = false">
-            <div class="max-h-[90vh] w-full max-w-md space-y-md overflow-y-auto rounded-xl border border-outline/10 bg-background p-lg">
+            <x-dialog.panel dialog="event-details" open="eventOpen" close="eventOpen = false"
+                class="max-h-[90vh] w-full max-w-md space-y-md overflow-y-auto rounded-xl border border-outline/10 bg-background p-lg">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-xl font-semibold text-on-surface">Event</h2>
+                    <h2 id="event-details-heading" class="text-xl font-semibold text-on-surface">Event</h2>
                     <button type="button" class="text-on-surface-variant" @click="eventOpen = false" aria-label="Close dialog">
                         <span class="material-symbols-outlined">close</span>
                     </button>
                 </div>
                 <div x-html="eventHtml"></div>
-            </div>
+            </x-dialog.panel>
         </div>
     </main>
 @endsection

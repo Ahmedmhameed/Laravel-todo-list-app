@@ -17,8 +17,8 @@ meantime the server answers 422, the dialog loads the new numbers and asks again
     data-counted-delete="{{ $kind }}" data-base-url="{{ $baseUrl }}" x-show="open" x-cloak style="display: none;"
     class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" @click.self="close()">
 
-    <div class="relative w-full max-w-md max-h-[90vh] bg-background border border-outline/10 rounded-xl shadow-2xl flex flex-col overflow-hidden"
-        role="dialog" aria-modal="true" aria-labelledby="counted-delete-title-{{ $kind }}">
+    <x-dialog.panel dialog="{{ $kind }}-delete" open="open" close="close()"
+        class="relative w-full max-w-md max-h-[90vh] bg-background border border-outline/10 rounded-xl shadow-2xl flex flex-col overflow-hidden">
         <div class="h-1 bg-gradient-to-r from-error to-error-container shrink-0"></div>
 
         <form class="flex flex-col" @submit.prevent="submit()">
@@ -28,7 +28,7 @@ meantime the server answers 422, the dialog loads the new numbers and asks again
                         <span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">warning</span>
                     </div>
                     <div>
-                        <h2 id="counted-delete-title-{{ $kind }}" class="text-xl font-semibold text-on-surface">Delete {{ $label }}
+                        <h2 id="{{ $kind }}-delete-heading" class="text-xl font-semibold text-on-surface">Delete {{ $label }}
                             permanently?</h2>
                         <p class="text-sm text-on-surface-variant mt-0.5">This cannot be undone.</p>
                     </div>
@@ -85,7 +85,7 @@ meantime the server answers 422, the dialog loads the new numbers and asks again
                 </button>
             </div>
         </form>
-    </div>
+    </x-dialog.panel>
 </div>
 
 @once

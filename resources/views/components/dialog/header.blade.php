@@ -1,3 +1,5 @@
+@aware(['dialog' => null])
+
 @props([
     'title' => '',
     'subtitle' => '',
@@ -11,7 +13,7 @@
             <span class="material-symbols-outlined text-primary mt-0.5">{{ $icon }}</span>
         @endif
         <div class="min-w-0">
-            <h2 class="text-xl font-semibold text-on-surface truncate">{{ $title }}</h2>
+            <h2 @if ($dialog) id="{{ $dialog }}-heading" @endif class="text-xl font-semibold text-on-surface truncate">{{ $title }}</h2>
             @if ($subtitle)
                 <p class="text-sm text-on-surface-variant mt-0.5">{{ $subtitle }}</p>
             @endif

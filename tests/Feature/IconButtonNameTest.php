@@ -29,6 +29,8 @@ it('names the show password buttons', function (string $url, int $count) {
 })->with([['/login', 1], ['/register', 1], ['/reset-password/token', 2]]);
 
 it('names the task checkbox after its task', function () {
+    $this->task->update(['status' => 'in_progress']);
+
     $html = $this->actingAs($this->user)->get(route('tasks.index'))->getContent();
     $button = iconPage($html)->querySelector('form[action="'.route('tasks.update', $this->task).'"] button');
 
