@@ -1,5 +1,6 @@
 <?php
 
+use Dom\Element;
 use Dom\HTMLDocument;
 
 /**
@@ -13,7 +14,7 @@ beforeEach(function () {
     $this->actingAs($this->user);
 });
 
-function workspaceTaskEditForm(string $html): Dom\Element
+function workspaceTaskEditForm(string $html): Element
 {
     $document = HTMLDocument::createFromString($html, LIBXML_NOERROR);
 
