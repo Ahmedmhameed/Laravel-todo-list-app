@@ -28,3 +28,13 @@ it('checks the right before the fields', function (string $action, string $who, 
     $this->actingAs($this->roster[$who])->{$method}($url)->assertStatus($status);
 })->with(['change a team role', 'invite', 'set a project role', 'edit an event'])
     ->with([['viewer', 403], ['member', 403], ['owner', 422]]);
+
+it('forbids removing another user\'s passkey before asking for the password', function () {
+    $owner = $this->roster['owner'];
+    $passkey = $owner->passkeys()->create(['name' => 'Theirs', 'credential_id' => 'abc', 'credential' => []]);
+
+    $this->actingAs($this->roster['member'])->deleteJson(route('passkey.destroy', $passkey))->assertForbidden();
+    $this->actingAs($owner)->deleteJson(route('passkey.destroy', $passkey))->assertUnprocessable();
+
+    expect($passkey->fresh())->not->toBeNull();
+});
