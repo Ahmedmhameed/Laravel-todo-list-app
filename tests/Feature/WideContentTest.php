@@ -16,9 +16,9 @@ beforeEach(function () {
     $this->team->members()->attach($this->user, ['role' => 'owner', 'joined_at' => now()]);
 });
 
-function widePage(string $url): HTMLDocument
+function widePage(User $user, string $url): HTMLDocument
 {
-    $html = test()->actingAs(test()->user)->get($url)->assertOk()->getContent();
+    $html = test()->actingAs($user)->get($url)->assertOk()->getContent();
 
     return HTMLDocument::createFromString($html, LIBXML_NOERROR);
 }
@@ -51,7 +51,7 @@ function expectNoSidewaysPage(HTMLDocument $page): void
 }
 
 it('scrolls the calendar inside its own container', function (string $view) {
-    $page = widePage(route('dashboard.calendar', ['view' => $view]));
+    $page = widePage($this->user, route('dashboard.calendar', ['view' => $view]));
     $day = $page->querySelector('[data-calendar-day]');
     $container = scrollContainer($day);
 
@@ -69,7 +69,7 @@ it('scrolls every report table inside its own container', function () {
     Task::factory()->create(['user_id' => $this->user->id, 'project_id' => $project->id, 'status' => 'completed', 'completed_at' => now()]);
     Task::factory()->create(['user_id' => $this->user->id, 'project_id' => $project->id, 'status' => 'backlog', 'due_date' => today()->subDays(3)]);
 
-    $page = widePage(route('teams.reports', $this->team));
+    $page = widePage($this->user, route('teams.reports', $this->team));
     $tables = $page->querySelectorAll('main table');
 
     expect($tables->length)->toBe(4);
@@ -85,7 +85,7 @@ it('scrolls every report table inside its own container', function () {
 it('scrolls the tasks table inside its own container', function () {
     Task::factory()->create(['user_id' => $this->user->id, 'project_id' => null]);
 
-    $page = widePage(route('dashboard.tasks'));
+    $page = widePage($this->user, route('dashboard.tasks'));
 
     expect(scrollContainer($page->querySelector('main table')))->not->toBeNull();
 
@@ -93,7 +93,7 @@ it('scrolls the tasks table inside its own container', function () {
 });
 
 it('lets the calendar toolbar wrap instead of widening the page', function () {
-    $page = widePage(route('dashboard.calendar'));
+    $page = widePage($this->user, route('dashboard.calendar'));
 
     expect($page->querySelector('main h1')->parentElement->classList->contains('flex-wrap'))->toBeTrue();
 });
