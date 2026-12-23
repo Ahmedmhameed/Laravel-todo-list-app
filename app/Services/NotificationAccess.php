@@ -22,38 +22,54 @@ class NotificationAccess
     ) {}
 
     /**
-     * The user's notifications that may be shown, newest first.
+     * The user's notifications that may be shown, newest first, as a query to page or update.
      *
      * @return MorphMany<DatabaseNotification, User>
      */
     public function queryForUser(User $user): MorphMany
     {
-        return $user->notifications()->whereNotIn('id', $this->hiddenIds($user));
+        $all = $user->notifications()->get();
+
+        return $user->notifications()->whereNotIn('id', $all->diff($this->visible($user, $all))->pluck('id'));
     }
 
     /**
-     * @return Collection<int, string>
+     * The unread ones that may be shown, for the bell, which is on every page: one query when
+     * there are none, and no look-up for a kind of record no notification names.
+     *
+     * @return Collection<int, DatabaseNotification>
      */
-    private function hiddenIds(User $user): Collection
+    public function unreadForUser(User $user): Collection
     {
-        $all = $user->notifications()->get(['id', 'type', 'data', 'created_at']);
+        return $this->visible($user, $user->unreadNotifications()->get());
+    }
 
-        $taskIds = $this->tasks->queryForUser($user)->whereKey($all->pluck('data.task_id')->filter()->all())->pluck('tasks.id')->flip();
-        $projectIds = $this->projects->queryForUser($user)->whereKey($all->pluck('data.project_id')->filter()->all())->pluck('projects.id')->flip();
-        $teamIds = $this->teams->queryForUser($user)->whereKey($all->pluck('data.team_id')->filter()->all())->pluck('teams.id')->flip();
+    /**
+     * The one filter.
+     *
+     * @param  Collection<int, DatabaseNotification>  $notifications
+     * @return Collection<int, DatabaseNotification>
+     */
+    private function visible(User $user, Collection $notifications): Collection
+    {
+        $named = fn (string $key): array => $notifications->pluck("data.{$key}")->filter()->unique()->values()->all();
+
+        $taskIds = $named('task_id') === [] ? collect() : $this->tasks->queryForUser($user)->whereKey($named('task_id'))->pluck('tasks.id')->flip();
+        $projectIds = $named('project_id') === [] ? collect() : $this->projects->queryForUser($user)->whereKey($named('project_id'))->pluck('projects.id')->flip();
+        $teamIds = $named('team_id') === [] ? collect() : $this->teams->queryForUser($user)->whereKey($named('team_id'))->pluck('teams.id')->flip();
 
         // Someone invited is not in the team yet, so their pending invitation stays.
-        $invitedTo = Invitation::query()->pending()
+        $invitedTo = $named('team_id') === [] ? collect() : Invitation::query()->pending()
             ->whereRaw('lower(email) = ?', [mb_strtolower($user->email)])
             ->pluck('team_id')->flip();
 
-        return $all->reject(function (DatabaseNotification $notification) use ($taskIds, $projectIds, $teamIds, $invitedTo): bool {
+        return $notifications->filter(function (DatabaseNotification $notification) use ($taskIds, $projectIds, $teamIds, $invitedTo): bool {
             $data = $notification->data;
             $invitation = NotificationPresenter::kind($notification) === 'invitation';
 
             return (! isset($data['task_id']) || $taskIds->has($data['task_id']))
                 && (! isset($data['project_id']) || $projectIds->has($data['project_id']))
                 && (! isset($data['team_id']) || $teamIds->has($data['team_id']) || ($invitation && $invitedTo->has($data['team_id'])));
-        })->pluck('id')->values();
+        })->values();
     }
 }
