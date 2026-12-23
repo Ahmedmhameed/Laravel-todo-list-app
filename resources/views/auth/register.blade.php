@@ -109,14 +109,14 @@
                         <!-- Strength Indicator -->
                         <div class="mt-xs px-xs space-y-xs">
                             <div class="flex gap-1">
-                                <div class="strength-bar flex-1 bg-primary"></div>
-                                <div class="strength-bar flex-1 bg-primary"></div>
+                                <div class="strength-bar flex-1 bg-outline-variant/20"></div>
+                                <div class="strength-bar flex-1 bg-outline-variant/20"></div>
                                 <div class="strength-bar flex-1 bg-outline-variant/20"></div>
                                 <div class="strength-bar flex-1 bg-outline-variant/20"></div>
                             </div>
                             <div class="flex justify-between items-center">
                                 <p class="font-label-md text-[10px] text-on-surface-variant">Strong password required</p>
-                                <p class="font-label-md text-[10px] text-primary">Medium</p>
+                                <p id="strength-text" class="font-label-md text-[10px] text-on-surface-variant">None</p>
                             </div>
                         </div>
                         @error('password')
@@ -186,13 +186,14 @@
         // Simple password strength visualization logic
         const pwd = document.getElementById('password');
         const bars = document.querySelectorAll('.strength-bar');
-        const strengthText = document.querySelector('.text-primary.font-label-md');
+        const strengthText = document.getElementById('strength-text');
 
         pwd.addEventListener('input', (e) => {
             const val = e.target.value;
             if (val.length === 0) {
                 bars.forEach(b => b.className = 'strength-bar flex-1 bg-outline-variant/20');
                 strengthText.innerText = 'None';
+                strengthText.className = 'font-label-md text-[10px] text-on-surface-variant';
             } else if (val.length < 5) {
                 bars[0].className = 'strength-bar flex-1 bg-error';
                 bars[1].className = 'strength-bar flex-1 bg-outline-variant/20';

@@ -13,8 +13,9 @@
     });
 
     // Simple Chart Hover Animation
-    const bars = document.querySelectorAll('.rounded-t-lg');
-    bars.forEach(bar => {
+    // Named for the chart: the register page declares its own `bars` (G47).
+    const chartBars = document.querySelectorAll('.rounded-t-lg');
+    chartBars.forEach(bar => {
         bar.addEventListener('mouseenter', () => {
             bar.style.transform = 'scaleY(1.05)';
         });
