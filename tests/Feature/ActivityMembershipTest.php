@@ -26,8 +26,8 @@ function g43World(): array
     ActivityLog::query()->delete();
 
     test()->actingAs($admin)->patchJson(route('tasks.status', $task), ['status' => 'review'])->assertOk();
-    app(ProjectService::class)->update($project, ['name' => 'Zephyr plan two'], $admin);
-    app(TeamService::class)->update($team, ['name' => 'Zephyr crew'], $admin);
+    app(ProjectService::class)->update($project, ['name' => 'Zephyr plan two']);
+    app(TeamService::class)->update($team, ['name' => 'Zephyr crew']);
 
     return compact('team', 'owner', 'admin', 'project', 'task');
 }
