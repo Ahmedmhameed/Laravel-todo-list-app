@@ -68,7 +68,7 @@
                             oninput="updateStrength(this.value)" placeholder="••••••••" type="password" />
                         <button
                             class="absolute right-md top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors flex items-center"
-                            onclick="toggleVisibility('new-password', this)" type="button">
+                            onclick="toggleVisibility('new-password', this)" type="button" aria-label="Show or hide password">
                             <span class="material-symbols-outlined text-[20px]">visibility</span>
                         </button>
                     </div>
@@ -96,7 +96,7 @@
                             placeholder="••••••••" type="password" />
                         <button
                             class="absolute right-md top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors flex items-center"
-                            onclick="toggleVisibility('confirm-password', this)" type="button">
+                            onclick="toggleVisibility('confirm-password', this)" type="button" aria-label="Show or hide password">
                             <span class="material-symbols-outlined text-[20px]">visibility</span>
                         </button>
                     </div>

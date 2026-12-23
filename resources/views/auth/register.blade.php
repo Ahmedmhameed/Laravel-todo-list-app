@@ -102,7 +102,7 @@
                                 type="password" />
                             <button
                                 class="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface transition-colors"
-                                type="button" onclick="toggleRegisterPassword()">
+                                type="button" onclick="toggleRegisterPassword()" aria-label="Show or hide password">
                                 <span class="material-symbols-outlined text-[20px]" id="register-password-icon">visibility</span>
                             </button>
                         </div>

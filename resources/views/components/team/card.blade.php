@@ -51,8 +51,9 @@
         </div>
 
         <!-- Actions Menu -->
-        <div x-data="{ menu: false }" class="relative" @click.outside="menu = false">
-            <button type="button" @click="menu = !menu"
+        <div x-data="{ menu: false }" data-menu class="relative" @click.outside="menu = false">
+            <button type="button" @click="menu = !menu" data-menu-toggle aria-label="Team actions"
+                aria-haspopup="true" aria-expanded="false" :aria-expanded="menu"
                 class="text-on-surface-variant hover:text-on-surface p-1 rounded-md hover:bg-surface-variant/30 transition-colors">
                 <span class="material-symbols-outlined">more_vert</span>
             </button>

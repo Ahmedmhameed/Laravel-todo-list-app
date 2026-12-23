@@ -50,7 +50,7 @@ Task Details Dialog
                         </button>
                     </div>
                 </template>
-                <button type="button" @click="detailsOpen = false"
+                <button type="button" @click="detailsOpen = false" aria-label="Close dialog"
                     class="p-2 rounded-lg hover:bg-surface-variant transition-colors text-on-surface-variant hover:text-on-surface -mr-1">
                     <span class="material-symbols-outlined text-xl">close</span>
                 </button>

@@ -97,7 +97,7 @@
                                 required="" type="password" />
                             <button
                                 class="absolute right-3 top-1/2 -translate-y-1/2 text-outline-variant hover:text-on-surface transition-colors"
-                                onclick="togglePassword()" type="button">
+                                onclick="togglePassword()" type="button" aria-label="Show or hide password">
                                 <span class="material-symbols-outlined" id="visibility-icon">visibility</span>
                             </button>
                         </div>

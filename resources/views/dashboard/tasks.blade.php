@@ -147,6 +147,7 @@
                                             @method('PUT')
                                             <input type="hidden" name="status" value="{{ $isCompleted ? 'in_progress' : 'completed' }}">
                                             <button type="submit"
+                                                aria-label="Mark {{ $task->title }} as {{ $isCompleted ? 'not completed' : 'completed' }}"
                                                 class="w-5 h-5 rounded border-2 {{ $isCompleted ? 'border-primary bg-primary' : 'border-outline-variant group-hover:border-primary' }} flex items-center justify-center transition-colors">
                                                 <span
                                                     class="material-symbols-outlined text-[14px] {{ $isCompleted ? 'text-on-primary' : 'opacity-0 group-hover:opacity-100 text-primary transition-opacity' }}">check</span>
@@ -253,7 +254,7 @@
                                     <span
                                         class="bg-surface-container-high px-2 py-0.5 rounded text-[10px] text-on-surface-variant">{{ $colTasks->count() }}</span>
                                 </div>
-                                <button class="p-1 hover:bg-surface-container rounded transition-colors">
+                                <button class="p-1 hover:bg-surface-container rounded transition-colors" aria-label="Add task">
                                     <span class="material-symbols-outlined text-[20px]">add</span>
                                 </button>
                             </div>
