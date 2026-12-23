@@ -22,7 +22,7 @@ it('checks the right before the fields', function (string $action, string $who, 
         'change a team role' => ['patchJson', route('teams.members.update', [$team, $this->roster['member2']])],
         'invite' => ['postJson', route('teams.invitations.store', $team)],
         'set a project role' => ['patchJson', route('projects.members.update', [$this->project, $this->roster['member2']])],
-        'edit an event' => ['patchJson', route('events.update', $this->event)],
+        default => ['patchJson', route('events.update', $this->event)],
     };
 
     $this->actingAs($this->roster[$who])->{$method}($url)->assertStatus($status);
