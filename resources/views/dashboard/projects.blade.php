@@ -77,8 +77,9 @@
                             data-project-start-date="{{ $project->start_date?->format('Y-m-d') }}"
                             data-project-icon="{{ $icon }}">
                             <div class="flex justify-between mb-md">
-                                <div
-                                    class="w-12 h-12 rounded-xl {{ $iconBg }} flex items-center justify-center {{ $iconColor }}">
+                                <div data-project-accent
+                                    class="w-12 h-12 rounded-xl flex items-center justify-center {{ $project->accentClass() ?? $iconBg.' '.$iconColor }}"
+                                    @if ($project->accentHex()) style="background-color: {{ $project->accentHex() }}; color: #fff" @endif>
                                     <span class="material-symbols-outlined text-[24px]">{{ $icon }}</span>
                                 </div>
                                 <div class="flex items-center gap-2">

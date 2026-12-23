@@ -22,6 +22,31 @@ class Project extends Model
     /** @use HasFactory<ProjectFactory> */
     use HasFactory;
 
+    /**
+     * The accent colours Create Project offers, as the classes that paint them (G49).
+     */
+    public const ACCENTS = [
+        'primary' => 'bg-primary text-on-primary',
+        'secondary' => 'bg-secondary text-on-secondary',
+        'tertiary' => 'bg-tertiary text-on-tertiary',
+        'error' => 'bg-error text-on-error',
+        'emerald' => 'bg-emerald-400 text-black',
+        'amber' => 'bg-amber-400 text-black',
+    ];
+
+    public function accentClass(): ?string
+    {
+        return self::ACCENTS[$this->color] ?? null;
+    }
+
+    /**
+     * A stored hex colour, or null for anything else.
+     */
+    public function accentHex(): ?string
+    {
+        return preg_match('/^#[0-9a-f]{3}([0-9a-f]{3})?$/i', (string) $this->color) === 1 ? $this->color : null;
+    }
+
     protected $fillable = [
         'team_id',
         'name',

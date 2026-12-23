@@ -21,7 +21,6 @@ button. The existing task dialogs are reused. No board and no drag and drop here
             'completed' => ['label' => 'Completed', 'icon' => 'check_circle'],
         ];
         $taskTotal = $tasksByStatus->flatten(1)->count();
-        $accent = $project->color ?: '#6366f1';
     @endphp
 
     <div x-data="projectWorkspacePage()" @open-task-create.window.prevent="createOpen = true" class="contents">
@@ -33,8 +32,8 @@ button. The existing task dialogs are reused. No board and no drag and drop here
             <section class="px-gutter pt-md">
                 <div class="flex flex-col gap-md md:flex-row md:items-start md:justify-between">
                     <div class="flex items-start gap-lg min-w-0">
-                        <div class="w-16 h-16 shrink-0 rounded-2xl flex items-center justify-center text-2xl font-bold text-white shadow-lg"
-                            data-initials-tile style="background-color: {{ $accent }}">{{ \App\Services\Display::initials($project->name) }}</div>
+                        <div class="w-16 h-16 shrink-0 rounded-2xl flex items-center justify-center text-2xl font-bold shadow-lg {{ $project->accentClass() ?? 'text-white' }}"
+                            data-initials-tile @unless ($project->accentClass()) style="background-color: {{ $project->accentHex() ?? '#6366f1' }}" @endunless>{{ \App\Services\Display::initials($project->name) }}</div>
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-sm">
                                 <h1 class="font-headline-lg text-headline-lg font-extrabold text-on-surface">{{ $project->name }}</h1>

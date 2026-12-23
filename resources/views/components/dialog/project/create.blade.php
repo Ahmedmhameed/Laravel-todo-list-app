@@ -33,25 +33,18 @@ Project Create Dialog
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="space-y-1.5">
-                        <label class="block text-sm font-medium text-on-surface-variant">Accent Color</label>
+                    <fieldset class="space-y-1.5">
+                        <legend class="block text-sm font-medium text-on-surface-variant">Accent Color</legend>
                         <div class="flex flex-wrap gap-2 pt-1">
-                            @foreach (['bg-primary', 'bg-secondary', 'bg-tertiary', 'bg-error', 'bg-emerald-400', 'bg-amber-400'] as $color)
-                                <button type="button"
-                                    class="w-8 h-8 rounded-full {{ $color }} ring-2 ring-offset-2 ring-offset-background ring-transparent hover:ring-primary/50 transition-all cursor-pointer"
-                                    aria-label="Select color"></button>
+                            @foreach (\App\Models\Project::ACCENTS as $value => $classes)
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="color" value="{{ $value }}" class="sr-only peer"
+                                        aria-label="{{ ucfirst($value) }}" @checked(old('color', 'primary') === $value) />
+                                    <span class="block w-8 h-8 rounded-full {{ $classes }} ring-2 ring-offset-2 ring-offset-background ring-transparent hover:ring-primary/50 peer-checked:ring-on-surface peer-focus-visible:ring-primary transition-all"></span>
+                                </label>
                             @endforeach
                         </div>
-                    </div>
-                    <div class="space-y-1.5">
-                        <label class="block text-sm font-medium text-on-surface-variant">Project Icon</label>
-                        <div class="flex items-center gap-3 pt-1">
-                            <div class="w-12 h-12 rounded-xl bg-surface-variant flex items-center justify-center">
-                                <span class="material-symbols-outlined text-primary text-[28px]">folder_special</span>
-                            </div>
-                            <x-ui.button variant="ghost" size="sm">Change Icon</x-ui.button>
-                        </div>
-                    </div>
+                    </fieldset>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -78,25 +71,6 @@ Project Create Dialog
                             <span class="text-xs text-on-surface-variant">Team members will be added automatically</span>
                         </div>
                     </div>
-                </div>
-
-                <div
-                    class="flex items-center justify-between p-4 bg-surface-variant/50 rounded-xl border border-outline/10">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center">
-                            <span class="material-symbols-outlined text-primary">public</span>
-                        </div>
-                        <div>
-                            <p class="text-sm font-medium text-on-surface">Public Project</p>
-                            <p class="text-xs text-on-surface-variant">Visible to everyone in the organization</p>
-                        </div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input checked type="checkbox" class="sr-only peer" />
-                        <div
-                            class="w-11 h-6 bg-surface-variant rounded-full peer-focus:outline-none peer-checked:bg-primary after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full">
-                        </div>
-                    </label>
                 </div>
 
             </form>
