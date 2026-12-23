@@ -93,6 +93,13 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | G46 | **Done**, not yet checked in a browser. Fixes a short-screen regression: the menu closed itself or opened out of view | `5f63fa9`, tests `b82ad0a` |
 | G47 | **Done**, not yet checked in a browser. The register page declared `bars` twice, so the shared script did not run; the empty password meter showed "Medium" | `ddbe824`, tests `1ca5d10` |
 | G47 | **Done**. The permission check runs before validation and the password | `e3259c8`, `2b63483`, `04633ba`, tests `2ed24e5`, `e9a37e3`, `f3b0dff` and `b93b63c` |
+| G48 | **Done**. Creating a task, project, event, team label or category checks the right in the team or project before validating the form | `84b505c`, `6c09eb5`, tests `fc54b33`, `208b028` and `c6d4272` |
+| G49 | **Done**, not yet checked in a browser. The Primary badge marks only your own personal team | `8d2d1d6`, tests `1a6b44e` |
+| G49 | **Done**, not yet checked in a browser. One initials helper for cards and workspaces | `01b09f0`, tests `da8674a` |
+| G49 | **Done**, not yet checked in a browser. The team card's gear opens Edit Team, and is left out without the right | `9d3a48f`, tests `05e6dbc` |
+| G49 | **Done**, not yet checked in a browser. Create Project has no icon control or public switch; the accent colour shows on the card and header | `4ae119e`, tests `43d53f6` |
+| G49 | **Done**, not yet checked in a browser. A task created from a project workspace stays there | `80fe103`, tests `1500be5` |
+| G49 | **Done**, not yet checked in a browser. The project workspace has an Edit control | `1500eaa`, tests `ed679c0` |
 
 The walkthrough's other findings are not scheduled yet.
 
