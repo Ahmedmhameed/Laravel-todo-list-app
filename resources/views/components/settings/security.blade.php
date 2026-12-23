@@ -23,6 +23,28 @@ password. Each form posts to Fortify or the passkey package.
 @endphp
 
 <div class="space-y-lg">
+    {{-- G44: first on the tab, so the codes are in view without scrolling. Shown once: only on the
+    page that follows the confirmation. Copy and Download read these codes; nothing creates new ones. --}}
+    @if ($enabled && $justConfirmed)
+        @php $codes = implode("\n", $user->recoveryCodes()); @endphp
+        <section data-recovery-codes data-recovery-text="{{ $codes }}" x-data="{ note: '' }" class="rounded-2xl border border-primary/40 bg-primary/5 p-md space-y-sm">
+            <p class="font-bold">Save these recovery codes now. They are not shown again.</p>
+            <p class="text-body-md text-on-surface-variant">Each one signs you in once if you lose your authenticator.</p>
+            <ul class="grid grid-cols-1 gap-x-lg font-code text-body-md sm:grid-cols-2">
+                @foreach ($user->recoveryCodes() as $code)
+                    <li class="break-all">{{ $code }}</li>
+                @endforeach
+            </ul>
+            <div class="flex flex-wrap items-center gap-sm">
+                <button type="button" class="{{ $button }}"
+                    @click="(navigator.clipboard ? navigator.clipboard.writeText($root.dataset.recoveryText) : Promise.reject()).then(() => note = 'Copied.', () => note = 'Copying did not work here. Use Download.')">Copy</button>
+                <a download="recovery-codes.txt" href="data:text/plain;charset=utf-8,{{ rawurlencode($codes."\n") }}"
+                    class="px-xl py-sm rounded-xl border border-outline-variant/50 text-on-surface font-bold">Download</a>
+                <span role="status" class="text-body-md text-primary" x-text="note"></span>
+            </div>
+        </section>
+    @endif
+
     @if ($messages->isNotEmpty())
         <div role="alert" class="rounded-xl border border-error/30 bg-error/10 px-md py-sm text-body-md text-error">
             @foreach ($messages as $message)
@@ -67,18 +89,6 @@ password. Each form posts to Fortify or the passkey package.
                 </label>
                 <button type="submit" class="{{ $button }}">Confirm</button>
             </form>
-        @endif
-
-        @if ($enabled && $justConfirmed)
-            <div data-recovery-codes class="rounded-xl border border-primary/40 p-md space-y-sm">
-                <p class="font-bold">Save these recovery codes now. They are not shown again.</p>
-                <p class="text-body-md text-on-surface-variant">Each one signs you in once if you lose your authenticator.</p>
-                <ul class="font-code text-body-md">
-                    @foreach ($user->recoveryCodes() as $code)
-                        <li>{{ $code }}</li>
-                    @endforeach
-                </ul>
-            </div>
         @endif
 
         <form method="POST" action="{{ route($enabled || $pending ? 'two-factor.disable' : 'two-factor.enable') }}" class="flex max-w-md items-end gap-md">
