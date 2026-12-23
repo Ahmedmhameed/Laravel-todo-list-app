@@ -6,7 +6,7 @@ Task Create Dialog
 - Sticky header, scrollable body, pinned footer
 --}}
 
-@props(['selectedProjectId' => null, 'projects', 'users', 'categories', 'labels' => collect(), 'statuses', 'priorities'])
+@props(['selectedProjectId' => null, 'fromProjectId' => null, 'projects', 'users', 'categories', 'labels' => collect(), 'statuses', 'priorities'])
 
 <div x-show="createOpen" x-cloak style="display: none;"
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
@@ -22,6 +22,9 @@ Task Create Dialog
 
         <form method="POST" action="{{ route('tasks.store') }}" class="flex flex-col flex-1 overflow-hidden">
             @csrf
+            @if ($fromProjectId)
+                <input type="hidden" name="from_project" value="{{ $fromProjectId }}">
+            @endif
 
             <div class="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

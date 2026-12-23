@@ -206,7 +206,7 @@ button. The existing task dialogs are reused. No board and no drag and drop here
             </div>
         </main>
 
-        <x-dialog.task.create :selectedProjectId="$project->id" :projects="$projects" :users="$users" :categories="$categories" :labels="$labels" :statuses="$statuses" :priorities="$priorities" />
+        <x-dialog.task.create :selectedProjectId="$project->id" :fromProjectId="$project->id" :projects="$projects" :users="$users" :categories="$categories" :labels="$labels" :statuses="$statuses" :priorities="$priorities" />
         <x-dialog.task.edit :projects="$projects" :users="$users" :categories="$categories" :labels="$labels" :statuses="$statuses" :priorities="$priorities" />
         <x-dialog.task.delete />
         <x-dialog.task.details />

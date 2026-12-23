@@ -147,7 +147,12 @@ class TaskController extends Controller
             $this->tasks->assignUser($task, User::findOrFail($userId), $request->user());
         }
 
-        return redirect()->route('tasks.index')
+        // A task made from a project workspace stays there (G49). The route binding is the
+        // visibility scope, so a project the user cannot see is never a destination.
+        $from = $request->integer('from_project');
+        $workspace = $from > 0 ? (new Project)->resolveRouteBinding($from) : null;
+
+        return ($workspace ? redirect()->route('dashboard.project-workspace', $workspace) : redirect()->route('tasks.index'))
             ->with('status', 'Task created.');
     }
 
