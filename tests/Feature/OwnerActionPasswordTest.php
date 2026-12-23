@@ -67,10 +67,12 @@ it('runs with the right password for the roles allowed to, and is forbidden for 
     expect($done())->toBe($allowed);
 })->with('owner actions')->with('roles');
 
-it('is refused without the password or with a wrong one, with a message', function (string $action, string $role, ?string $password) {
-    ['run' => $run, 'done' => $done] = ownerAction($action, $role);
+it('is refused without the password or with a wrong one, with a message, or forbidden first (G47)', function (string $action, string $role, ?string $password) {
+    ['run' => $run, 'done' => $done, 'allowed' => $allowed] = ownerAction($action, $role);
 
-    $run($password)->assertRedirect(route('dashboard.index'))->assertSessionHasErrorsIn(ownerActionBag($action), 'current_password');
+    $allowed
+        ? $run($password)->assertRedirect(route('dashboard.index'))->assertSessionHasErrorsIn(ownerActionBag($action), 'current_password')
+        : $run($password)->assertForbidden();
 
     expect($done())->toBeFalse();
 })->with('owner actions')->with('roles')->with(['missing' => null, 'wrong' => 'nope']);
