@@ -40,7 +40,7 @@
                 </div>
                 <!-- Footer Copyright -->
                 <div class="mt-auto">
-                    <p class="text-label-md font-label-md text-outline">© 2024 Apex Task. All rights reserved.</p>
+                    <p class="text-label-md font-label-md text-outline">© {{ now()->year }} Apex Task. All rights reserved.</p>
                 </div>
             </div>
         </section>

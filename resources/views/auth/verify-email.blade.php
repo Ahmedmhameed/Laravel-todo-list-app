@@ -62,7 +62,7 @@
         <!-- Footer Text -->
         <div class="mt-xl text-center">
             <p class="font-body-md text-on-surface-variant/60 text-xs">
-                © 2024 Apex Task. All rights reserved.
+                © {{ now()->year }} Apex Task. All rights reserved.
             </p>
         </div>
     </main>
