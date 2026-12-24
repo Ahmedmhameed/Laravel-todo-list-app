@@ -120,6 +120,17 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | G55 | **Done**, not yet checked in a browser. Status menus report their open state | `0ad0225`, tests `e333982` |
 | G56 | **Done**. The due date test sets its start date, and tests that check dates, rates or order pin the clock | tests `adc40d5`, `12fd317` |
 | G56 | **Done**, not yet checked in a browser. The "+" of a board column opens Create Task with that status selected | `8a004cc`, tests `7eb6b3a` |
+| G57 | **Done**, not yet checked in a browser. A task created from a board column's "+" returns to the board; the button already sat in the column header, now tested | `cbd7d9d`, tests `8bb67c0`, `e6c1e3d`, docs `c92fad0` |
+| QA F1 | **Done**, not yet checked in a browser. The list's completion checkbox is disabled, with the reason, when the status cannot be changed | `8c51867`, tests `68fdaf4` |
+| QA F2 | **Done**, not yet checked in a browser. A status chosen in the list menu returns to the list with the message; row, groups and counts are right | `c55de93`, tests `f77532a` |
+| QA F3 | **Done**, not yet checked in a browser. A refused ownership transfer is shown beside its form, and the page opens there | `e701a78`, tests `dd499f6` |
+| QA F4 | **Done**, not yet checked in a browser. The register password meter rates length, character mix and common passwords | `5dfe25a`, tests `76a9da0` |
+| QA F5 | **Done**, not yet checked in a browser. No sideways scroll at 390 px on Settings and Projects (not measured in a browser) | `458f07d`, tests `bc9ca2f` |
+| QA F6 | **Done**, not yet checked in a browser. A completed card's date stops being red as soon as its status changes | `d0a32f3`, tests `5be80ec` |
+| QA A | **Done**, not yet checked in a browser. Task dialog at 390 px: Edit and Delete show icons only, so the title has room | `95a48a4`, tests `c8d6852` |
+| QA B | **Done**, not yet checked in a browser. The Forgot password spinner shows only while the form is being sent | `5d5e44c`, tests `b88fbe6` |
+| QA C | **Done**, not yet checked in a browser. A completed row is not see-through while its status menu is open | `e06858a`, tests `b378fc4` |
+| QA D | **Done**, not yet checked in a browser. The Tasks table can be scrolled clear of the floating "+" | `0868586`, tests `10d00c7` |
 
 The walkthrough's other findings are not scheduled yet.
 
@@ -130,6 +141,8 @@ Recorded so it is not forgotten. **Not started.**
 | ID | Item | Features |
 |---|---|---|
 | L-01 | Support: a way for users to ask for help (G28). No code, route or link yet | F38 |
+| L-02 | (QA E) The sign-in page's side picture (an external image) shows "Sign up with Google / SSO" buttons that the form does not have (G33 removed social sign-in). **Decision needed:** which picture replaces it (one kept in the project, or none) | F01 |
+| L-03 | (QA F) A success message can cover "Go to Workspace" (Projects) or "Open Workspace" (Teams) until it closes, against G53's "a toast does not cover a page's heading or buttons". It closes by itself after 6 seconds. Any fixed position can cover some button. **Decision needed:** put the message in the page flow (and where), or keep it fixed and accept the cover | F41 |
 
 ## Order changes versus the report
 
