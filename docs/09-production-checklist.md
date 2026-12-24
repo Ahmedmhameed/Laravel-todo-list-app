@@ -17,9 +17,31 @@ Go through this before the app is reachable by anyone else. None of it is done f
 
 - [ ] A mail provider is chosen and its `MAIL_*` values set. `MAIL_MAILER` stays `log` until then, so verification, password reset and invitation mails are only written to the log and nobody can finish signing up.
 - [ ] `MAIL_FROM_ADDRESS` is an address you control.
-- [ ] **A queue worker runs** (`php artisan queue:work`, kept alive by a process manager). Every email is queued (G58): **without a worker no mail is sent**, so nobody can verify their address or reset a password.
+## Queue worker
+
+Every email is queued (G58). **Without a worker no mail is sent**: nobody can verify their address, reset a password or receive an invitation, and no page says so.
+
 - [ ] `QUEUE_CONNECTION=database`.
-- [ ] Failed sends are kept in `failed_jobs` after three tries. Look at them (`php artisan queue:failed`) and retry them after fixing the cause.
+- [ ] A worker runs all the time, kept alive by a process manager (Supervisor, systemd or the host's own) that restarts it when it exits:
+
+  ```bash
+  php artisan queue:work
+  ```
+
+  For Supervisor:
+
+  ```ini
+  [program:apex-task-worker]
+  command=php /path/to/app/artisan queue:work --max-time=3600
+  autostart=true
+  autorestart=true
+  stopwaitsecs=90
+  user=www-data
+  ```
+
+- [ ] `APP_URL` is right for the worker too: it has no web request, so the verification, password reset and notification links are built from `APP_URL`.
+- [ ] Each deploy ends with `php artisan queue:restart`, so the worker loads the new code.
+- [ ] Failed sends: a mail is tried three times, 60 seconds apart, then kept in `failed_jobs`. Check it regularly with `php artisan queue:failed`. After fixing the cause, `php artisan queue:retry <id>` (or `queue:retry all`) sends it again. A retried verification or reset link may have expired; the person can ask for a new one.
 
 ## Sessions, cookies and limits
 

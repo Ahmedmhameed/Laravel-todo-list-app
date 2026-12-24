@@ -57,6 +57,13 @@ run when `APP_ENV` is `production`.
 | `SESSION_DRIVER` | `database` | The table is created by the migrations |
 | `MAIL_MAILER` | `log` | Mail, including verification links, is written to `storage/logs/laravel.log` |
 
+## Production
+
+Every email is queued, so a queue worker must run (`php artisan queue:work` under a process
+manager): **without a worker no mail is sent**. This applies to a local install too
+(`composer run dev` starts one). The full list, the failed-jobs commands included, is in
+[docs/09-production-checklist.md](docs/09-production-checklist.md).
+
 ## Tests
 
 ```bash
