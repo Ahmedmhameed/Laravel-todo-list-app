@@ -360,8 +360,9 @@
             {{-- ────────────────────────────────────────────
             TABLE VIEW — Paginated data table
             ──────────────────────────────────────────── --}}
+            {{-- Room below the table, so its last row scrolls clear of the floating "+". --}}
             <div x-show="view === 'table'" x-transition:enter="transition ease-out duration-200"
-                x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
+                x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="pb-24">
                 <div class="glass-panel rounded-2xl overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse min-w-[800px]">
