@@ -5,9 +5,10 @@ Task Delete Dialog
 - Uses shared ui-button component
 --}}
 
+{{-- G59: above the task dialog (z-50), which opens it. Escape closes this one only. --}}
 <div x-show="deleteOpen" x-cloak style="display: none;"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-    @click.self="deleteOpen = false" @keydown.escape.window="deleteOpen = false">
+    class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+    @click.self="deleteOpen = false" @keydown.escape.window="if (deleteOpen) { deleteOpen = false; $event.preventDefault(); }">
 
     <x-dialog.panel dialog="task-delete" open="deleteOpen" close="deleteOpen = false" class="relative w-full max-w-md max-h-[90vh] bg-background border border-outline/10 rounded-xl shadow-2xl flex flex-col overflow-hidden"
         x-show="deleteOpen" x-transition:enter="transition-all duration-200 ease-out"

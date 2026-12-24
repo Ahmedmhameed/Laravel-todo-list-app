@@ -12,9 +12,9 @@ Task Details Dialog
 
 <div x-show="detailsOpen" x-cloak style="display: none;"
     class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-    @click.self="detailsOpen = false" @keydown.escape.window="detailsOpen = false">
+    @click.self="detailsOpen = false" @keydown.escape.window="if (! deleteOpen && ! $event.defaultPrevented) { detailsOpen = false }">
 
-    <x-dialog.panel dialog="task-details" open="detailsOpen" close="detailsOpen = false" class="relative w-full max-w-xl max-h-[90vh] bg-background border border-outline/10 rounded-xl shadow-2xl flex flex-col overflow-hidden"
+    <x-dialog.panel dialog="task-details" open="detailsOpen" close="deleteOpen ? (deleteOpen = false) : (detailsOpen = false)" class="relative w-full max-w-xl max-h-[90vh] bg-background border border-outline/10 rounded-xl shadow-2xl flex flex-col overflow-hidden"
         x-show="detailsOpen" x-transition:enter="transition-all duration-200 ease-out"
         x-transition:enter-start="opacity-0 scale-[0.98]" x-transition:enter-end="opacity-100 scale-100"
         x-transition:leave="transition-all duration-150 ease-in" x-transition:leave-start="opacity-100 scale-100"
