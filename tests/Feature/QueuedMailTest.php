@@ -142,3 +142,13 @@ describe('on the database queue', function () {
             ->not->toContain('s:5:"token"');
     })->with(['invitation', 'password reset']);
 });
+
+it('says the invitation is queued, on inviting and on resending', function () {
+    Mail::fake();
+    [$team, $owner] = teamWithMember('owner');
+
+    $this->actingAs($owner)->post(route('teams.invitations.store', $team), ['email' => 'new@example.com', 'role' => 'member'])
+        ->assertSessionHas('status', 'Invitation queued.');
+    $this->actingAs($owner)->post(route('teams.invitations.resend', [$team, $team->invitations()->sole()]))
+        ->assertSessionHas('status', 'Invitation queued.');
+});
