@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\TaskStatus;
+use App\Http\Controllers\Concerns\RedirectsToTask;
 use App\Models\Task;
 use App\Services\TaskService;
 use Illuminate\Http\JsonResponse;
@@ -11,7 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * The one route behind the quick status menu and the board drag (P2-08, F09, G16). The task
+ * The one route behind the quick status menu and the board drag (P2-08, F09, G16). The list menu
+ * posts a form and gets the list back; the board asks for JSON and updates in place. The task
  * binding is the visibility scope (404 for non-members); `updateProgress` is the status-and-
  * progress rule, so viewers get the reason. It changes the status only. `from` is the status
  * the card showed: if someone else changed it meanwhile, nothing is overwritten and the current
@@ -20,6 +22,8 @@ use Illuminate\Validation\Rule;
  */
 class TaskStatusController extends Controller
 {
+    use RedirectsToTask;
+
     public function __construct(private readonly TaskService $tasks) {}
 
     public function update(Request $request, Task $task): JsonResponse|RedirectResponse
@@ -48,7 +52,9 @@ class TaskStatusController extends Controller
             ], $stale ? 409 : 200);
         }
 
-        return back()->with(
+        // The list menu posts its form: back to the list like the other task saves. A board form
+        // without the script says where it came from.
+        return $this->redirectToWorkspaceOr('tasks.index', $request, $this->originParameters($request))->with(
             $stale ? 'error' : 'status',
             $stale
                 ? 'This task was already moved to '.$task->status->label().' by someone else. Nothing was changed.'

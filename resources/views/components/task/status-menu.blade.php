@@ -30,6 +30,9 @@ buttons stop their clicks), Escape, a chosen option and when its row is scrolled
                     <form method="POST" action="{{ $action }}" data-status-form data-status-value="{{ $option->value }}" data-task-id="{{ $task->id }}">
                         @csrf
                         @method('PATCH')
+                        @if ($layout === 'board')
+                            <input type="hidden" name="origin" value="board" />
+                        @endif
                         <input type="hidden" name="status" value="{{ $option->value }}" />
                         <input type="hidden" name="from" value="{{ $task->status->value }}" data-status-from />
                         <x-ability-button ability="updateProgress" :model="$task" type="submit" variant="ghost" size="sm" wrapperClass="w-full"

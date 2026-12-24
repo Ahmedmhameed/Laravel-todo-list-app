@@ -584,9 +584,9 @@
     <script>
         /*
          * Quick status change and board drag (P2-08, G16). Both go through PATCH tasks/{task}/status.
-         * Without JavaScript the menu forms post normally and redirect back. Here they become fetch
-         * calls: the page updates in place, a stale card is put where the server says it is, and a
-         * refusal shows its reason.
+         * The list menu posts its form normally, so the list comes back with its groups and counts
+         * right. The board's menu and drag become fetch calls: the page updates in place, a stale
+         * card is put where the server says it is, and a refusal shows its reason.
          */
         (() => {
             const token = @js(csrf_token());
@@ -646,7 +646,7 @@
 
             document.addEventListener('submit', (event) => {
                 const form = event.target.closest('[data-status-form]');
-                if (!form) return;
+                if (!form || form.closest('[data-list-status]')) return;
                 event.preventDefault();
                 send(form.dataset.taskId, form.dataset.statusValue, form.querySelector('[data-status-from]').value);
             });
