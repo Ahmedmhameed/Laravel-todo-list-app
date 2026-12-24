@@ -138,7 +138,7 @@
                                         $isCompleted = $task->status === \App\Enums\TaskStatus::Completed;
                                         $taskPayload = $task->dialogPayload(auth()->user());
                                     @endphp
-                                    <div class="glass-panel status-menu-row p-4 rounded-xl flex items-center max-md:flex-wrap max-md:gap-y-2 group hover:border-primary/50 transition-all {{ $isCompleted ? 'opacity-70' : '' }}"
+                                    <div class="glass-panel status-menu-row p-4 rounded-xl flex items-center max-md:flex-wrap max-md:gap-y-2 group hover:border-primary/50 transition-all {{ $isCompleted ? 'opacity-70 has-[details[open]]:opacity-100' : '' }}"
                                         id="list-task-{{ $task->id }}" tabindex="0" @click="openDetails($el)" @keydown.enter.self="openDetails($el)"
                                         data-task="{{ json_encode($taskPayload) }}">
                                         {{-- Checkbox --}}
