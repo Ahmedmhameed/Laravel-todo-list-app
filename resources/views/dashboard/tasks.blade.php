@@ -612,6 +612,7 @@
                 });
                 document.querySelectorAll(`[data-status-label="${id}"]`).forEach((el) => el.textContent = labelOf(task.status));
                 document.querySelectorAll(`[data-task-id="${id}"] [data-status-from]`).forEach((el) => el.value = task.status);
+                document.querySelectorAll(`[data-due="${id}"]`).forEach((el) => el.classList.toggle('text-error', task.overdue));
                 const listRow = document.getElementById(`list-task-${id}`);
                 if (listRow) listRow.classList.toggle('opacity-70', task.status === 'completed');
                 const card = document.getElementById(`board-task-${id}`);

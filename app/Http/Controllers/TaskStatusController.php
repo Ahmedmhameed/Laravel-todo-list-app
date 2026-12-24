@@ -71,6 +71,10 @@ class TaskStatusController extends Controller
     {
         $task->load(['assignees', 'project', 'labels', 'category']);
 
-        return $task->dialogPayload($request->user()) + ['completed_at' => $task->completed_at?->toIso8601String()];
+        return $task->dialogPayload($request->user()) + [
+            'completed_at' => $task->completed_at?->toIso8601String(),
+            // Whether the date is shown in red, so a moved card can be recoloured (G26, G27).
+            'overdue' => $task->isOverdue(),
+        ];
     }
 }
