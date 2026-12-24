@@ -41,12 +41,12 @@ Task Details Dialog
                         <button type="button" @click="openEdit()"
                             class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-surface-variant transition-colors text-sm text-on-surface-variant hover:text-on-surface">
                             <span class="material-symbols-outlined text-lg">edit</span>
-                            Edit
+                            <span class="max-md:sr-only">Edit</span>
                         </button>
                         <button type="button" @click="openDelete()"
                             class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-error/10 hover:text-error transition-colors text-sm text-on-surface-variant">
                             <span class="material-symbols-outlined text-lg">delete</span>
-                            Delete
+                            <span class="max-md:sr-only">Delete</span>
                         </button>
                     </div>
                 </template>
