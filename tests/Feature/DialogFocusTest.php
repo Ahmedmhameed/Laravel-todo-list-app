@@ -2,48 +2,11 @@
 
 use App\Models\User;
 use Dom\HTMLDocument;
-use Illuminate\Support\Facades\Process;
 
 /**
  * G55: an open dialog takes the focus, keeps Tab and Shift+Tab inside and hands the focus back on
  * closing. The script runs here in Node with stand-ins for the elements; no browser is involved.
  */
-function runDialog(string $script): array
-{
-    $module = str_replace('export default', 'const modalDialog =', file_get_contents(resource_path('js/dialog.js')));
-    $setup = <<<'JS'
-
-        const document = { activeElement: null };
-        const requestAnimationFrame = (run) => run();
-        const element = (name, host = null) => ({
-            name, isConnected: true, shown: true,
-            getClientRects() { return this.shown ? [1] : []; },
-            focus() { document.activeElement = this; },
-            closest: (selector) => (selector === '[data-dialog]' ? host : null),
-        });
-        const dialog = (names) => {
-            const panel = element('panel');
-            const items = names.map((name) => element(name, panel));
-            panel.querySelectorAll = () => items;
-            panel.contains = (node) => node === panel || items.includes(node);
-            const component = Object.assign(modalDialog(), { $root: panel });
-            return { component, panel, items };
-        };
-        const tab = (component, shiftKey = false) => {
-            let held = false;
-            component.trapTab({ key: 'Tab', shiftKey, preventDefault: () => (held = true) });
-            return held;
-        };
-        const at = () => document.activeElement?.name;
-        const out = [];
-        JS;
-
-    $result = Process::input($module.$setup.$script.'; console.log(JSON.stringify(out));')->run(['node']);
-    expect($result->errorOutput())->toBe('');
-
-    return json_decode($result->output(), true);
-}
-
 it('moves the focus in on opening and back to the opener on closing', function () {
     expect(runDialog(<<<'JS'
         const opener = element('opener'); opener.focus();
