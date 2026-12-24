@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Task;
 use Dom\HTMLDocument;
 
 /**
@@ -11,9 +12,9 @@ it('gives the task title room on a narrow screen', function () {
     $page = HTMLDocument::createFromString($this->actingAs($user)->get(route('tasks.index'))->assertOk()->getContent(), LIBXML_NOERROR);
     $header = $page->querySelector('#task-details-heading')->closest('.justify-between');
 
-    foreach (['openEdit()' => 'Edit', 'openDelete()' => 'Delete'] as $action => $label) {
-        $word = $header->innerHTML;
-        expect($word)->toContain('@click="'.$action.'"')
-            ->toContain('<span class="max-md:sr-only">'.$label.'</span>');
-    }
+    expect($header->innerHTML)->toContain('@click="openEdit()"')->toContain('<span class="max-md:sr-only">Edit</span>');
+
+    $task = Task::factory()->create(['user_id' => $user->id, 'project_id' => null]);
+    expect($this->actingAs($user)->get(route('tasks.delete-button', $task))->assertOk()->getContent())
+        ->toContain('<span class="max-md:sr-only">Delete</span>');
 });
