@@ -146,12 +146,14 @@
                                             @csrf
                                             @method('PUT')
                                             <input type="hidden" name="status" value="{{ $isCompleted ? 'in_progress' : 'completed' }}">
-                                            <button type="submit"
+                                            {{-- F1: disabled with the reason for someone who may not change the status --}}
+                                            <x-ability-button ability="updateProgress" :model="$task" type="submit" size="md"
+                                                :targetOverride="'complete:' . $task->id"
                                                 aria-label="Mark {{ $task->title }} as {{ $isCompleted ? 'not completed' : 'completed' }}"
-                                                class="w-5 h-5 rounded border-2 {{ $isCompleted ? 'border-primary bg-primary' : 'border-outline-variant group-hover:border-primary' }} flex items-center justify-center transition-colors">
+                                                class="!w-5 !h-5 !p-0 !gap-0 !rounded border-2 {{ $isCompleted ? 'border-primary !bg-primary' : 'border-outline-variant group-hover:border-primary' }}">
                                                 <span
-                                                    class="material-symbols-outlined text-[14px] {{ $isCompleted ? 'text-on-primary' : 'opacity-0 group-hover:opacity-100 text-primary transition-opacity' }}">check</span>
-                                            </button>
+                                                    class="material-symbols-outlined !text-[14px] {{ $isCompleted ? 'text-on-primary' : 'opacity-0 group-hover:opacity-100 text-primary transition-opacity' }}">check</span>
+                                            </x-ability-button>
                                         </form>
 
                                         {{-- Task Body --}}
