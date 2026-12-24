@@ -5,16 +5,23 @@ namespace App\Mail;
 use App\Models\Invitation;
 use App\Models\User;
 use App\Services\Display;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /**
  * The invitation mail (P2-04). It carries the accept link with the raw token, which exists
- * only on the invitation instance that was just issued or resent (D5).
+ * only on the invitation instance that was just issued or resent (D5). It is sent from the
+ * queue (G58); the job is encrypted, so the raw token is not readable in `jobs` or `failed_jobs`.
  */
-class TeamInvitationMail extends Mailable
+class TeamInvitationMail extends Mailable implements ShouldBeEncrypted, ShouldQueue
 {
+    public int $tries = 3;
+
+    public int $backoff = 60;
+
     public readonly string $acceptUrl;
 
     public function __construct(public readonly Invitation $invitation, string $plainToken)

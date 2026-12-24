@@ -28,7 +28,7 @@ class TeamInvitationController extends Controller
 
         Mail::to($invitation->email)->send(new TeamInvitationMail($invitation, $invitation->plainToken));
 
-        return back()->with('status', "Invitation resent to {$invitation->email}.");
+        return back()->with('status', 'Invitation queued.');
     }
 
     public function revoke(Team $team, Invitation $invitation): RedirectResponse
@@ -57,6 +57,6 @@ class TeamInvitationController extends Controller
 
         Mail::to($invitation->email)->send(new TeamInvitationMail($invitation, $invitation->plainToken));
 
-        return back()->with('status', "Invitation sent to {$invitation->email}.");
+        return back()->with('status', 'Invitation queued.');
     }
 }
