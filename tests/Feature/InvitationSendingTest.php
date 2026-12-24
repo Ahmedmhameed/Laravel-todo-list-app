@@ -24,7 +24,7 @@ function inviteTeamAs(string $role): array
 function sentInvitationToken(string $email): string
 {
     $url = '';
-    Mail::assertSent(TeamInvitationMail::class, function (TeamInvitationMail $mail) use ($email, &$url): bool {
+    Mail::assertQueued(TeamInvitationMail::class, function (TeamInvitationMail $mail) use ($email, &$url): bool {
         if ($mail->hasTo($email)) {
             $url = $mail->acceptUrl;
         }
@@ -67,7 +67,7 @@ describe('who may invite which role', function () {
         $this->actingAs($team->owner)->post(route('teams.invitations.store', $team), ['email' => 'o@example.com', 'role' => 'owner'])->assertSessionHasErrors('role');
 
         expect(Invitation::count())->toBe(0);
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
     });
 
     it('refuses a member and a viewer', function (string $role) {
@@ -76,7 +76,7 @@ describe('who may invite which role', function () {
         $this->actingAs($user)->post(route('teams.invitations.store', $team), ['email' => 'x@example.com', 'role' => 'member'])->assertForbidden();
 
         expect(Invitation::count())->toBe(0);
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
     })->with(['member', 'viewer']);
 
     it('answers 404 to someone outside the team', function () {
@@ -109,14 +109,14 @@ describe('the invitation', function () {
         $invitation = Invitation::firstOrFail();
         $token = sentInvitationToken('new.person@example.com');
 
-        Mail::assertSent(TeamInvitationMail::class, 1);
+        Mail::assertQueued(TeamInvitationMail::class, 1);
         expect($invitation->email)->toBe('new.person@example.com')
             ->and($invitation->expires_at->between(now()->addDays(7)->subMinute(), now()->addDays(7)->addMinute()))->toBeTrue()
             ->and($invitation->invited_by)->toBe($owner->id)
             ->and($invitation->team_id)->toBe($team->id)
             ->and(Invitation::findByPlainToken($token)?->id)->toBe($invitation->id);
 
-        Mail::assertSent(TeamInvitationMail::class, fn (TeamInvitationMail $mail) => $mail->acceptUrl === route('invitations.show', $token) && $mail->hasTo('new.person@example.com'));
+        Mail::assertQueued(TeamInvitationMail::class, fn (TeamInvitationMail $mail) => $mail->acceptUrl === route('invitations.show', $token) && $mail->hasTo('new.person@example.com'));
     });
 
     it('stores only the SHA-256 hash, never the raw token', function () {
@@ -153,7 +153,7 @@ describe('the invitation', function () {
 
         $response->assertSessionHasErrors(['email' => 'There is already a pending invitation for dup@example.com.']);
         expect(Invitation::count())->toBe(1);
-        Mail::assertSent(TeamInvitationMail::class, 1);
+        Mail::assertQueued(TeamInvitationMail::class, 1);
     });
 
     it('allows the same email for another team, and again once the first is expired or revoked', function () {

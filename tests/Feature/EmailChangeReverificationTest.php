@@ -2,7 +2,7 @@
 
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\QueuedVerifyEmail;
 use Illuminate\Support\Facades\Notification;
 
 /**
@@ -26,7 +26,7 @@ describe('settings form', function () {
         expect($user->fresh()->email)->toBe('new@example.com')
             ->and($user->fresh()->email_verified_at)->toBeNull()
             ->and($user->fresh()->name)->toBe('Sam Lee');
-        Notification::assertSentToTimes($user->fresh(), VerifyEmail::class, 1);
+        Notification::assertSentToTimes($user->fresh(), QueuedVerifyEmail::class, 1);
         Notification::assertCount(1);
     });
 
@@ -73,7 +73,7 @@ describe('Fortify profile action', function () {
         $this->actingAs($user)->put(route('user-profile-information.update'), ['name' => 'Sam Lee', 'email' => 'new@example.com', 'current_password' => 'password'])->assertSessionHasNoErrors();
 
         expect($user->fresh()->email)->toBe('new@example.com')->and($user->fresh()->email_verified_at)->toBeNull();
-        Notification::assertSentToTimes($user->fresh(), VerifyEmail::class, 1);
+        Notification::assertSentToTimes($user->fresh(), QueuedVerifyEmail::class, 1);
         Notification::assertCount(1);
         $this->actingAs($user->fresh())->get(route('dashboard.index'))->assertRedirect(route('verification.notice'));
     });

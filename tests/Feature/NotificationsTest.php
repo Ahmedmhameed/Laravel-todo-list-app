@@ -213,7 +213,7 @@ describe('invitations', function () {
         Notification::assertSentTo($guest, TeamInvitationReceived::class, function (TeamInvitationReceived $n, array $channels) use ($guest) {
             return $channels === ['database'] && $n->toArray($guest)['kind'] === 'invitation';
         });
-        Mail::assertSent(TeamInvitationMail::class, 1);
+        Mail::assertQueued(TeamInvitationMail::class, 1);
     });
 
     it('notify nobody when the address has no account', function () {
@@ -224,7 +224,7 @@ describe('invitations', function () {
         $this->actingAs($w['owner'])->post(route('teams.invitations.store', $w['team']), ['email' => 'nobody@example.com', 'role' => 'member'])->assertSessionHasNoErrors();
 
         Notification::assertNothingSent();
-        Mail::assertSent(TeamInvitationMail::class, 1);
+        Mail::assertQueued(TeamInvitationMail::class, 1);
     });
 });
 

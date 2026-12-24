@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Auth\Notifications\VerifyEmail;
+use App\Notifications\QueuedResetPassword;
+use App\Notifications\QueuedVerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -38,7 +38,7 @@ class AuthenticationFlowsTest extends TestCase
 
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', ['email' => 'jane@example.com']);
-        Notification::assertSentTo(User::first(), VerifyEmail::class);
+        Notification::assertSentTo(User::first(), QueuedVerifyEmail::class);
     }
 
     public function test_login_with_valid_credentials(): void
@@ -90,7 +90,7 @@ class AuthenticationFlowsTest extends TestCase
         $this->post(route('password.email'), ['email' => $user->email])
             ->assertSessionHas('status');
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, QueuedResetPassword::class);
     }
 
     public function test_forgot_password_page_renders(): void
@@ -113,7 +113,7 @@ class AuthenticationFlowsTest extends TestCase
         $token = null;
 
         Password::sendResetLink(['email' => $user->email]);
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use (&$token) {
+        Notification::assertSentTo($user, QueuedResetPassword::class, function ($notification) use (&$token) {
             $token = $notification->token;
 
             return true;
@@ -147,7 +147,7 @@ class AuthenticationFlowsTest extends TestCase
             ->post(route('verification.send'))
             ->assertSessionHas('status');
 
-        Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertSentTo($user, QueuedVerifyEmail::class);
     }
 
     public function test_email_verification_via_signed_link(): void

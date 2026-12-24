@@ -37,7 +37,7 @@ describe('resend', function () {
 
         $fresh = $invitation->fresh();
         $newUrl = null;
-        Mail::assertSent(TeamInvitationMail::class, function (TeamInvitationMail $mail) use (&$newUrl): bool {
+        Mail::assertQueued(TeamInvitationMail::class, function (TeamInvitationMail $mail) use (&$newUrl): bool {
             $newUrl = $mail->acceptUrl;
 
             return $mail->hasTo('guest@example.com');
@@ -67,7 +67,7 @@ describe('resend', function () {
 
         $this->actingAs($user)->post(route('teams.invitations.resend', [$team, $invitation]))->assertForbidden();
 
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
     })->with(['member', 'viewer']);
 
     it('lets only the owner resend an admin invitation', function () {
@@ -83,7 +83,7 @@ describe('resend', function () {
 
         $this->actingAs($owner)->post(route('teams.invitations.resend', [$team, $invitation]))->assertSessionHasErrors('invitation');
 
-        Mail::assertNothingSent();
+        Mail::assertNothingOutgoing();
     })->with([
         'accepted' => fn () => ['accepted_at' => now()],
         'revoked' => fn () => ['revoked_at' => now()],
