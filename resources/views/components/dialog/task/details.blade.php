@@ -43,13 +43,11 @@ Task Details Dialog
                             <span class="material-symbols-outlined text-lg">edit</span>
                             <span class="max-md:sr-only">Edit</span>
                         </button>
-                        <button type="button" @click="openDelete()"
-                            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-error/10 hover:text-error transition-colors text-sm text-on-surface-variant">
-                            <span class="material-symbols-outlined text-lg">delete</span>
-                            <span class="max-md:sr-only">Delete</span>
-                        </button>
                     </div>
                 </template>
+                {{-- G59: rendered by the server for the open task, so it follows TaskPolicy::delete. --}}
+                <div data-task-delete x-data="{ html: '' }" x-html="html"
+                    x-effect="const id = detailsOpen ? detailsTask.id : null; html = ''; if (id) { fetch('{{ url('tasks') }}/' + id + '/delete-button', { headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(r => r.ok ? r.text() : '').then(t => { if (detailsTask.id === id) html = t; }); }"></div>
                 <button type="button" @click="detailsOpen = false" aria-label="Close dialog"
                     class="p-2 rounded-lg hover:bg-surface-variant transition-colors text-on-surface-variant hover:text-on-surface -mr-1">
                     <span class="material-symbols-outlined text-xl">close</span>

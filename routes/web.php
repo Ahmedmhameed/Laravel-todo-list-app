@@ -73,6 +73,7 @@ Route::group(['middleware' => ['auth', 'verified']], function () {
     Route::get('notifications/{notification}/open', [NotificationController::class, 'open'])->name('notifications.open');
     Route::patch('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::post('tasks/{task}/restore', [TaskController::class, 'restore'])->withTrashed()->name('tasks.restore');
+    Route::get('tasks/{task}/delete-button', [TaskController::class, 'deleteButton'])->name('tasks.delete-button');
     Route::get('tasks/{task}/move-preview', [TaskController::class, 'movePreview'])->name('tasks.move-preview');
     Route::get('tasks/{task}/comments', [TaskCommentController::class, 'index'])->name('tasks.comments.index');
     Route::post('tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');

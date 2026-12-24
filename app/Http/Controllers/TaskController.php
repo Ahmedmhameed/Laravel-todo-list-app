@@ -245,6 +245,15 @@ class TaskController extends Controller
     }
 
     /**
+     * The task dialog's Delete button, enabled or disabled by TaskPolicy::delete (G59). The task
+     * binding is the visibility scope, so a task the user cannot see answers 404.
+     */
+    public function deleteButton(Task $task): View
+    {
+        return view('tasks.delete-button', ['task' => $task]);
+    }
+
+    /**
      * Bring a task back from the trash with the subtasks that were deleted with it (Q20).
      * Refused while its project or team is archived (Q27).
      */
