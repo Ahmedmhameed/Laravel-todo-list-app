@@ -16,12 +16,12 @@
                         and interface customization.</p>
                 </div>
 
-                <!-- Settings Navigation Tabs -->
-                <div class="flex gap-lg border-b border-outline-variant/20 mb-xl">
+                <!-- Settings Navigation Tabs: on a narrow screen the row scrolls, not the page -->
+                <div data-settings-tabs class="flex gap-lg overflow-x-auto border-b border-outline-variant/20 mb-xl">
                     <template x-for="tab in tabs" :key="tab.id">
                         <button @click="activeTab = tab.id"
                             :class="activeTab === tab.id ? 'border-b-2 border-primary text-primary font-bold' : 'border-b-2 border-transparent text-on-surface-variant hover:text-on-surface font-medium'"
-                            class="px-sm py-md text-body-md transition-colors" x-text="tab.label"></button>
+                            class="shrink-0 whitespace-nowrap px-sm py-md text-body-md transition-colors" x-text="tab.label"></button>
                     </template>
                 </div>
 

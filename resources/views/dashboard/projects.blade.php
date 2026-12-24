@@ -8,12 +8,14 @@
     <div x-data="projectsPage()" class="contents">
         <!-- Main Content -->
         <main class="md:ml-[240px] pt-[64px] min-h-screen p-lg bg-background relative overflow-hidden">
-            <!-- Ambient background glow -->
-            <div
-                class="absolute top-[-10%] right-[-5%] w-[400px] h-[400px] bg-primary/10 rounded-full blur-[100px] pointer-events-none">
-            </div>
-            <div
-                class="absolute bottom-[-10%] left-[-5%] w-[300px] h-[300px] bg-secondary/10 rounded-full blur-[80px] pointer-events-none">
+            <!-- Ambient background glow, clipped in its own box: it reaches past the screen's edge -->
+            <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                <div
+                    class="absolute top-[-10%] right-[-5%] w-[400px] h-[400px] bg-primary/10 rounded-full blur-[100px]">
+                </div>
+                <div
+                    class="absolute bottom-[-10%] left-[-5%] w-[300px] h-[300px] bg-secondary/10 rounded-full blur-[80px]">
+                </div>
             </div>
             <section class="max-w-[1200px] mx-auto space-y-xl relative z-10">
                 <!-- Page Header -->
@@ -76,13 +78,15 @@
                             data-project-team-id="{{ $project->team_id }}"
                             data-project-start-date="{{ $project->start_date?->format('Y-m-d') }}"
                             data-project-icon="{{ $icon }}">
-                            <div class="flex justify-between mb-md">
+                            {{-- Wraps on a narrow card. Not a scroll box: that would cut off the
+                            reasons shown under disabled buttons. --}}
+                            <div data-project-card-header class="flex flex-wrap justify-between gap-sm mb-md">
                                 <div data-project-accent
-                                    class="w-12 h-12 rounded-xl flex items-center justify-center {{ $project->accentClass() ?? $iconBg.' '.$iconColor }}"
+                                    class="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center {{ $project->accentClass() ?? $iconBg.' '.$iconColor }}"
                                     @if ($project->accentHex()) style="background-color: {{ $project->accentHex() }}; color: #fff" @endif>
                                     <span class="material-symbols-outlined text-[24px]">{{ $icon }}</span>
                                 </div>
-                                <div class="flex items-center gap-2">
+                                <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
                                     <span
                                         class="h-fit {{ $statusColor }} px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">{{ $statusLabel }}</span>
                                     @if ($project->isArchived())
