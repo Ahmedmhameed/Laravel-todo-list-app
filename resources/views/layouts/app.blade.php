@@ -74,6 +74,11 @@
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
         }
 
+        /* The icon font's stylesheet sets `display`, which would undo the `hidden` class. */
+        .material-symbols-outlined.hidden {
+            display: none;
+        }
+
         /* G53: until the icon font is there, an icon is only its name in words. */
         html.icons-pending .material-symbols-outlined {
             visibility: hidden;

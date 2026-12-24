@@ -29,7 +29,7 @@
                     Enter your email address and we will send you a link to reset your password.
                 </p>
             </div>
-            <form class="flex flex-col gap-md" method="POST" action="{{ route('password.email') }}">
+            <form id="forgotPasswordForm" class="flex flex-col gap-md" method="POST" action="{{ route('password.email') }}">
                 @csrf
                 @if (session('status'))
                     <div
@@ -112,7 +112,8 @@
         form?.addEventListener('submit', () => {
             btnText.classList.add('opacity-0');
             loadingIcon.classList.remove('hidden');
-            form.querySelectorAll('input, button').forEach(el => el.disabled = true);
+            // Only the button, and only after the browser has read the form: a disabled field is not sent.
+            setTimeout(() => form.querySelector('button[type="submit"]').disabled = true);
         });
 
         // Mouse Move Effect for background lighting
