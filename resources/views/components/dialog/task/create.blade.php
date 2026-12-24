@@ -22,6 +22,8 @@ Task Create Dialog
 
         <form method="POST" action="{{ route('tasks.store') }}" class="flex flex-col flex-1 overflow-hidden">
             @csrf
+            {{-- G57: "board" when a column's "+" opened the dialog. The tasks page sets it. --}}
+            <input type="hidden" name="origin" id="task-create-origin" value="">
             @if ($fromProjectId)
                 <input type="hidden" name="from_project" value="{{ $fromProjectId }}">
             @endif

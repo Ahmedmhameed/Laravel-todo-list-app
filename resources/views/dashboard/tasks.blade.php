@@ -534,10 +534,15 @@
                 detailsTask: {},
                 editTask: {},
                 deleteTask: {},
-                openCreate(status = 'backlog') {
+                // A status means a board column's "+" asked (G57).
+                openCreate(status = null) {
                     const select = document.getElementById('task-create-status');
                     if (select) {
-                        select.value = status;
+                        select.value = status ?? 'backlog';
+                    }
+                    const origin = document.getElementById('task-create-origin');
+                    if (origin) {
+                        origin.value = status ? 'board' : '';
                     }
                     this.createOpen = true;
                 },

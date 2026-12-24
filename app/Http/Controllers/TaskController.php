@@ -150,7 +150,7 @@ class TaskController extends Controller
             $this->tasks->assignUser($task, User::findOrFail($userId), $request->user());
         }
 
-        return $this->redirectToWorkspaceOr('tasks.index', $request)->with('status', 'Task created.');
+        return $this->redirectToWorkspaceOr('tasks.index', $request, $this->originParameters($request))->with('status', 'Task created.');
     }
 
     public function update(UpdateTaskRequest $request, Task $task): RedirectResponse
