@@ -183,39 +183,41 @@
             });
         });
 
-        // Simple password strength visualization logic
+        // Password strength: by length and by the mix of lowercase, uppercase, digits and symbols.
+        // A common password is weak whatever else it has. This is advice only; the server decides.
+        const commonPasswords = new Set([
+            'password', 'password1', 'password12', 'password123', 'password1234', 'password!', 'password1!',
+            'passw0rd', 'p@ssword', 'p@ssw0rd', '12345678', '123456789', '1234567890', '123123123',
+            '11111111', '00000000', 'qwerty123', 'qwertyuiop', '1q2w3e4r', '1qaz2wsx', 'abc12345',
+            'iloveyou', 'sunshine', 'princess', 'football', 'baseball', 'superman', 'trustno1',
+            'letmein123', 'welcome1', 'welcome123', 'admin123', 'changeme',
+        ]);
+        const ratings = {
+            weak: { label: 'Weak', bars: 1, bar: 'bg-error', text: 'text-error' },
+            medium: { label: 'Medium', bars: 2, bar: 'bg-tertiary', text: 'text-tertiary' },
+            strong: { label: 'Strong', bars: 4, bar: 'bg-primary', text: 'text-primary' },
+        };
+
+        function ratePassword(value) {
+            const kinds = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((kind) => kind.test(value)).length;
+
+            if (commonPasswords.has(value.toLowerCase()) || value.length < 8 || (kinds < 2 && value.length < 12)) {
+                return ratings.weak;
+            }
+
+            return value.length >= 12 && kinds >= 3 ? ratings.strong : ratings.medium;
+        }
+
         const pwd = document.getElementById('password');
         const bars = document.querySelectorAll('.strength-bar');
         const strengthText = document.getElementById('strength-text');
 
         pwd.addEventListener('input', (e) => {
-            const val = e.target.value;
-            if (val.length === 0) {
-                bars.forEach(b => b.className = 'strength-bar flex-1 bg-outline-variant/20');
-                strengthText.innerText = 'None';
-                strengthText.className = 'font-label-md text-[10px] text-on-surface-variant';
-            } else if (val.length < 5) {
-                bars[0].className = 'strength-bar flex-1 bg-error';
-                bars[1].className = 'strength-bar flex-1 bg-outline-variant/20';
-                bars[2].className = 'strength-bar flex-1 bg-outline-variant/20';
-                bars[3].className = 'strength-bar flex-1 bg-outline-variant/20';
-                strengthText.innerText = 'Weak';
-                strengthText.className = 'font-label-md text-[10px] text-error';
-            } else if (val.length < 8) {
-                bars[0].className = 'strength-bar flex-1 bg-tertiary';
-                bars[1].className = 'strength-bar flex-1 bg-tertiary';
-                bars[2].className = 'strength-bar flex-1 bg-outline-variant/20';
-                bars[3].className = 'strength-bar flex-1 bg-outline-variant/20';
-                strengthText.innerText = 'Medium';
-                strengthText.className = 'font-label-md text-[10px] text-tertiary';
-            } else {
-                bars[0].className = 'strength-bar flex-1 bg-primary';
-                bars[1].className = 'strength-bar flex-1 bg-primary';
-                bars[2].className = 'strength-bar flex-1 bg-primary';
-                bars[3].className = 'strength-bar flex-1 bg-primary';
-                strengthText.innerText = 'Strong';
-                strengthText.className = 'font-label-md text-[10px] text-primary';
-            }
+            const rating = e.target.value.length === 0 ? null : ratePassword(e.target.value);
+
+            bars.forEach((bar, index) => bar.className = 'strength-bar flex-1 ' + (rating && index < rating.bars ? rating.bar : 'bg-outline-variant/20'));
+            strengthText.innerText = rating ? rating.label : 'None';
+            strengthText.className = 'font-label-md text-[10px] ' + (rating ? rating.text : 'text-on-surface-variant');
         });
     </script>
 @endsection
