@@ -87,3 +87,15 @@ it('shows the add buttons disabled, with the reason, to someone who may not crea
             ->and($page->querySelector('[id="'.$button->getAttribute('aria-describedby').'"]'))->not->toBeNull();
     }
 });
+
+it('puts each column add button in the column header, not among or below the cards', function () {
+    $page = boardPage($this->actingAs($this->user)->get(route('tasks.index', ['view' => 'board']))->assertOk()->getContent());
+
+    foreach (TaskStatus::cases() as $status) {
+        $header = $page->querySelector('#board-col-'.$status->value.' > div:first-child');
+
+        expect($header?->querySelector('h4'))->not->toBeNull()
+            ->and($header->querySelector('button[data-board-add]'))->not->toBeNull()
+            ->and($header->querySelector('[data-board-cards]'))->toBeNull();
+    }
+});
