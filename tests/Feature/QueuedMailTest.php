@@ -16,6 +16,9 @@ use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\AbstractTransport;
 
 /**
  * G58: every email the app sends goes through the queue, tried three times 60 seconds apart,
@@ -152,3 +155,49 @@ it('says the invitation is queued, on inviting and on resending', function () {
     $this->actingAs($owner)->post(route('teams.invitations.resend', [$team, $team->invitations()->sole()]))
         ->assertSessionHas('status', 'Invitation queued.');
 });
+
+it('keeps a mail that still fails after three tries in failed_jobs', function (string $kind) {
+    config(['queue.default' => 'database', 'mail.default' => 'broken', 'mail.mailers.broken' => ['transport' => 'broken']]);
+    Mail::extend('broken', fn (): AbstractTransport => new class extends AbstractTransport
+    {
+        protected function doSend(SentMessage $message): void
+        {
+            throw new TransportException('The mail server is down.');
+        }
+
+        public function __toString(): string
+        {
+            return 'broken://';
+        }
+    });
+    [$team, $owner] = teamWithMember('owner');
+    // G56: with the clock stopped, "not due yet" does not depend on how fast the test runs.
+    $this->freezeSecond();
+
+    if ($kind === 'invitation') {
+        // The request does not wait for the send, so a dead mail server does not fail it.
+        $this->actingAs($owner)->post(route('teams.invitations.store', $team), ['email' => 'new@example.com', 'role' => 'member'])
+            ->assertSessionHas('status', 'Invitation queued.');
+    } else {
+        $owner->notify(new TaskAssigned(1, 'A task', 'Sam'));
+    }
+
+    foreach ([1, 2] as $try) {
+        $this->artisan('queue:work', ['--once' => true]);
+
+        expect(DB::table('jobs')->value('attempts'))->toEqual($try)
+            ->and(DB::table('failed_jobs')->count())->toBe(0);
+
+        // Not due again until the 60 seconds have passed.
+        $this->travel(59)->seconds();
+        $this->artisan('queue:work', ['--once' => true]);
+        expect(DB::table('jobs')->value('attempts'))->toEqual($try);
+        $this->travel(2)->seconds();
+    }
+
+    $this->artisan('queue:work', ['--once' => true]);
+
+    expect(DB::table('jobs')->count())->toBe(0)
+        ->and(DB::table('failed_jobs')->count())->toBe(1)
+        ->and(DB::table('failed_jobs')->value('exception'))->toContain('The mail server is down.');
+})->with(['invitation', 'task notification']);
