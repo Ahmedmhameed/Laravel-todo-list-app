@@ -17,6 +17,9 @@ Go through this before the app is reachable by anyone else. None of it is done f
 
 - [ ] A mail provider is chosen and its `MAIL_*` values set. `MAIL_MAILER` stays `log` until then, so verification, password reset and invitation mails are only written to the log and nobody can finish signing up.
 - [ ] `MAIL_FROM_ADDRESS` is an address you control.
+- [ ] **A queue worker runs** (`php artisan queue:work`, kept alive by a process manager). Every email is queued (G58): **without a worker no mail is sent**, so nobody can verify their address or reset a password.
+- [ ] `QUEUE_CONNECTION=database`.
+- [ ] Failed sends are kept in `failed_jobs` after three tries. Look at them (`php artisan queue:failed`) and retry them after fixing the cause.
 
 ## Sessions, cookies and limits
 
@@ -27,7 +30,6 @@ Go through this before the app is reachable by anyone else. None of it is done f
 ## Not built yet
 
 - [ ] Scheduler for due-date reminders: deferred (G20). There are no scheduled jobs, so no cron entry is needed yet. The dashboard shows an overdue banner instead.
-- [ ] Queue worker: not needed now, nothing is queued.
 - [ ] Support (F38): there is no way in the app for a user to ask for help.
 
 ## Owner review
