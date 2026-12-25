@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Project;
 use App\Models\Task;
 use Dom\Element;
 use Dom\HTMLDocument;
@@ -37,3 +38,51 @@ it('stacks the header buttons under the project name below 480 px', function () 
         ->and($classes($header))->toContain('flex', 'items-start', 'justify-between')
         ->and($classes($header))->not->toContain('flex-col');
 });
+
+/**
+ * The text size and weight a button ends up with: an `!important` utility beats a plain one,
+ * and no weight class means the normal weight it inherits. A size or weight behind a
+ * breakpoint or other variant is returned too, because G60 wants one size at every width.
+ *
+ * @return array{size: list<string>, weight: list<string>, variants: list<string>}
+ */
+function textStyleOf(Element $button): array
+{
+    $classes = preg_split('/\s+/', trim($button->getAttribute('class')));
+    $size = 'text-(?:xs|sm|base|lg|xl|[2-9]xl|label-md|body-md)';
+    $weight = 'font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)';
+    $effective = function (string $utility) use ($classes): array {
+        $important = preg_grep("/^(?:!{$utility}|{$utility}!)$/", $classes);
+        $found = $important === [] ? preg_grep("/^{$utility}$/", $classes) : $important;
+
+        return array_values(array_unique(array_map(fn (string $class): string => trim($class, '!'), $found)));
+    };
+
+    return [
+        'size' => $effective($size),
+        'weight' => $effective($weight) ?: ['font-normal'],
+        'variants' => array_values(preg_grep("/:!?(?:{$size}|{$weight})!?$/", $classes)),
+    ];
+}
+
+/** G60: Edit is part of the page, Delete is the fragment the dialog fetches for the task. */
+it('gives Edit and Delete the same text size and weight', function (string $role, bool $disabled) {
+    [$team, $owner] = teamWithMember('owner');
+    [, $viewer] = $role === 'owner' ? [$team, $owner] : teamWithMember($role, $team);
+    $project = Project::factory()->create(['team_id' => $team->id]);
+    $task = projectTask($project, $owner);
+
+    $page = HTMLDocument::createFromString($this->actingAs($viewer)->get(route('tasks.index'))->assertOk()->getContent(), LIBXML_NOERROR);
+    $template = $page->querySelector('#task-details-heading')->closest('.justify-between')->querySelector('template');
+    $edit = HTMLDocument::createFromString($template->innerHTML, LIBXML_NOERROR)->querySelector('button');
+    $delete = HTMLDocument::createFromString($this->actingAs($viewer)->get(route('tasks.delete-button', $task))->assertOk()->getContent(), LIBXML_NOERROR)
+        ->querySelector('[data-ability-control]');
+
+    expect($edit->textContent)->toContain('Edit')
+        ->and($delete->hasAttribute('disabled'))->toBe($disabled)
+        ->and(textStyleOf($edit))->toBe(['size' => ['text-sm'], 'weight' => ['font-normal'], 'variants' => []])
+        ->and(textStyleOf($delete))->toBe(textStyleOf($edit));
+})->with([
+    'Delete enabled' => ['owner', false],
+    'Delete disabled' => ['member', true],
+]);
