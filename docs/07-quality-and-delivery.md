@@ -233,7 +233,7 @@ One line per decision. Write each test before the code (Pest, run on SQLite and 
 | `APP_NAME` | `Apex Task` | not checked | `Apex Task` |
 | `MAIL_MAILER` | `log` | `log` | Real SMTP or provider (verification, reset, invitations need it) |
 | `BROADCAST_CONNECTION` | `log` | `log` | Unchanged unless real-time is added |
-| `QUEUE_CONNECTION` | `database` | not checked | `database` or Redis, with a worker running |
+| `QUEUE_CONNECTION` | `database` | not checked | `database`, with a worker running: every email is queued (G58) |
 | `SESSION_DRIVER`, `CACHE_STORE` | `database` | not checked | Keep, tables exist |
 
 **Database (decided Q4, 2026-12-20):** PostgreSQL is the default for dev, CI and prod, and `.env.example` now says so. SQLite stays allowed for the default `php artisan test` run (in-memory, see `phpunit.xml`) only while the suite also passes on PostgreSQL. Run it against a throwaway database, never the dev one:
@@ -259,7 +259,7 @@ The full list is in [09-production-checklist.md](09-production-checklist.md).
 2. `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`.
 3. `php artisan migrate --force`. Do not seed demo users in production.
 4. `php artisan config:cache route:cache view:cache`.
-5. Run a queue worker if mail or notifications use the queue.
+5. Run a queue worker: every email is queued (G58), so without one no mail is sent (`docs/09`).
 6. Serve over HTTPS, set `SESSION_SECURE_COOKIE=true`, and set `APP_URL`.
 7. Configure a scheduler entry only if scheduled jobs are added (`routes/console.php` has none).
 8. Verify `GET /up` health route.
