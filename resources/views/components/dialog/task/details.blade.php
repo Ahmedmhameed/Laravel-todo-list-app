@@ -21,7 +21,8 @@ Task Details Dialog
         x-transition:leave-end="opacity-0 scale-[0.98]">
 
         <!-- Header with actions -->
-        <div class="flex items-start justify-between px-6 py-5 border-b border-outline/10 shrink-0">
+        {{-- G59: below 480 px the buttons go under the project name, so none covers it. --}}
+        <div class="flex items-start justify-between max-[480px]:flex-col max-[480px]:items-stretch max-[480px]:gap-3 px-6 py-5 border-b border-outline/10 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
                 <span class="material-symbols-outlined text-primary shrink-0"
                     style="font-variation-settings: 'FILL' 1;">task_alt</span>
@@ -35,7 +36,7 @@ Task Details Dialog
                     </p>
                 </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 shrink-0 max-[480px]:justify-end">
                 <template x-if="detailsTask.canManage">
                     <div class="flex items-center gap-1">
                         <button type="button" @click="openEdit()"
