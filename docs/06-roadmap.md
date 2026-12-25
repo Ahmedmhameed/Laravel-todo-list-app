@@ -131,6 +131,10 @@ Order follows the preliminary report (Security → Real features → Polish → 
 | QA B | **Done**, not yet checked in a browser. The Forgot password spinner shows only while the form is being sent | `5d5e44c`, tests `b88fbe6` |
 | QA C | **Done**, not yet checked in a browser. A completed row is not see-through while its status menu is open | `e06858a`, tests `b378fc4` |
 | QA D | **Done**, not yet checked in a browser. The Tasks table can be scrolled clear of the floating "+" | `0868586`, tests `10d00c7` |
+| G58 | **Done**, not yet checked in a browser. Every email is queued (`tries = 3`, 60 s apart), `failed_jobs` keeps what still fails, "Invitation queued."; production needs a worker (also fixes the browser run of 2026-12-24: invitation mail sent in the request) | `7d9ff08`, tests `e852c86`, `3bb1fe3`, `7e72cbe`, docs `92524f6`, `26a435c` |
+| G59 | **Done**, not yet checked in a browser. Task dialog Delete follows `TaskPolicy::delete` | `f155752`, tests `5c9676b` |
+| G59 | **Done**, not yet checked in a browser. The delete confirmation opens above the task dialog; Escape closes only it | `8d06dfb`, tests `46b2459` |
+| G59 | **Done**, not yet checked in a browser. Below 480 px the dialog header buttons stack under the project name (QA A alone left an overlap at 390 px) | `ea88b5c` |
 
 The walkthrough's other findings are not scheduled yet.
 
